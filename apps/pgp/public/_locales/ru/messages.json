@@ -2124,11 +2124,17 @@
   "keygen_algorithm_hint_ecc": {
     "message": "Современные, быстрые, компактные ключи. Рекомендуется для большинства случаев."
   },
+  "keygen_algorithm_hint_pq": {
+    "message": "Шифрование устойчиво и к будущим квантовым компьютерам (ML-KEM-768 + X25519). Подпись остаётся Ed25519. GnuPG и большинство других программ OpenPGP пока не умеют шифровать для этого ключа."
+  },
   "keygen_algorithm_hint_rsa": {
     "message": "Широко совместим, но медленнее, и в его реализации RSA есть известный канал утечки по времени (Marvin). Выбирайте ECC, если RSA не нужен."
   },
   "keygen_algorithm_label": {
     "message": "Алгоритм"
+  },
+  "keygen_algorithm_pq": {
+    "message": "Постквантовый"
   },
   "keygen_comment_label": {
     "message": "Комментарий"

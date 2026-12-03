@@ -35,7 +35,7 @@ pub(crate) fn encrypt_impl(
     for cert in &recipients {
         let vc = cert.with_policy(policy(), None).str_err()?;
         let before = recipient_keys.len();
-        for key in vc
+        let candidates: Vec<_> = vc
             .keys()
             .supported()
             .alive()
@@ -48,8 +48,18 @@ pub(crate) fn encrypt_impl(
                     .revoked(false)
                     .for_storage_encryption(),
             )
-        {
-            recipient_keys.push(key);
+            .collect();
+        // Post-quantum subkeys win: one classical PKESK beside them would let
+        // a harvest-now attacker recover the session key through it.
+        let has_pq = candidates.iter().any(|k| is_post_quantum(k.key().pk_algo()));
+        // A subkey flagged for both uses appears twice in the chain.
+        let mut taken = Vec::new();
+        for key in candidates {
+            let fp = key.key().fingerprint();
+            if (!has_pq || is_post_quantum(key.key().pk_algo())) && !taken.contains(&fp) {
+                taken.push(fp);
+                recipient_keys.push(key);
+            }
         }
         // EVERY recipient must contribute a key or the operation is refused: the
         // `.alive().revoked(false)` filters fail silently, producing a message the
@@ -191,4 +201,10 @@ pub fn encrypt_with_signing_handle(
         Some(&signer_cert),
         password,
     )
+}
+
+/// RFC 9980 composite KEMs: ML-KEM combined with X25519/X448.
+pub(crate) fn is_post_quantum(algo: openpgp::types::PublicKeyAlgorithm) -> bool {
+    use openpgp::types::PublicKeyAlgorithm::*;
+    matches!(algo, MLKEM768_X25519 | MLKEM1024_X448)
 }

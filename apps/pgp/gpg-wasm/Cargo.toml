@@ -7,7 +7,7 @@ edition = "2021"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-sequoia-openpgp = { version = "2", default-features = false, features = [
+sequoia-openpgp = { version = "2.5", default-features = false, features = [
     "crypto-rust",
     "allow-experimental-crypto",
     # Required for WASM: RustCrypto backend can't guarantee constant-time on wasm32.
@@ -18,7 +18,8 @@ sequoia-openpgp = { version = "2", default-features = false, features = [
 wasm-bindgen = "=0.2.129"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-# Both versions needed: sequoia's deps use both getrandom v0.2 and v0.3
+# sequoia's deps use getrandom 0.2 and 0.3 (0.4, via sequoia 2.5, enables
+# `wasm_js` itself), so both older lines are configured for the browser here.
 getrandom_02 = { package = "getrandom", version = "0.2", features = ["js"] }
 getrandom = { version = "0.3", features = ["wasm_js"] }
 anyhow = "1"
@@ -80,11 +81,11 @@ base64 = "0.22"
 
 # age encryption to SSH recipients (`src/age.rs`). `armor` gives the
 # `-----BEGIN AGE ENCRYPTED FILE-----` form; `ssh` gives the ssh-ed25519 /
-# ssh-rsa recipient + identity stanzas. No default features are enabled
-# (age's default set is empty; stated explicitly so a future default gains
-# nothing implicitly).
-age = { version = "0.12", default-features = false, features = ["ssh", "armor"] }
-# RustCrypto OpenSSH key parser. Required because age 0.12 offers no way to
+# ssh-rsa recipient + identity stanzas; `legacy` is what exposes them since
+# 0.13 (it gates every non-post-quantum recipient). Defaults stay off so a
+# future default gains nothing implicitly.
+age = { version = "0.13", default-features = false, features = ["ssh", "armor", "legacy"] }
+# RustCrypto OpenSSH key parser. Required because age offers no way to
 # unwrap a passphrase-protected SSH key into reusable material -- see the
 # "Why ssh-key" section of `src/age.rs`. `encryption` brings bcrypt-pbkdf +
 # the OpenSSH ciphers so we can decrypt at import; `ecdsa` is enabled only so

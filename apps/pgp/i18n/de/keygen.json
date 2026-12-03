@@ -68,6 +68,12 @@
   "keygen_algorithm_hint_rsa": {
     "message": "Weit kompatibel, aber langsamer, und der RSA-Code hat einen bekannten Timing-Seitenkanal (Marvin). Nehmen Sie ECC, wenn Sie RSA nicht brauchen."
   },
+  "keygen_algorithm_pq": {
+    "message": "Post-Quanten"
+  },
+  "keygen_algorithm_hint_pq": {
+    "message": "Die Verschlüsselung widersteht auch künftigen Quantencomputern (ML-KEM-768 + X25519). Signiert wird weiter mit Ed25519. GnuPG und die meisten anderen OpenPGP-Programme können noch nicht an diesen Schlüssel verschlüsseln."
+  },
   "keygen_key_size_label": {
     "message": "Schlüssellänge"
   },

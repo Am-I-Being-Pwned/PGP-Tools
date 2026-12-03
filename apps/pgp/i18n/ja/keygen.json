@@ -68,6 +68,12 @@
   "keygen_algorithm_hint_rsa": {
     "message": "互換性は高いものの低速で、RSA の実装には既知のタイミングサイドチャネル (Marvin) があります。RSA が必要でなければ ECC を選んでください。"
   },
+  "keygen_algorithm_pq": {
+    "message": "耐量子"
+  },
+  "keygen_algorithm_hint_pq": {
+    "message": "暗号化は将来の量子コンピューターにも耐えます（ML-KEM-768 + X25519）。署名は引き続き Ed25519 です。GnuPG をはじめ、ほとんどの OpenPGP ツールはまだこの鍵宛てに暗号化できません。"
+  },
   "keygen_key_size_label": {
     "message": "鍵のサイズ"
   },

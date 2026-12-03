@@ -142,13 +142,20 @@ impl DecryptionHelper for PasswordDecryptHelper {
         // a WRONG password too (no integrity check) and fails later at the MDC, so
         // the entry point treats any parse failure as "password did not work".
         // v5/v6 SKESKs are AEAD and fail here; both end in the same message.
+        let mut too_costly = false;
         for skesk in skesks {
-            if let Ok((algo, session_key)) = skesk.decrypt(&self.password) {
-                if decrypt(algo, &session_key) {
-                    // No cert was involved: don't report a fingerprint that decrypted nothing.
-                    return Ok(None);
+            match skesk.decrypt_with_policy(&self.password, crate::policy()) {
+                Ok((algo, session_key)) => {
+                    if decrypt(algo, &session_key) {
+                        // No cert was involved: don't report a fingerprint that decrypted nothing.
+                        return Ok(None);
+                    }
                 }
+                Err(e) => too_costly |= crate::s2k::is_policy_violation(&e),
             }
+        }
+        if too_costly {
+            return Err(anyhow::anyhow!(crate::s2k::SKESK_TOO_COSTLY));
         }
         Err(anyhow::anyhow!(
             "None of this message's password packets accepted that password"
@@ -262,7 +269,11 @@ pub fn decrypt_with_password(
         .map_err(|e| {
             // Held back for size / past the engine limit: not a password problem (the
             // password may well be right), so both cross unwrapped.
-            if e == OUTPUT_CAP_REACHED || error_code::error_code(&e) == Some(ErrorCode::TooLarge) {
+            // Over the Argon2 ceiling: the password was never tried.
+            if e == OUTPUT_CAP_REACHED
+                || error_code::error_code(&e) == Some(ErrorCode::TooLarge)
+                || e.contains(crate::s2k::SKESK_TOO_COSTLY)
+            {
                 e
             } else {
                 coded(

@@ -1712,11 +1712,17 @@
   "keygen_algorithm_hint_ecc": {
     "message": "最新の方式で高速、鍵も小さめです。ほとんどの用途におすすめです。"
   },
+  "keygen_algorithm_hint_pq": {
+    "message": "暗号化は将来の量子コンピューターにも耐えます（ML-KEM-768 + X25519）。署名は引き続き Ed25519 です。GnuPG をはじめ、ほとんどの OpenPGP ツールはまだこの鍵宛てに暗号化できません。"
+  },
   "keygen_algorithm_hint_rsa": {
     "message": "互換性は高いものの低速で、RSA の実装には既知のタイミングサイドチャネル (Marvin) があります。RSA が必要でなければ ECC を選んでください。"
   },
   "keygen_algorithm_label": {
     "message": "アルゴリズム"
+  },
+  "keygen_algorithm_pq": {
+    "message": "耐量子"
   },
   "keygen_comment_label": {
     "message": "コメント"

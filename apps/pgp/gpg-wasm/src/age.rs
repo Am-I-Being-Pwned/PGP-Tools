@@ -11,7 +11,7 @@
 //!
 //! ## Why `ssh-key` is a dependency
 //!
-//! age 0.12 cannot unwrap a passphrase-protected SSH key into reusable
+//! age cannot unwrap a passphrase-protected SSH key into reusable
 //! material (`UnencryptedKey` is unexported; `Callbacks::request_passphrase`
 //! is synchronous, unusable from a browser). So, as with OpenPGP, the source
 //! passphrase is stripped at import with `ssh-key` and the *unencrypted*
@@ -284,6 +284,9 @@ fn parse_public_key_line(line: &str) -> Result<SshPublicKey, String> {
 }
 
 /// Extension point: a native `age1…` recipient would be a second arm here.
+// age 0.13 deprecates SSH recipients as not post-quantum; SSH keys are this
+// module's whole scope (no PQ SSH key type exists), so the allow is deliberate.
+#[allow(deprecated)]
 fn age_recipient(line: &str) -> Result<::age::ssh::Recipient, String> {
     // Ours first, so age's coarse errors arrive as our specific messages.
     let parsed = parse_public_key_line(line)?;
@@ -487,6 +490,7 @@ fn validate_identity(plaintext: &[u8], expected_fingerprint: &str) -> Result<(),
 
 // ── age encrypt / decrypt ──
 
+#[allow(deprecated)] // SSH recipients: see `age_recipient`.
 fn age_encrypt(
     plaintext: &[u8],
     recipients: &[::age::ssh::Recipient],
