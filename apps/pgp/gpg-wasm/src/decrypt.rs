@@ -71,6 +71,13 @@ impl VerificationHelper for DecryptHelper {
     }
 }
 
+/// Decryption attempts per message. Far above any real message: one key
+/// tries each anonymous entry once, so this is 64 hidden recipients.
+pub(crate) const MAX_PKESK_ATTEMPTS: usize = 64;
+
+pub(crate) const TOO_MANY_PKESKS: &str =
+    "This message has too many hidden recipients to try them all here.";
+
 impl DecryptionHelper for DecryptHelper {
     fn decrypt(
         &mut self,
@@ -83,20 +90,43 @@ impl DecryptionHelper for DecryptHelper {
         // Expired and revoked subkeys are tried too: those tell OTHERS to stop
         // encrypting, they don't lock the owner out of old mail (GnuPG agrees).
         // Policy still applies.
-        for pkesk in pkesks {
-            for key in vc
-                .keys()
-                .secret()
-                .for_transport_encryption()
-                .chain(vc.keys().secret().for_storage_encryption())
-            {
-                let mut pair = key.key().clone().into_keypair()?;
-                if pkesk
-                    .decrypt(&mut pair, sym_algo)
-                    .map(|(algo, ref session_key)| decrypt(algo, session_key))
-                    .unwrap_or(false)
-                {
-                    return Ok(Some(self.decryption_cert.clone()));
+        let mut keys: Vec<_> = Vec::new();
+        for key in vc
+            .keys()
+            .secret()
+            .for_transport_encryption()
+            .chain(vc.keys().secret().for_storage_encryption())
+        {
+            if !keys.iter().any(|k: &openpgp::packet::Key<_, _>| k.fingerprint() == key.key().fingerprint()) {
+                keys.push(key.key().clone());
+            }
+        }
+        // Entries addressed to another key are never tried, and anonymous
+        // ones (`--throw-keyids`) only after addressed ones. The cap bounds
+        // what a crafted message can make us compute (ML-KEM is not cheap).
+        let mut attempts = 0;
+        for anonymous in [false, true] {
+            for pkesk in pkesks {
+                let recipient = pkesk.recipient();
+                if recipient.is_none() != anonymous {
+                    continue;
+                }
+                for key in &keys {
+                    if recipient.as_ref().is_some_and(|r| !r.aliases(key.key_handle())) {
+                        continue;
+                    }
+                    attempts += 1;
+                    if attempts > MAX_PKESK_ATTEMPTS {
+                        return Err(anyhow::anyhow!(TOO_MANY_PKESKS));
+                    }
+                    let mut pair = key.clone().into_keypair()?;
+                    if pkesk
+                        .decrypt(&mut pair, sym_algo)
+                        .map(|(algo, ref session_key)| decrypt(algo, session_key))
+                        .unwrap_or(false)
+                    {
+                        return Ok(Some(self.decryption_cert.clone()));
+                    }
                 }
             }
         }

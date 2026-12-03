@@ -11,7 +11,7 @@ use zeroize::Zeroizing;
 
 use crate::{
     coded, get_cert_from_handle, policy, sanitize_untrusted, signing_keypair,
-    verified_revocation_reason, ErrorCode, StrErr,
+    unsupported_primary_reason, verified_revocation_reason, ErrorCode, StrErr,
 };
 
 /// Encrypt to recipients (and/or a password), optionally signing.
@@ -33,7 +33,9 @@ pub(crate) fn encrypt_impl(
 
     let mut recipient_keys = Vec::new();
     for cert in &recipients {
-        let vc = cert.with_policy(policy(), None).str_err()?;
+        let vc = cert
+            .with_policy(policy(), None)
+            .map_err(|e| unsupported_primary_reason(cert).unwrap_or_else(|| e.to_string()))?;
         let before = recipient_keys.len();
         let candidates: Vec<_> = vc
             .keys()

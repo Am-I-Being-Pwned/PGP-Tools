@@ -153,3 +153,128 @@ fn gpg_default_ocb_to_a_key_is_named_not_a_policy_error() {
     drop_key(h).unwrap();
     assert_eq!(error_code::error_code(&err), Some(ErrorCode::OcbUnsupported), "{err}");
 }
+
+/// `gpg --quick-gen-key ... pqc`: v4 Brainpool P-384 primary + v5 Kyber
+/// subkey. Public only.
+const GPG_PQC_PUBLIC: &str = "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\
+\n\
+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\n\
+=nVKP\n\
+-----END PGP PUBLIC KEY BLOCK-----\n";
+
+#[test]
+fn brainpool_key_names_its_curve_not_a_missing_binding() {
+    let info: serde_json::Value = serde_json::from_str(&parse_key(GPG_PQC_PUBLIC).unwrap()).unwrap();
+    let why = info["policyError"].as_str().unwrap();
+    assert!(why.contains("brainpoolP384r1") && !why.contains("binding"), "{why}");
+
+    let err = encrypt(b"x", &serde_json::to_string(&[GPG_PQC_PUBLIC]).unwrap(), None, None).unwrap_err();
+    assert!(err.contains("brainpoolP384r1"), "{err}");
+}
+
+fn encryption_cert() -> openpgp::Cert {
+    CertBuilder::new()
+        .add_transport_encryption_subkey()
+        .set_cipher_suite(CipherSuite::Cv25519)
+        .generate()
+        .unwrap()
+        .0
+}
+
+/// `others` first, then `me`; `anonymous` blanks every recipient id.
+fn message_to(others: &[openpgp::Cert], me: Option<&openpgp::Cert>, anonymous: bool) -> Vec<u8> {
+    use openpgp::serialize::stream::Recipient;
+    use openpgp::types::Features;
+    let p = policy();
+    let keys: Vec<_> = others
+        .iter()
+        .chain(me)
+        .map(|c| {
+            c.keys().with_policy(p, None).for_transport_encryption().next().unwrap().key().clone()
+        })
+        .collect();
+    let recipients = keys.iter().map(|k| {
+        let handle = (!anonymous).then(|| k.key_handle());
+        // v3 PKESK + SEIPDv1, where an anonymous id is a wildcard KeyID.
+        Recipient::new(Features::empty().set_seipdv1(), handle, k)
+    });
+    let mut sink = Vec::new();
+    let message = Encryptor::for_recipients(Message::new(&mut sink), recipients)
+        .symmetric_algo(SymmetricAlgorithm::AES256)
+        .build()
+        .unwrap();
+    let mut w = LiteralWriter::new(message).build().unwrap();
+    w.write_all(b"hello").unwrap();
+    w.finalize().unwrap();
+    sink
+}
+
+fn open(ct: &[u8], me: &openpgp::Cert) -> Result<Vec<u8>, String> {
+    let h = insert_key(me).unwrap();
+    let out = decrypt_with_handle(ct, h, None, None);
+    drop_key(h).unwrap();
+    out.map(|p| {
+        let n = u32::from_le_bytes(p[..4].try_into().unwrap()) as usize;
+        p[4 + n..].to_vec()
+    })
+}
+
+#[test]
+fn hidden_recipient_still_decrypts() {
+    let me = encryption_cert();
+    let others: Vec<_> = (0..3).map(|_| encryption_cert()).collect();
+    assert_eq!(open(&message_to(&others, Some(&me), true), &me).unwrap(), b"hello");
+}
+
+#[test]
+fn entries_addressed_elsewhere_are_skipped_not_tried() {
+    let me = encryption_cert();
+    let others: Vec<_> = (0..100).map(|_| encryption_cert()).collect();
+    // Trying all 100 would blow the attempt cap before reaching ours.
+    assert_eq!(open(&message_to(&others, Some(&me), false), &me).unwrap(), b"hello");
+}
+
+#[test]
+fn a_flood_of_hidden_recipients_stops_at_the_cap() {
+    let me = encryption_cert();
+    let others: Vec<_> = (0..MAX_PKESK_ATTEMPTS + 1).map(|_| encryption_cert()).collect();
+    let err = open(&message_to(&others, Some(&me), true), &me).unwrap_err();
+    assert!(err.contains(TOO_MANY_PKESKS), "{err}");
+}
