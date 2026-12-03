@@ -248,5 +248,8 @@
   },
   "app_error_too_large_to_open": {
     "message": "Diese Nachricht ist zu groß, um sie hier zu öffnen. Ihr Passwort oder Schlüssel kann durchaus richtig sein - es liegt an der Größe. Öffnen Sie sie mit einem OpenPGP-Programm für den Desktop, etwa GnuPG."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "Dies ist mit Einstellungen geschützt, die mehr Speicher oder Zeit brauchen, als dieser Browser sicher aufwenden kann, daher wurde Ihr Passwort nicht ausprobiert. Schützen Sie es im erstellenden Programm mit leichteren Einstellungen neu, oder öffnen Sie es dort."
   }
 }

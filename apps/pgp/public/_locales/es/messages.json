@@ -479,6 +479,9 @@
   "app_error_crx_unsigned": {
     "message": "La firma CRX no coincide: no se firmó con esta clave o el archivo se modificó después de firmarlo. Obtenga una copia nueva del editor."
   },
+  "app_error_kdf_too_costly": {
+    "message": "Está protegido con ajustes que necesitan más memoria o tiempo del que este navegador puede dedicar con seguridad, así que no se probó su contraseña. Vuelva a protegerlo con ajustes más ligeros en la herramienta que lo creó, o ábralo allí."
+  },
   "app_error_key_expired": {
     "message": "Una de las claves implicadas en esta operación ha caducado. Pida al propietario de la clave una clave actualizada e impórtela."
   },

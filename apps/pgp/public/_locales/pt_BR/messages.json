@@ -479,6 +479,9 @@
   "app_error_crx_unsigned": {
     "message": "A assinatura CRX não confere: o arquivo não foi assinado por esta chave ou foi modificado depois de assinado. Obtenha uma cópia nova do publicador."
   },
+  "app_error_kdf_too_costly": {
+    "message": "Isto está protegido com configurações que exigem mais memória ou tempo do que este navegador pode usar com segurança, então sua senha não foi testada. Proteja de novo com configurações mais leves na ferramenta que o criou, ou abra lá."
+  },
   "app_error_key_expired": {
     "message": "Uma chave envolvida nesta operação expirou. Peça ao dono da chave uma chave atualizada e importe-a."
   },

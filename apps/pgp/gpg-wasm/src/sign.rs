@@ -115,12 +115,13 @@ pub(crate) fn cleartext_sign(text: &str, cert: &openpgp::Cert) -> Result<String,
 /// signing side counts it in.
 const MAX_CSF_LINE_BYTES: usize = 4095;
 
+// In bytes, not characters: CJK text reaches 4 KB at ~1,365 characters.
 pub(crate) const CSF_LINE_TOO_LONG: &str =
-    "A line in this text is too long for a cleartext signature (over 4,000 \
-     characters with no line break). Add line breaks, or sign it as a file.";
+    "A line in this text is too long for a cleartext signature (about 4 KB \
+     with no line break). Add line breaks, or sign it as a file.";
 
 const CSF_LINE_TOO_LONG_TO_VERIFY: &str =
-    "This signed text has a line over 4,096 bytes, which can't be checked \
+    "This signed text has a line longer than 4 KB, which can't be checked \
      here. Ask the sender to sign it as a file, or with line breaks.";
 
 fn has_overlong_csf_line(text: &str) -> bool {
@@ -411,7 +412,7 @@ pub fn verify_message(
         return Err(too_large_to_verify());
     }
     let framing = check_signed_framing(signed_message)?;
-    if signed_message.contains("-----BEGIN PGP SIGNED MESSAGE-----")
+    if matches!(framing, SignedFraming::Cleartext(_))
         && signed_message.split('\n').any(|l| l.len() > MAX_CSF_LINE_BYTES)
     {
         return Err(CSF_LINE_TOO_LONG_TO_VERIFY.to_string());

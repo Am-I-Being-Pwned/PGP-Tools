@@ -54,13 +54,15 @@ fn cert_protected_with(s2k: S2K, password: &str) -> openpgp::Cert {
 fn import_refuses_an_argon2_key_over_the_ceiling_without_running_it() {
     // t=17 at 1 MiB: refused by every row, yet cheap to build here.
     let heavy = cert_protected_with(argon2(17, 1, 10), "pw");
-    assert_eq!(decrypt_cert_secrets(heavy, b"pw").unwrap_err(), S2K_TOO_COSTLY);
+    let err = decrypt_cert_secrets(heavy, b"pw").unwrap_err();
+    assert_eq!(error_code::error_code(&err), Some(ErrorCode::KdfTooCostly), "{err}");
 
     let light = cert_protected_with(argon2(3, 1, 10), "pw");
     let opened = decrypt_cert_secrets(light.clone(), b"pw").unwrap();
     assert!(!opened.primary_key().key().optional_secret().unwrap().is_encrypted());
     // A wrong passphrase is still that, not "too costly".
-    assert_ne!(decrypt_cert_secrets(light, b"nope").unwrap_err(), S2K_TOO_COSTLY);
+    let err = decrypt_cert_secrets(light, b"nope").unwrap_err();
+    assert_ne!(error_code::error_code(&err), Some(ErrorCode::KdfTooCostly), "{err}");
 }
 
 fn password_message(s2k: S2K) -> Vec<u8> {
@@ -80,8 +82,7 @@ fn password_message(s2k: S2K) -> Vec<u8> {
 fn password_message_over_the_ceiling_is_not_called_a_wrong_password() {
     let err = decrypt_with_password(&password_message(argon2(17, 1, 10)), b"pw".to_vec(), None, None)
         .unwrap_err();
-    assert!(err.contains(SKESK_TOO_COSTLY), "{err}");
-    assert_ne!(error_code::error_code(&err), Some(ErrorCode::SymmetricWrongPassword));
+    assert_eq!(error_code::error_code(&err), Some(ErrorCode::KdfTooCostly), "{err}");
 
     let ok = decrypt_with_password(&password_message(argon2(3, 1, 10)), b"pw".to_vec(), None, None);
     assert!(ok.is_ok(), "{ok:?}");
@@ -133,7 +134,7 @@ fn verify_explains_a_foreign_overlong_cleartext_line() {
     let csf = String::from_utf8(sink).unwrap();
 
     let err = verify_message(&csf, &signer_keys(&cert), None).unwrap_err();
-    assert!(err.contains("line over 4,096 bytes"), "{err}");
+    assert!(err.contains("longer than 4 KB"), "{err}");
 }
 
 /// GnuPG 2.5's default for a key it made: v3 PKESK + OCB AED packet (tag 20).
@@ -272,9 +273,17 @@ fn entries_addressed_elsewhere_are_skipped_not_tried() {
 }
 
 #[test]
+fn a_long_hidden_recipient_list_still_decrypts() {
+    // Our key has two encryption subkeys: the cap counts entries, not tries.
+    let me = build_cert_from_options(r#"{"name":"Me","type":"pq"}"#).unwrap().0;
+    let others: Vec<_> = (0..100).map(|_| encryption_cert()).collect();
+    assert_eq!(open(&message_to(&others, Some(&me), true), &me).unwrap(), b"hello");
+}
+
+#[test]
 fn a_flood_of_hidden_recipients_stops_at_the_cap() {
     let me = encryption_cert();
-    let others: Vec<_> = (0..MAX_PKESK_ATTEMPTS + 1).map(|_| encryption_cert()).collect();
+    let others: Vec<_> = (0..MAX_PKESKS_TRIED).map(|_| encryption_cert()).collect();
     let err = open(&message_to(&others, Some(&me), true), &me).unwrap_err();
     assert!(err.contains(TOO_MANY_PKESKS), "{err}");
 }

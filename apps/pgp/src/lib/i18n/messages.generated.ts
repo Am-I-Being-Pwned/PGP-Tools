@@ -108,6 +108,7 @@ export interface MessageArgs {
   "app_copy_failed": undefined;
   "app_error_corrupted": undefined;
   "app_error_crx_unsigned": undefined;
+  "app_error_kdf_too_costly": undefined;
   "app_error_key_expired": undefined;
   "app_error_key_locked": undefined;
   "app_error_key_not_found": undefined;

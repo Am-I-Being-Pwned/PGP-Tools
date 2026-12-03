@@ -270,12 +270,28 @@ fn sha1_warning(subject: &str, plural: bool) -> String {
     )
 }
 
+/// First occurrence of each key, in order. A subkey flagged for both
+/// transport and storage encryption comes out of both iterators.
+pub(crate) fn unique_by_fingerprint<T>(
+    items: impl IntoIterator<Item = T>,
+    fingerprint: impl Fn(&T) -> openpgp::Fingerprint,
+) -> Vec<T> {
+    let mut out: Vec<T> = Vec::new();
+    for item in items {
+        let fp = fingerprint(&item);
+        if !out.iter().any(|seen| fingerprint(seen) == fp) {
+            out.push(item);
+        }
+    }
+    out
+}
+
 /// The primary's algorithm or curve this backend can't verify: every
 /// self-signature then fails, which Sequoia reports as "No binding
 /// signature". Brainpool is the common case (GnuPG's "pqc" default).
 pub(crate) fn unsupported_primary_reason(cert: &openpgp::Cert) -> Option<String> {
-    let key = cert.primary_key().key();
     use openpgp::crypto::mpi::PublicKey as P;
+    let key = cert.primary_key().key();
     let curve = match key.mpis() {
         P::ECDSA { curve, .. } | P::EdDSA { curve, .. } | P::ECDH { curve, .. } => Some(curve),
         _ => None,

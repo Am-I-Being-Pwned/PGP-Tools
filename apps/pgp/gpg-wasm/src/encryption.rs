@@ -11,7 +11,8 @@ use zeroize::Zeroizing;
 
 use crate::{
     coded, get_cert_from_handle, policy, sanitize_untrusted, signing_keypair,
-    unsupported_primary_reason, verified_revocation_reason, ErrorCode, StrErr,
+    unique_by_fingerprint, unsupported_primary_reason, verified_revocation_reason, ErrorCode,
+    StrErr,
 };
 
 /// Encrypt to recipients (and/or a password), optionally signing.
@@ -54,15 +55,12 @@ pub(crate) fn encrypt_impl(
         // Post-quantum subkeys win: one classical PKESK beside them would let
         // a harvest-now attacker recover the session key through it.
         let has_pq = candidates.iter().any(|k| is_post_quantum(k.key().pk_algo()));
-        // A subkey flagged for both uses appears twice in the chain.
-        let mut taken = Vec::new();
-        for key in candidates {
-            let fp = key.key().fingerprint();
-            if (!has_pq || is_post_quantum(key.key().pk_algo())) && !taken.contains(&fp) {
-                taken.push(fp);
-                recipient_keys.push(key);
-            }
-        }
+        recipient_keys.extend(unique_by_fingerprint(
+            candidates
+                .into_iter()
+                .filter(|k| !has_pq || is_post_quantum(k.key().pk_algo())),
+            |k| k.key().fingerprint(),
+        ));
         // EVERY recipient must contribute a key or the operation is refused: the
         // `.alive().revoked(false)` filters fail silently, producing a message the
         // expired key's owner (including self) cannot read. Whole-cert revocation

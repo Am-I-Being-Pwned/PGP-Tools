@@ -310,5 +310,8 @@
   },
   "app_error_too_large_to_open": {
     "message": "Esta mensagem é grande demais para ser aberta aqui. Sua senha ou chave pode estar correta: o que impede é o tamanho. Abra-a com uma ferramenta OpenPGP para desktop, como o GnuPG."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "Isto está protegido com configurações que exigem mais memória ou tempo do que este navegador pode usar com segurança, então sua senha não foi testada. Proteja de novo com configurações mais leves na ferramenta que o criou, ou abra lá."
   }
 }

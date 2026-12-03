@@ -414,5 +414,9 @@
   "app_error_too_large_to_open": {
     "message": "This message is too large to open here. Your password or key may well be right - it's the size that stops it. Open it with a desktop OpenPGP tool such as GnuPG.",
     "description": "User-facing error: a decrypt or verify stopped because the message is past this app's size limit. Shown instead of a wrong-password error, because the password or key may have been correct. 'OpenPGP' and 'GnuPG' are names; keep them."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "This is protected with settings that need more memory or time than this browser can safely spend, so your password wasn't tried. Re-protect it with lighter settings in the tool that made it, or open it there.",
+    "description": "User-facing error: a key or password-encrypted message uses Argon2 settings above this app's safety limit, so the password was never tried. Shown instead of a wrong-password error."
   }
 }

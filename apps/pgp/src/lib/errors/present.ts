@@ -102,6 +102,9 @@ function fromEngineError(e: EngineError): PresentedError {
     case "too-large":
       // The password or key may well have been right.
       return { message: t("app_error_too_large_to_open"), detail: raw };
+    case "kdf-too-costly":
+      // The password was never tried, so no retry.
+      return { message: t("app_error_kdf_too_costly"), detail: raw };
     case "symmetric-wrong-password":
       // Wrong password and damage are one class: a v4 SKESK can't tell
       // them apart. Never "corrupted": the message is usually fine.

@@ -592,6 +592,10 @@
     "message": "The CRX signature doesn't match: it wasn't signed by this key, or the file was modified after signing. Get a fresh copy from the publisher.",
     "description": "User-facing error: a Chrome extension package (CRX) failed signature verification against the chosen key."
   },
+  "app_error_kdf_too_costly": {
+    "message": "This is protected with settings that need more memory or time than this browser can safely spend, so your password wasn't tried. Re-protect it with lighter settings in the tool that made it, or open it there.",
+    "description": "User-facing error: a key or password-encrypted message uses Argon2 settings above this app's safety limit, so the password was never tried. Shown instead of a wrong-password error."
+  },
   "app_error_key_expired": {
     "message": "A key involved in this operation has expired. Ask the key's owner for an updated key, then import it.",
     "description": "User-facing error: a recipient or signer key has passed its expiry date."

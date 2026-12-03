@@ -26,19 +26,19 @@ where
     };
     match attempt {
         Ok(k) => Ok(k),
-        Err(e) if is_policy_violation(&e) => Err(S2K_TOO_COSTLY.to_string()),
+        Err(e) if is_policy_violation(&e) => Err(kdf_too_costly()),
         Err(e) => decrypt_gpg_padded_secret(key, password, &e),
     }
 }
 
-pub(crate) const S2K_TOO_COSTLY: &str =
-    "This key's passphrase protection asks for more memory or time than this \
-     browser can safely spend (Argon2 settings over the limit). Re-protect it \
-     with lighter settings in the tool that made it, then import again.";
-
-pub(crate) const SKESK_TOO_COSTLY: &str =
-    "This message's password protection asks for more memory or time than \
-     this browser can safely spend (Argon2 settings over the limit).";
+/// Key import and password messages alike.
+pub(crate) fn kdf_too_costly() -> String {
+    coded(
+        ErrorCode::KdfTooCostly,
+        "Its password protection asks for more memory or time than this browser can \
+         safely spend (Argon2 settings over the limit), so the password was not tried.",
+    )
+}
 
 pub(crate) fn is_policy_violation(e: &anyhow::Error) -> bool {
     matches!(

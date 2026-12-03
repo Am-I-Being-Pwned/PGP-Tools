@@ -16,7 +16,7 @@ use crate::{
     check_cleartext_body, check_signed_framing, coded, decrypt_limit, error_code,
     get_cert_from_handle, outside_signed, parse_armored_certs, policy, process_signatures,
     read_within, stream_buffer, too_large_to_verify, ErrorCode, SignatureReport, SignedFraming,
-    StrErr, VerifyHelper, MAX_SIGNED_INPUT_BYTES, OUTPUT_CAP_REACHED,
+    StrErr, VerifyHelper, MAX_SIGNED_INPUT_BYTES, OUTPUT_CAP_REACHED, unique_by_fingerprint,
 };
 
 // ---- Sequoia verification/decryption helpers ----
@@ -71,12 +71,14 @@ impl VerificationHelper for DecryptHelper {
     }
 }
 
-/// Decryption attempts per message. Far above any real message: one key
-/// tries each anonymous entry once, so this is 64 hidden recipients.
-pub(crate) const MAX_PKESK_ATTEMPTS: usize = 64;
+/// PKESKs tried per message: every entry addressed to one of our keys,
+/// and every anonymous one (`--throw-keyids`, tried against each of our
+/// keys). Above any real list; it bounds what a crafted message can make
+/// us decapsulate. Entries addressed to other keys are free and uncounted.
+pub(crate) const MAX_PKESKS_TRIED: usize = 256;
 
 pub(crate) const TOO_MANY_PKESKS: &str =
-    "This message has too many hidden recipients to try them all here.";
+    "This message has too many recipient entries to try them all here.";
 
 impl DecryptionHelper for DecryptHelper {
     fn decrypt(
@@ -90,35 +92,34 @@ impl DecryptionHelper for DecryptHelper {
         // Expired and revoked subkeys are tried too: those tell OTHERS to stop
         // encrypting, they don't lock the owner out of old mail (GnuPG agrees).
         // Policy still applies.
-        let mut keys: Vec<_> = Vec::new();
-        for key in vc
-            .keys()
-            .secret()
-            .for_transport_encryption()
-            .chain(vc.keys().secret().for_storage_encryption())
-        {
-            if !keys.iter().any(|k: &openpgp::packet::Key<_, _>| k.fingerprint() == key.key().fingerprint()) {
-                keys.push(key.key().clone());
-            }
-        }
-        // Entries addressed to another key are never tried, and anonymous
-        // ones (`--throw-keyids`) only after addressed ones. The cap bounds
-        // what a crafted message can make us compute (ML-KEM is not cheap).
-        let mut attempts = 0;
+        let keys = unique_by_fingerprint(
+            vc.keys()
+                .secret()
+                .for_transport_encryption()
+                .chain(vc.keys().secret().for_storage_encryption())
+                .map(|ka| ka.key().clone()),
+            |k| k.fingerprint(),
+        );
+        // Addressed entries first; anonymous ones only after.
+        let mut tried = 0;
         for anonymous in [false, true] {
             for pkesk in pkesks {
                 let recipient = pkesk.recipient();
                 if recipient.is_none() != anonymous {
                     continue;
                 }
-                for key in &keys {
-                    if recipient.as_ref().is_some_and(|r| !r.aliases(key.key_handle())) {
-                        continue;
-                    }
-                    attempts += 1;
-                    if attempts > MAX_PKESK_ATTEMPTS {
-                        return Err(anyhow::anyhow!(TOO_MANY_PKESKS));
-                    }
+                let ours: Vec<_> = keys
+                    .iter()
+                    .filter(|k| recipient.as_ref().is_none_or(|r| r.aliases(k.key_handle())))
+                    .collect();
+                if ours.is_empty() {
+                    continue;
+                }
+                tried += 1;
+                if tried > MAX_PKESKS_TRIED {
+                    return Err(anyhow::anyhow!(TOO_MANY_PKESKS));
+                }
+                for key in ours {
                     let mut pair = key.clone().into_keypair()?;
                     if pkesk
                         .decrypt(&mut pair, sym_algo)
@@ -185,7 +186,7 @@ impl DecryptionHelper for PasswordDecryptHelper {
             }
         }
         if too_costly {
-            return Err(anyhow::anyhow!(crate::s2k::SKESK_TOO_COSTLY));
+            return Err(anyhow::anyhow!(crate::s2k::kdf_too_costly()));
         }
         Err(anyhow::anyhow!(
             "None of this message's password packets accepted that password"
@@ -307,12 +308,14 @@ pub fn decrypt_with_password(
 
     let (helper, mut plaintext) = decrypt_with_password_inner(ciphertext, helper, max_output)
         .map_err(|e| {
-            // Held back for size / past the engine limit: not a password problem (the
-            // password may well be right), so both cross unwrapped.
-            // Over the Argon2 ceiling: the password was never tried.
+            // Not password problems, so they cross unwrapped: held back for size,
+            // past the engine limit (the password may be right), or over the
+            // Argon2 ceiling (the password was never tried).
             if e == OUTPUT_CAP_REACHED
-                || error_code::error_code(&e) == Some(ErrorCode::TooLarge)
-                || e.contains(crate::s2k::SKESK_TOO_COSTLY)
+                || matches!(
+                    error_code::error_code(&e),
+                    Some(ErrorCode::TooLarge | ErrorCode::KdfTooCostly)
+                )
             {
                 e
             } else {

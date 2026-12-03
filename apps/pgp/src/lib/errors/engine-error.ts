@@ -12,6 +12,7 @@ export const ENGINE_ERROR_CODES = [
   "key-expired",
   "key-revoked",
   "not-pgp-data",
+  "kdf-too-costly",
 ] as const;
 
 export type EngineErrorCode = (typeof ENGINE_ERROR_CODES)[number];

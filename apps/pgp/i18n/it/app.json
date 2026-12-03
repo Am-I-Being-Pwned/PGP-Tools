@@ -310,5 +310,8 @@
   },
   "app_error_too_large_to_open": {
     "message": "Questo messaggio è troppo grande per essere aperto qui. La password o la chiave potrebbero essere corrette: è la dimensione a impedirlo. Aprilo con uno strumento OpenPGP per desktop, come GnuPG."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "È protetto con impostazioni che richiedono più memoria o tempo di quanto questo browser possa usare in sicurezza, quindi la password non è stata provata. Proteggilo di nuovo con impostazioni più leggere nello strumento che l'ha creato, oppure aprilo lì."
   }
 }

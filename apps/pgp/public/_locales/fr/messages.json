@@ -479,6 +479,9 @@
   "app_error_crx_unsigned": {
     "message": "La signature CRX ne correspond pas : le fichier n'a pas été signé par cette clé, ou il a été modifié après la signature. Procurez-vous une nouvelle copie auprès de l'éditeur."
   },
+  "app_error_kdf_too_costly": {
+    "message": "Ceci est protégé par des réglages qui demandent plus de mémoire ou de temps que ce navigateur ne peut en consacrer sans risque ; votre mot de passe n'a donc pas été essayé. Protégez-le à nouveau avec des réglages plus légers dans l'outil qui l'a créé, ou ouvrez-le là-bas."
+  },
   "app_error_key_expired": {
     "message": "Une clé impliquée dans cette opération a expiré. Demandez à son propriétaire une clé à jour, puis importez-la."
   },

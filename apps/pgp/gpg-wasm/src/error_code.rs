@@ -29,10 +29,12 @@ pub enum ErrorCode {
     KeyRevoked,
     /// No OpenPGP armor / certificate in the input.
     NotPgpData,
+    /// Argon2 S2K over the wasm ceiling: the password was never tried.
+    KdfTooCostly,
 }
 
 impl ErrorCode {
-    pub const ALL: [ErrorCode; 12] = [
+    pub const ALL: [ErrorCode; 13] = [
         ErrorCode::WrongPassphrase,
         ErrorCode::NotEncrypted,
         ErrorCode::TooLarge,
@@ -45,6 +47,7 @@ impl ErrorCode {
         ErrorCode::KeyExpired,
         ErrorCode::KeyRevoked,
         ErrorCode::NotPgpData,
+        ErrorCode::KdfTooCostly,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -61,6 +64,7 @@ impl ErrorCode {
             ErrorCode::KeyExpired => "key-expired",
             ErrorCode::KeyRevoked => "key-revoked",
             ErrorCode::NotPgpData => "not-pgp-data",
+            ErrorCode::KdfTooCostly => "kdf-too-costly",
         }
     }
 }

@@ -479,6 +479,9 @@
   "app_error_crx_unsigned": {
     "message": "La firma CRX non corrisponde: il pacchetto non è stato firmato con questa chiave, oppure il file è stato modificato dopo la firma. Procurati una copia nuova dall'editore."
   },
+  "app_error_kdf_too_costly": {
+    "message": "È protetto con impostazioni che richiedono più memoria o tempo di quanto questo browser possa usare in sicurezza, quindi la password non è stata provata. Proteggilo di nuovo con impostazioni più leggere nello strumento che l'ha creato, oppure aprilo lì."
+  },
   "app_error_key_expired": {
     "message": "Una chiave coinvolta in questa operazione è scaduta. Chiedi al proprietario una chiave aggiornata, poi importala."
   },

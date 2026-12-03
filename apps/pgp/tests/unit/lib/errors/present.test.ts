@@ -199,6 +199,11 @@ describe("presentError: engine codes", () => {
       raw: "No OpenPGP certificate found",
       expectMessage: /doesn't look like PGP data/i,
     },
+    {
+      code: "kdf-too-costly",
+      raw: "Its password protection asks for more memory or time than this browser can safely spend (Argon2 settings over the limit), so the password was not tried.",
+      expectMessage: /more memory or time/,
+    },
   ];
 
   it("covers every code", () => {

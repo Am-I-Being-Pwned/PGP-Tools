@@ -113,7 +113,7 @@ fn policy() -> &'static StandardPolicy<'static> {
 /// sized for native code. Each row is an accepted (max t, max m_log2):
 /// RFC 9106's first profile (t=1, 2 GiB) still opens; Sequoia's and
 /// OpenPGP.js's defaults (t=3, 64 MiB) sit far inside.
-pub(crate) const WASM_ARGON2_LIMITS: [(u8, u8); 4] = [(1, 21), (4, 20), (8, 19), (16, 18)];
+const WASM_ARGON2_LIMITS: [(u8, u8); 4] = [(1, 21), (4, 20), (8, 19), (16, 18)];
 
 fn set_wasm_argon2_limits(p: &mut StandardPolicy<'static>) {
     let defaults: Vec<_> = p.argon2_limits().cloned().collect();
