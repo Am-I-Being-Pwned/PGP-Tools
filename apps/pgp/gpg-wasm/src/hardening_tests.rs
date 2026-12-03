@@ -135,3 +135,21 @@ fn verify_explains_a_foreign_overlong_cleartext_line() {
     let err = verify_message(&csf, &signer_keys(&cert), None).unwrap_err();
     assert!(err.contains("line over 4,096 bytes"), "{err}");
 }
+
+/// GnuPG 2.5's default for a key it made: v3 PKESK + OCB AED packet (tag 20).
+/// Public data only; the throwaway key is gone.
+const GPG_PUBKEY_OCB: &str = "-----BEGIN PGP MESSAGE-----\n\n\
+hF4DVwYQz5GxUrYSAQdAfIHqomivQO6UDmzuPX54EvGPonV47clyvf91hgUJDUow\n\
+/j37kqytOw1x3lgHhjZAdeSSjNI3NoqlfX+UW6X3xSTuRYXQxWrbM6WBWF8PP7W8\n\
+1EkBCQIQ5i0PgB/aapKGtdcXJSZJcFw1ATwYrRTLzJ2kfNEqZAB+olXuyaRFEYGg\n\
+KNQl1H2uC8iW6DsvNpKIqabduJoBdT5yv22X\n\
+=kYoG\n\
+-----END PGP MESSAGE-----\n";
+
+#[test]
+fn gpg_default_ocb_to_a_key_is_named_not_a_policy_error() {
+    let h = insert_key(&signer_cert()).unwrap();
+    let err = decrypt_with_handle(GPG_PUBKEY_OCB.as_bytes(), h, None, None).unwrap_err();
+    drop_key(h).unwrap();
+    assert_eq!(error_code::error_code(&err), Some(ErrorCode::OcbUnsupported), "{err}");
+}

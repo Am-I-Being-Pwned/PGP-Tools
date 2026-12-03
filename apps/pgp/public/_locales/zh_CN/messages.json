@@ -509,7 +509,7 @@
     "message": "这看起来不像 PGP 数据。请确保粘贴了完整的 ASCII 装甲块，包括 BEGIN 和 END 行。"
   },
   "app_error_ocb_unsupported": {
-    "message": "此消息使用了本应用无法读取的旧版 AEAD (OCB) 格式。请让发送者以常规方式重新加密并发送；他们选择任何密码都可以，不受支持的只是这种格式。"
+    "message": "此消息使用了 GnuPG 的旧版 AEAD (OCB) 格式，本应用无法读取；这里的任何密码或密钥都无法打开它。请在 GnuPG 中打开，或请发送者重新加密给在本应用中创建的密钥。"
   },
   "app_error_passkey_dismissed": {
     "message": "通行密钥提示已被关闭。准备好后请重新运行该操作。"

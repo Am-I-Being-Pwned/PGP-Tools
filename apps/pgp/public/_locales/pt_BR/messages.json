@@ -509,7 +509,7 @@
     "message": "Isto não parece ser dados PGP. Confira se você colou o bloco blindado completo, incluindo as linhas BEGIN e END."
   },
   "app_error_ocb_unsupported": {
-    "message": "Esta mensagem usa um formato AEAD (OCB) antigo que este app não consegue ler. Peça ao remetente que a envie de novo criptografada normalmente - qualquer senha que ele escolher funciona; é o formato que não tem suporte."
+    "message": "Esta mensagem usa o formato AEAD (OCB) antigo do GnuPG, que este app não consegue ler; nenhuma senha ou chave daqui vai abri-la. Abra-a no GnuPG ou peça ao remetente que a criptografe de novo para uma chave criada neste app."
   },
   "app_error_passkey_dismissed": {
     "message": "A solicitação de chave de acesso foi fechada. Execute a operação de novo quando estiver pronto."

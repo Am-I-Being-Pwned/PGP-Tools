@@ -509,7 +509,7 @@
     "message": "Questi non sembrano dati PGP. Assicurati di aver incollato l'intero blocco armored, comprese le righe BEGIN ed END."
   },
   "app_error_ocb_unsupported": {
-    "message": "Questo messaggio usa un vecchio formato AEAD (OCB) che questa app non è in grado di leggere. Chiedi al mittente di inviarlo di nuovo cifrato normalmente - qualsiasi password scelga andrà bene, è il formato a non essere supportato."
+    "message": "Questo messaggio usa il vecchio formato AEAD (OCB) di GnuPG, che questa app non è in grado di leggere; nessuna password o chiave qui lo aprirà. Aprilo in GnuPG, oppure chiedi al mittente di cifrarlo di nuovo per una chiave creata in questa app."
   },
   "app_error_passkey_dismissed": {
     "message": "La richiesta della passkey è stata chiusa. Esegui di nuovo l'operazione quando sei pronto."

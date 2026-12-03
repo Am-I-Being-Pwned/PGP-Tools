@@ -195,7 +195,7 @@
     "message": "Essa senha não abriu esta mensagem. Confira e tente de novo - se você tem certeza de que está certa, a mensagem pode estar danificada."
   },
   "app_error_ocb_unsupported": {
-    "message": "Esta mensagem usa um formato AEAD (OCB) antigo que este app não consegue ler. Peça ao remetente que a envie de novo criptografada normalmente - qualquer senha que ele escolher funciona; é o formato que não tem suporte."
+    "message": "Esta mensagem usa o formato AEAD (OCB) antigo do GnuPG, que este app não consegue ler; nenhuma senha ou chave daqui vai abri-la. Abra-a no GnuPG ou peça ao remetente que a criptografe de novo para uma chave criada neste app."
   },
   "app_error_no_decryption_key": {
     "message": "Esta mensagem foi criptografada para uma chave que você não possui. Importe essa chave privada ou peça ao remetente que criptografe para uma das suas chaves."

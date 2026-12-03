@@ -173,6 +173,16 @@ pub fn decrypt_with_handle(
     max_output: Option<u32>,
 ) -> Result<Vec<u8>, String> {
     refuse_unencrypted(ciphertext)?;
+    // GnuPG 2.4+ picks its OCB packet by default for keys it made, so this
+    // arrives unforced; otherwise Sequoia's "Policy rejected packet type".
+    if scan_session_packets(ciphertext)?.2 == Container::Aed {
+        return Err(coded(
+            ErrorCode::OcbUnsupported,
+            "This message uses GnuPG's own AEAD (OCB) format, which this app cannot read. \
+             GnuPG 2.4 and later use it by default for keys made in GnuPG. Decrypt it in \
+             GnuPG, or ask the sender to encrypt to a key made in this app.",
+        ));
+    }
     let decryption_cert = get_cert_from_handle(key_handle)?;
 
     let verification_certs = match verification_keys_json {

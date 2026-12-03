@@ -195,7 +195,7 @@
     "message": "Ce mot de passe n'a pas ouvert ce message. Vérifiez-le et réessayez - si vous êtes sûr qu'il est correct, le message est peut-être endommagé."
   },
   "app_error_ocb_unsupported": {
-    "message": "Ce message utilise un ancien format AEAD (OCB) que cette application ne peut pas lire. Demandez à l'expéditeur de le renvoyer chiffré normalement - n'importe quel mot de passe fonctionnera, c'est le format qui n'est pas pris en charge."
+    "message": "Ce message utilise l'ancien format AEAD (OCB) de GnuPG, que cette application ne peut pas lire ; aucun mot de passe ni aucune clé d'ici ne l'ouvrira. Ouvrez-le dans GnuPG, ou demandez à l'expéditeur de le chiffrer à nouveau pour une clé créée dans cette application."
   },
   "app_error_no_decryption_key": {
     "message": "Ce message est chiffré pour une clé que vous ne détenez pas. Importez cette clé privée, ou demandez à l'expéditeur de chiffrer pour l'une de vos clés."

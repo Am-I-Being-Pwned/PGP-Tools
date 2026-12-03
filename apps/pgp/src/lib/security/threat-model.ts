@@ -289,14 +289,15 @@ export const THREAT_MODEL: Threat[] = [
     id: "T-SYMMETRIC-UNREADABLE-FORMAT",
     title: "An unreadable AEAD message must not be reported as a bad password",
     attacker:
-      "Not an attacker: a correctness and honesty failure. GnuPG's `--force-ocb` writes the pre-RFC-9580 AED packet, which Sequoia's policy rejects.",
+      "Not an attacker: a correctness and honesty failure. GnuPG's `--force-ocb` writes the pre-RFC-9580 AED packet, which Sequoia's policy rejects; GnuPG 2.4+ also writes it unforced when encrypting to a key GnuPG made.",
     defence:
-      "The container tag is checked BEFORE the password is used, and an AED message returns its own error naming the format. `presentError` renders it with no retry remedy.",
+      "The container tag is checked BEFORE the password is used (and before a key is tried, on the key path), and an AED message returns its own error naming the format. `presentError` renders it with no retry remedy.",
     status: "defended",
     rationale:
       "Worth an entry because the failure it prevents is a loop with no exit. Folded into the wrong-password wording -- which is where it landed before the check existed, since the policy rejection surfaces from inside the decryptor like any other parse error -- a user with a perfectly correct password is told to check their password. No password will ever open that message, so they retype it, get the same sentence, and have no way to learn that the format is the problem. The detector also had to be fixed to see these messages at all: Sequoia yields `Packet::Unknown` for a packet VERSION it does not implement while still reporting the tag, so matching the parsed `Packet::SKESK` variant reported a `--force-ocb` message as having no password and sent the UI off to ask for a key. Matching the TAG describes the message; matching the variant described our parser. NOT CLAIMED: that the format is supported. It is not, and the honest error is the whole of the fix.",
     verifiedBy: [
       "apps/pgp/gpg-wasm/src/tests.rs",
+      "apps/pgp/gpg-wasm/src/hardening_tests.rs",
       "apps/pgp/tests/unit/lib/errors/present.test.ts",
     ],
     section: "§7",

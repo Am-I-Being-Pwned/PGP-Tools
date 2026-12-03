@@ -133,7 +133,7 @@
     "message": "Mit diesem Passwort ließ sich die Nachricht nicht öffnen. Prüfen Sie es und versuchen Sie es erneut - wenn Sie sicher sind, dass es stimmt, ist die Nachricht möglicherweise beschädigt."
   },
   "app_error_ocb_unsupported": {
-    "message": "Diese Nachricht verwendet ein älteres AEAD-Format (OCB), das diese App nicht lesen kann. Bitten Sie den Absender, sie normal verschlüsselt erneut zu senden - jedes gewählte Passwort funktioniert, nur das Format wird nicht unterstützt."
+    "message": "Diese Nachricht verwendet das ältere AEAD-Format (OCB) von GnuPG, das diese App nicht lesen kann; kein Passwort und kein Schlüssel hier öffnet sie. Öffnen Sie sie in GnuPG, oder bitten Sie den Absender, sie erneut an einen in dieser App erstellten Schlüssel zu verschlüsseln."
   },
   "app_error_no_decryption_key": {
     "message": "Diese Nachricht ist für einen Schlüssel verschlüsselt, den Sie nicht besitzen. Importieren Sie diesen privaten Schlüssel oder bitten Sie den Absender, für einen Ihrer Schlüssel zu verschlüsseln."

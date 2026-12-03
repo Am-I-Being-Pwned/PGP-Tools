@@ -509,7 +509,7 @@
     "message": "Das sieht nicht nach PGP-Daten aus. Stellen Sie sicher, dass Sie den vollständigen ASCII-Armor-Block eingefügt haben, einschließlich der BEGIN- und END-Zeilen."
   },
   "app_error_ocb_unsupported": {
-    "message": "Diese Nachricht verwendet ein älteres AEAD-Format (OCB), das diese App nicht lesen kann. Bitten Sie den Absender, sie normal verschlüsselt erneut zu senden - jedes gewählte Passwort funktioniert, nur das Format wird nicht unterstützt."
+    "message": "Diese Nachricht verwendet das ältere AEAD-Format (OCB) von GnuPG, das diese App nicht lesen kann; kein Passwort und kein Schlüssel hier öffnet sie. Öffnen Sie sie in GnuPG, oder bitten Sie den Absender, sie erneut an einen in dieser App erstellten Schlüssel zu verschlüsseln."
   },
   "app_error_passkey_dismissed": {
     "message": "Die Passkey-Abfrage wurde abgebrochen. Führen Sie den Vorgang erneut aus, wenn Sie bereit sind."

@@ -630,8 +630,8 @@
     "description": "User-facing error: the input could not be parsed as PGP at all. 'BEGIN' and 'END' refer to the literal armor header lines."
   },
   "app_error_ocb_unsupported": {
-    "message": "This message uses an older AEAD (OCB) format this app can't read. Ask the sender to re-send it encrypted normally - any password they choose will work, it's the format that isn't supported.",
-    "description": "User-facing error: the message uses GnuPG's pre-standard AEAD (OCB) packet format. 'AEAD (OCB)' is a technical name; keep it."
+    "message": "This message uses GnuPG's older AEAD (OCB) format, which this app can't read; no password or key here will open it. Open it in GnuPG, or ask the sender to encrypt it again to a key made in this app.",
+    "description": "User-facing error: the message uses GnuPG's pre-standard AEAD (OCB) packet format, whether password- or key-encrypted. 'AEAD (OCB)' and 'GnuPG' are technical names; keep them."
   },
   "app_error_passkey_dismissed": {
     "message": "The passkey prompt was dismissed. Run the operation again when you're ready.",
