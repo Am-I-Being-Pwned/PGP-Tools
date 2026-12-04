@@ -14,9 +14,9 @@
   <a href="https://github.com/Am-I-Being-Pwned/PGP-Tools/actions/workflows/ci.yml"><img src="https://github.com/Am-I-Being-Pwned/PGP-Tools/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <a href="https://chromewebstore.google.com/detail/pgp-tools-encrypt-decrypt/pgpcdgggohpbombhkffjoiiafdlfcpgp"><img src="https://img.shields.io/chrome-web-store/users/pgpcdgggohpbombhkffjoiiafdlfcpgp" alt="Chrome Web Store users" /></a>
   <a href="https://chromewebstore.google.com/detail/pgp-tools-encrypt-decrypt/pgpcdgggohpbombhkffjoiiafdlfcpgp"><img src="https://img.shields.io/chrome-web-store/rating/pgpcdgggohpbombhkffjoiiafdlfcpgp" alt="Chrome Web Store rating" /></a>
-  <img src="https://img.shields.io/badge/lib_coverage-85%25-green" alt="lib coverage: 85%" />
-  <img src="https://img.shields.io/badge/unit_tests-2275-blue" alt="unit tests: 2275" />
-  <img src="https://img.shields.io/badge/e2e_tests-231-blue" alt="e2e tests: 231" />
+  <img src="https://img.shields.io/badge/lib_coverage-84.8%25-green" alt="lib coverage: 84.8%" />
+  <img src="https://img.shields.io/badge/unit_tests-2290-blue" alt="unit tests: 2290" />
+  <img src="https://img.shields.io/badge/e2e_tests-232-blue" alt="e2e tests: 232" />
 </p>
 <!-- badges:end -->
 
