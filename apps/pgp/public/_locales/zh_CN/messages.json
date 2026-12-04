@@ -532,6 +532,9 @@
   "app_error_remedy_try_again": {
     "message": "重试"
   },
+  "app_error_sign_line_too_long": {
+    "message": "此文本中有一行超过 4 KB 且没有换行，太长，无法在此签名。请添加换行，或使用 GnuPG 等桌面 OpenPGP 工具签名。"
+  },
   "app_error_storage_full": {
     "message": "浏览器存储空间已满，无法保存。请移除不再需要的密钥或联系人，然后重试。"
   },
@@ -549,6 +552,9 @@
   },
   "app_error_vault_locked": {
     "message": "你的保险库已锁定，因此未作任何更改。请解锁后再运行一次。"
+  },
+  "app_error_verify_line_too_long": {
+    "message": "此签名文本中有一行超过 4 KB 且没有换行，本应用无法检查。签名仍可能有效：请使用 GnuPG 等桌面 OpenPGP 工具验证。"
   },
   "app_error_weak_password": {
     "message": "该密码太短。请至少使用 8 个字符。"

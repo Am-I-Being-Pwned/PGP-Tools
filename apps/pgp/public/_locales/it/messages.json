@@ -532,6 +532,9 @@
   "app_error_remedy_try_again": {
     "message": "Riprova"
   },
+  "app_error_sign_line_too_long": {
+    "message": "Una riga di questo testo supera i 4 KB senza interruzioni, troppo lunga per firmarla qui. Aggiungi delle interruzioni di riga, oppure firmalo con uno strumento OpenPGP desktop come GnuPG."
+  },
   "app_error_storage_full": {
     "message": "Lo spazio di archiviazione del browser è pieno, quindi non è stato possibile salvare. Rimuovi le chiavi o i contatti che non ti servono più, poi riprova."
   },
@@ -549,6 +552,9 @@
   },
   "app_error_vault_locked": {
     "message": "La tua cassaforte è bloccata, quindi non è stato modificato nulla. Sbloccala ed esegui di nuovo l'operazione."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Questo testo firmato ha una riga di oltre 4 KB senza interruzioni, che questa app non può verificare. La firma potrebbe comunque essere valida: verificala con uno strumento OpenPGP desktop come GnuPG."
   },
   "app_error_weak_password": {
     "message": "Quella password è troppo corta. Usa almeno 8 caratteri."

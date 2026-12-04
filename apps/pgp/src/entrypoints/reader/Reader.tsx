@@ -1,13 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LockIcon } from "lucide-react";
 
 import { SignerCard } from "~/components/workspace/SignerCard";
+import {
+  TranslateToggle,
+  TranslationNote,
+} from "~/components/workspace/TranslationPanel";
 import { t } from "~/lib/i18n";
 import {
   isReaderMessage,
   isReaderNonce,
   READER_PORT_PREFIX,
   type ReaderSigner,
+  type ReaderTranslation,
 } from "~/lib/reader-protocol";
 import { forgetLastRegExpMatch } from "~/lib/utils/regexp-residue";
 
@@ -26,12 +31,37 @@ function closeSelf(): void {
 /**
  * Reply's reader tab, driven entirely by the panel over a nonce-named port
  * (lib/reader-protocol). The text is written into the <pre> imperatively
- * and never enters React state or the element tree.
+ * and never enters React state or the element tree. A translation the
+ * panel made comes along; the tab only switches between the two.
  */
 export function Reader() {
   const [view, setView] = useState<View>("waiting");
   const [signer, setSigner] = useState<ReaderSigner | null>(null);
   const textRef = useRef<HTMLPreElement>(null);
+  const originalRef = useRef("");
+  const translationRef = useRef<ReaderTranslation | null>(null);
+  // Display facts only; both texts stay in refs.
+  const [translated, setTranslated] = useState<{
+    from: string;
+    to: string;
+  } | null>(null);
+  const [showingTranslation, setShowingTranslation] = useState(false);
+  // The panel's choice at Reply, then the reader's own; kept across a lock.
+  const chosenRef = useRef<boolean | null>(null);
+
+  const paint = useCallback(() => {
+    const show = chosenRef.current === true && translationRef.current !== null;
+    setShowingTranslation(show);
+    if (textRef.current) {
+      textRef.current.textContent = show
+        ? (translationRef.current?.text ?? "")
+        : originalRef.current;
+    }
+  }, []);
+  const toggle = () => {
+    chosenRef.current = !showingTranslation;
+    paint();
+  };
 
   useEffect(() => {
     document.title = t("workspace_reader_title");
@@ -42,6 +72,9 @@ export function Reader() {
     }
     const clearText = () => {
       if (textRef.current) textRef.current.textContent = "";
+      originalRef.current = "";
+      translationRef.current = null;
+      setTranslated(null);
       forgetLastRegExpMatch();
     };
     const port = chrome.runtime.connect({ name: READER_PORT_PREFIX + nonce });
@@ -60,7 +93,12 @@ export function Reader() {
         setView("locked");
         return;
       }
-      if (textRef.current) textRef.current.textContent = msg.text;
+      const tr = msg.translation;
+      originalRef.current = msg.text;
+      translationRef.current = tr ?? null;
+      setTranslated(tr ? { from: tr.from, to: tr.to } : null);
+      chosenRef.current ??= tr?.showing ?? false;
+      paint();
       setSigner(msg.signer);
       setView("shown");
     });
@@ -75,7 +113,7 @@ export function Reader() {
       clearTimeout(noAnswer);
       port.disconnect();
     };
-  }, []);
+  }, [paint]);
 
   const shown = view === "shown";
   return (
@@ -86,15 +124,35 @@ export function Reader() {
           <SignerCard state={signer} />
         </div>
       )}
-      {/* Always mounted so the text has a node; hidden when empty. */}
-      <pre
-        id="message"
-        ref={textRef}
-        tabIndex={0}
-        className={`bg-card rounded-xl p-4 font-mono text-xs break-all whitespace-pre-wrap focus:outline-none ${
-          shown ? "" : "hidden"
-        }`}
-      />
+      {/* Always mounted so the text has a node; hidden when empty. The
+          toggle floats in the box's corner, as in the panel's result. */}
+      <div className={`relative ${shown ? "" : "hidden"}`}>
+        <pre
+          id="message"
+          ref={textRef}
+          tabIndex={0}
+          className={`bg-card rounded-xl p-4 font-mono text-xs break-all whitespace-pre-wrap focus:outline-none ${
+            translated ? "pb-12" : ""
+          }`}
+        />
+        {translated && (
+          <div className="pointer-events-none absolute inset-x-2 bottom-2 flex items-center justify-end gap-2">
+            <TranslationNote
+              status={{ kind: "done", from: translated.from }}
+              showing={showingTranslation}
+            />
+            {/* The panel's own toggle; the tab never translates. */}
+            <TranslateToggle
+              status={{ kind: "done", from: translated.from }}
+              showing={showingTranslation}
+              hasTranslation
+              onTranslate={toggle}
+              onToggle={toggle}
+              targetLanguage={translated.to}
+            />
+          </div>
+        )}
+      </div>
       {(view === "locked" || view === "unavailable") && (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <div className="bg-card text-muted-foreground flex size-[72px] items-center justify-center rounded-[18px]">

@@ -313,5 +313,11 @@
   },
   "app_error_kdf_too_costly": {
     "message": "Isto está protegido com configurações que exigem mais memória ou tempo do que este navegador pode usar com segurança, então sua senha não foi testada. Proteja de novo com configurações mais leves na ferramenta que o criou, ou abra lá."
+  },
+  "app_error_sign_line_too_long": {
+    "message": "Uma linha deste texto passa de 4 KB sem quebra de linha, longa demais para assinar aqui. Adicione quebras de linha ou assine com uma ferramenta OpenPGP de desktop, como o GnuPG."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Este texto assinado tem uma linha com mais de 4 KB sem quebra de linha, que este app não consegue verificar. A assinatura ainda pode ser válida: verifique com uma ferramenta OpenPGP de desktop, como o GnuPG."
   }
 }

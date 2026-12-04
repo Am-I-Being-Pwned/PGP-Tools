@@ -94,7 +94,7 @@ pub(crate) fn signing_keypair(cert: &openpgp::Cert) -> Result<openpgp::crypto::K
 pub(crate) fn cleartext_sign(text: &str, cert: &openpgp::Cert) -> Result<String, String> {
     // Never produce a signature `verify_message` would then refuse.
     if has_overlong_csf_line(text) {
-        return Err(CSF_LINE_TOO_LONG.to_string());
+        return Err(sign_line_too_long());
     }
     let keypair = signing_keypair(cert)?;
 
@@ -110,24 +110,33 @@ pub(crate) fn cleartext_sign(text: &str, cert: &openpgp::Cert) -> Result<String,
     Ok(String::from_utf8_lossy(&sink).into_owned())
 }
 
-/// Sequoia refuses any cleartext-signed line of 4096+ bytes
-/// (CVE-2026-115835's armor line cap). Dash-escaping adds 2 bytes, so the
-/// signing side counts it in.
+/// Longest cleartext-signed line sequoia 2.5 reads, in bytes before the
+/// `\n` (its CVE-2026-115835 armor line cap, 4096 with the newline). A
+/// valid signature over a longer line fails there, so both sides check
+/// first and say why. Bytes, not characters: CJK reaches it at ~1,365.
 const MAX_CSF_LINE_BYTES: usize = 4095;
 
-// In bytes, not characters: CJK text reaches 4 KB at ~1,365 characters.
-pub(crate) const CSF_LINE_TOO_LONG: &str =
-    "A line in this text is too long for a cleartext signature (about 4 KB \
-     with no line break). Add line breaks, or sign it as a file.";
+pub(crate) fn sign_line_too_long() -> String {
+    coded(
+        ErrorCode::SignLineTooLong,
+        "A line in this text is longer than 4 KB with no line break, too long \
+         for a cleartext signature here.",
+    )
+}
 
-const CSF_LINE_TOO_LONG_TO_VERIFY: &str =
-    "This signed text has a line longer than 4 KB, which can't be checked \
-     here. Ask the sender to sign it as a file, or with line breaks.";
+pub(crate) fn verify_line_too_long() -> String {
+    coded(
+        ErrorCode::VerifyLineTooLong,
+        "This signed text has a line longer than 4 KB with no line break. The \
+         signature may be valid; this app can't check lines that long.",
+    )
+}
 
+/// Dash-escaping adds 2 bytes to the signed line.
 fn has_overlong_csf_line(text: &str) -> bool {
     text.split('\n').any(|line| {
         let escape = if line.starts_with('-') { 2 } else { 0 };
-        line.len() + escape >= MAX_CSF_LINE_BYTES
+        line.len() + escape > MAX_CSF_LINE_BYTES
     })
 }
 
@@ -374,6 +383,11 @@ pub(crate) fn check_signed_framing(signed_message: &str) -> Result<SignedFraming
                     None => body.push(line),
                 }
             }
+            // Well-formed but past sequoia's line cap: say so, never let it
+            // read as a bad or missing signature.
+            if msg.split('\n').any(|l| l.len() > MAX_CSF_LINE_BYTES) {
+                return Err(verify_line_too_long());
+            }
             Ok(SignedFraming::Cleartext(body.join("\n")))
         }
         _ => Err(outside_signed()),
@@ -412,11 +426,6 @@ pub fn verify_message(
         return Err(too_large_to_verify());
     }
     let framing = check_signed_framing(signed_message)?;
-    if matches!(framing, SignedFraming::Cleartext(_))
-        && signed_message.split('\n').any(|l| l.len() > MAX_CSF_LINE_BYTES)
-    {
-        return Err(CSF_LINE_TOO_LONG_TO_VERIFY.to_string());
-    }
     let certs = parse_armored_certs(verification_keys_json)?;
 
     let helper = VerifyHelper {

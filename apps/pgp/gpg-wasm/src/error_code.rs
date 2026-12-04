@@ -31,10 +31,14 @@ pub enum ErrorCode {
     NotPgpData,
     /// Argon2 S2K over the wasm ceiling: the password was never tried.
     KdfTooCostly,
+    /// A line too long for sequoia's cleartext reader: signing refuses it.
+    SignLineTooLong,
+    /// The same on a received message: the signature may be fine.
+    VerifyLineTooLong,
 }
 
 impl ErrorCode {
-    pub const ALL: [ErrorCode; 13] = [
+    pub const ALL: [ErrorCode; 15] = [
         ErrorCode::WrongPassphrase,
         ErrorCode::NotEncrypted,
         ErrorCode::TooLarge,
@@ -48,6 +52,8 @@ impl ErrorCode {
         ErrorCode::KeyRevoked,
         ErrorCode::NotPgpData,
         ErrorCode::KdfTooCostly,
+        ErrorCode::SignLineTooLong,
+        ErrorCode::VerifyLineTooLong,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -65,6 +71,8 @@ impl ErrorCode {
             ErrorCode::KeyRevoked => "key-revoked",
             ErrorCode::NotPgpData => "not-pgp-data",
             ErrorCode::KdfTooCostly => "kdf-too-costly",
+            ErrorCode::SignLineTooLong => "sign-line-too-long",
+            ErrorCode::VerifyLineTooLong => "verify-line-too-long",
         }
     }
 }

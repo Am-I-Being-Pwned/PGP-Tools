@@ -418,5 +418,13 @@
   "app_error_kdf_too_costly": {
     "message": "This is protected with settings that need more memory or time than this browser can safely spend, so your password wasn't tried. Re-protect it with lighter settings in the tool that made it, or open it there.",
     "description": "User-facing error: a key or password-encrypted message uses Argon2 settings above this app's safety limit, so the password was never tried. Shown instead of a wrong-password error."
+  },
+  "app_error_sign_line_too_long": {
+    "message": "A line in this text is longer than 4 KB with no line break, which is too long to sign here. Add line breaks, or sign it with a desktop OpenPGP tool such as GnuPG.",
+    "description": "User-facing error: signing refused because one line is over 4 KB (bytes) with no line break; the OpenPGP library can't read such cleartext signatures back. 'OpenPGP' and 'GnuPG' are names; keep them."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "This signed text has a line longer than 4 KB with no line break, which this app can't check. The signature may still be valid: verify it with a desktop OpenPGP tool such as GnuPG.",
+    "description": "User-facing error: a cleartext-signed message has a line over 4 KB that the OpenPGP library can't read. Must not suggest the signature is bad or tampered: it may be valid. 'OpenPGP' and 'GnuPG' are names; keep them."
   }
 }

@@ -64,6 +64,20 @@ describe("reader protocol", () => {
         text: "hi",
       }),
     ).toBe(false);
+    const translation = { text: "salut", from: "fr", to: "en", showing: true };
+    expect(
+      isReaderMessage({ type: "show", signer, text: "hi", translation }),
+    ).toBe(true);
+    for (const bad of [
+      { ...translation, text: 1 },
+      { ...translation, showing: "yes" },
+      { text: "salut" },
+      null,
+    ]) {
+      expect(
+        isReaderMessage({ type: "show", signer, text: "hi", translation: bad }),
+      ).toBe(false);
+    }
     expect(isReaderMessage({ type: "exfiltrate" })).toBe(false);
     expect(isReaderMessage(null)).toBe(false);
   });

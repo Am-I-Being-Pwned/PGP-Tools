@@ -15,8 +15,8 @@
   <a href="https://chromewebstore.google.com/detail/pgp-tools-encrypt-decrypt/pgpcdgggohpbombhkffjoiiafdlfcpgp"><img src="https://img.shields.io/chrome-web-store/users/pgpcdgggohpbombhkffjoiiafdlfcpgp" alt="Chrome Web Store users" /></a>
   <a href="https://chromewebstore.google.com/detail/pgp-tools-encrypt-decrypt/pgpcdgggohpbombhkffjoiiafdlfcpgp"><img src="https://img.shields.io/chrome-web-store/rating/pgpcdgggohpbombhkffjoiiafdlfcpgp" alt="Chrome Web Store rating" /></a>
   <img src="https://img.shields.io/badge/lib_coverage-85%25-green" alt="lib coverage: 85%" />
-  <img src="https://img.shields.io/badge/unit_tests-2271-blue" alt="unit tests: 2271" />
-  <img src="https://img.shields.io/badge/e2e_tests-229-blue" alt="e2e tests: 229" />
+  <img src="https://img.shields.io/badge/unit_tests-2275-blue" alt="unit tests: 2275" />
+  <img src="https://img.shields.io/badge/e2e_tests-231-blue" alt="e2e tests: 231" />
 </p>
 <!-- badges:end -->
 

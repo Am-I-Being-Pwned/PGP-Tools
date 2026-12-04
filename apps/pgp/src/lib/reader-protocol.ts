@@ -25,15 +25,35 @@ export function newReaderNonce(): string {
  *  Display only; no public key (`displayOnlySignerCard`). */
 export type ReaderSigner = SignerCardState;
 
+/** The panel's translation at Reply time; the tab only toggles it. */
+export interface ReaderTranslation {
+  text: string;
+  /** Detected source language. */
+  from: string;
+  /** Target language, for the toggle's label. */
+  to: string;
+  /** What the panel had on screen; the tab starts there. */
+  showing: boolean;
+}
+
 /** Panel -> tab. `show` is resent after every unlock. */
 export type ReaderMessage =
-  { type: "show"; signer: ReaderSigner; text: string } | { type: "locked" };
+  | {
+      type: "show";
+      signer: ReaderSigner;
+      text: string;
+      translation?: ReaderTranslation;
+    }
+  | { type: "locked" };
 
 export function isReaderMessage(v: unknown): v is ReaderMessage {
   if (typeof v !== "object" || v === null) return false;
   const m = v as Record<string, unknown>;
   if (m.type === "locked") return true;
   if (m.type !== "show" || typeof m.text !== "string") return false;
+  if (m.translation !== undefined && !isTranslation(m.translation)) {
+    return false;
+  }
   const card = m.signer as Record<string, unknown> | null | undefined;
   if (typeof card !== "object" || card === null) return false;
   if (card.tone !== "success" && card.tone !== "warning") return false;
@@ -49,6 +69,17 @@ export function isReaderMessage(v: unknown): v is ReaderMessage {
     typeof clash.kind === "string" &&
     Array.isArray(clash.holders) &&
     clash.holders.every(isHolder)
+  );
+}
+
+function isTranslation(v: unknown): boolean {
+  if (typeof v !== "object" || v === null) return false;
+  const tr = v as Record<string, unknown>;
+  return (
+    typeof tr.text === "string" &&
+    typeof tr.from === "string" &&
+    typeof tr.to === "string" &&
+    typeof tr.showing === "boolean"
   );
 }
 

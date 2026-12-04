@@ -313,5 +313,11 @@
   },
   "app_error_kdf_too_costly": {
     "message": "È protetto con impostazioni che richiedono più memoria o tempo di quanto questo browser possa usare in sicurezza, quindi la password non è stata provata. Proteggilo di nuovo con impostazioni più leggere nello strumento che l'ha creato, oppure aprilo lì."
+  },
+  "app_error_sign_line_too_long": {
+    "message": "Una riga di questo testo supera i 4 KB senza interruzioni, troppo lunga per firmarla qui. Aggiungi delle interruzioni di riga, oppure firmalo con uno strumento OpenPGP desktop come GnuPG."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Questo testo firmato ha una riga di oltre 4 KB senza interruzioni, che questa app non può verificare. La firma potrebbe comunque essere valida: verificala con uno strumento OpenPGP desktop come GnuPG."
   }
 }

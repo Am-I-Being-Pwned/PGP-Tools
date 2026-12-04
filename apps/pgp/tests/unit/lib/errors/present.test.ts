@@ -204,6 +204,16 @@ describe("presentError: engine codes", () => {
       raw: "Its password protection asks for more memory or time than this browser can safely spend (Argon2 settings over the limit), so the password was not tried.",
       expectMessage: /more memory or time/,
     },
+    {
+      code: "sign-line-too-long",
+      raw: "A line in this text is longer than 4 KB with no line break, too long for a cleartext signature here.",
+      expectMessage: /longer than 4 KB/,
+    },
+    {
+      code: "verify-line-too-long",
+      raw: "This signed text has a line longer than 4 KB with no line break. The signature may be valid; this app can't check lines that long.",
+      expectMessage: /may still be valid/,
+    },
   ];
 
   it("covers every code", () => {

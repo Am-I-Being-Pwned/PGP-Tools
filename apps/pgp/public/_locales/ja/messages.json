@@ -532,6 +532,9 @@
   "app_error_remedy_try_again": {
     "message": "再試行"
   },
+  "app_error_sign_line_too_long": {
+    "message": "このテキストには改行のない 4 KB を超える行があり、ここで署名するには長すぎます。改行を入れるか、GnuPG などのデスクトップ用 OpenPGP ツールで署名してください。"
+  },
   "app_error_storage_full": {
     "message": "ブラウザのストレージがいっぱいのため、保存できませんでした。不要になった鍵や連絡先を削除してから、やり直してください。"
   },
@@ -549,6 +552,9 @@
   },
   "app_error_vault_locked": {
     "message": "保管庫がロックされているため、何も変更されませんでした。ロックを解除してから、もう一度実行してください。"
+  },
+  "app_error_verify_line_too_long": {
+    "message": "この署名済みテキストには改行のない 4 KB を超える行があり、このアプリでは確認できません。署名自体は有効な可能性があります。GnuPG などのデスクトップ用 OpenPGP ツールで検証してください。"
   },
   "app_error_weak_password": {
     "message": "そのパスワードは短すぎます。8 文字以上にしてください。"

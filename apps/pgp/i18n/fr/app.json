@@ -313,5 +313,11 @@
   },
   "app_error_kdf_too_costly": {
     "message": "Ceci est protégé par des réglages qui demandent plus de mémoire ou de temps que ce navigateur ne peut en consacrer sans risque ; votre mot de passe n'a donc pas été essayé. Protégez-le à nouveau avec des réglages plus légers dans l'outil qui l'a créé, ou ouvrez-le là-bas."
+  },
+  "app_error_sign_line_too_long": {
+    "message": "Une ligne de ce texte dépasse 4 Ko sans retour à la ligne, ce qui est trop long pour la signer ici. Ajoutez des retours à la ligne, ou signez-le avec un outil OpenPGP de bureau, comme GnuPG."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Ce texte signé contient une ligne de plus de 4 Ko sans retour à la ligne, que cette application ne peut pas vérifier. La signature est peut-être valide : vérifiez-la avec un outil OpenPGP de bureau, comme GnuPG."
   }
 }

@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useCopyToClipboard } from "~/hooks";
 import { t } from "~/lib/i18n";
-import type { ReaderSigner } from "~/lib/reader-protocol";
+import type { ReaderSigner, ReaderTranslation } from "~/lib/reader-protocol";
 import { toast } from "~/lib/toast";
 import { saveCrxViaPrompt } from "~/lib/utils/download";
 import { displayOnlySignerCard, signerCardState } from "./signer-card";
@@ -14,7 +14,14 @@ export function useResultActions(
   ws: Workspace,
   v: WorkspaceFlags,
   onOpenReply:
-    ((text: string, signer: ReaderSigner) => Promise<void>) | undefined,
+    | ((
+        text: string,
+        signer: ReaderSigner,
+        translation?: ReaderTranslation,
+      ) => Promise<void>)
+    | undefined,
+  /** The result's translation as shown now, if there is one. */
+  currentTranslation: () => ReaderTranslation | undefined,
 ) {
   const { state: s, dispatch, myKeys, contacts, inputElRef } = ws;
   const resetAll = () => dispatch({ type: "reset-all" });
@@ -52,7 +59,7 @@ export function useResultActions(
         myKeys,
       }),
     );
-    void onOpenReply(ws.getOutput(), signer)
+    void onOpenReply(ws.getOutput(), signer, currentTranslation())
       .then(() => {
         resetAll();
         dispatch({ type: "encrypt-to", keyId: signer.contact.keyId });

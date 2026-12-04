@@ -124,12 +124,14 @@ export interface MessageArgs {
   "app_error_remedy_check_key": undefined;
   "app_error_remedy_import_key": undefined;
   "app_error_remedy_try_again": undefined;
+  "app_error_sign_line_too_long": undefined;
   "app_error_storage_full": undefined;
   "app_error_symmetric_wrong_password": undefined;
   "app_error_tampered": undefined;
   "app_error_too_large_to_open": undefined;
   "app_error_unsigned_text_around_signature": undefined;
   "app_error_vault_locked": undefined;
+  "app_error_verify_line_too_long": undefined;
   "app_error_weak_password": undefined;
   "app_error_wrong_password": undefined;
   "app_integrity_dismiss": undefined;

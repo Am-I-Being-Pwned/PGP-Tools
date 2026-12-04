@@ -105,6 +105,11 @@ function fromEngineError(e: EngineError): PresentedError {
     case "kdf-too-costly":
       // The password was never tried, so no retry.
       return { message: t("app_error_kdf_too_costly"), detail: raw };
+    case "sign-line-too-long":
+      return { message: t("app_error_sign_line_too_long"), detail: raw };
+    case "verify-line-too-long":
+      // Never "invalid": the signature may well be good.
+      return { message: t("app_error_verify_line_too_long"), detail: raw };
     case "symmetric-wrong-password":
       // Wrong password and damage are one class: a v4 SKESK can't tell
       // them apart. Never "corrupted": the message is usually fine.

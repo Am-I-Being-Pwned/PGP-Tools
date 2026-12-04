@@ -7,12 +7,18 @@ import {
   READER_PORT_PREFIX,
   type ReaderMessage,
   type ReaderSigner,
+  type ReaderTranslation,
 } from "~/lib/reader-protocol";
 
 interface Reader {
   /** Sealed under the in-WASM draft key. Never plaintext here. */
   sealed: Uint8Array;
   signer: ReaderSigner;
+  /** The translation, sealed like the message, and its display facts. */
+  translation: {
+    sealed: Uint8Array;
+    meta: Omit<ReaderTranslation, "text">;
+  } | null;
   /** A duplicated tab reuses the nonce; every copy must be locked too. */
   ports: Set<chrome.runtime.Port>;
 }
@@ -60,6 +66,7 @@ export function useReaderTabs(unlocked: boolean) {
     const reader = readers.current.get(nonce);
     if (!reader) return;
     reader.sealed.fill(0);
+    reader.translation?.sealed.fill(0);
     readers.current.delete(nonce);
   }, []);
 
@@ -67,20 +74,34 @@ export function useReaderTabs(unlocked: boolean) {
   const show = useCallback(async (reader: Reader) => {
     if (reader.ports.size === 0) return;
     let bytes: Uint8Array | null = null;
+    let translated: Uint8Array | null = null;
     try {
       bytes = await wasmApi.decryptDraft(reader.sealed);
+      if (reader.translation) {
+        translated = await wasmApi.decryptDraft(reader.translation.sealed);
+      }
       // A lock may have landed during the await (`lockNow` is synchronous).
       if (!unlockedRef.current) return;
+      const decoder = new TextDecoder();
       const message: ReaderMessage = {
         type: "show",
         signer: reader.signer,
-        text: new TextDecoder().decode(bytes),
+        text: decoder.decode(bytes),
+        ...(reader.translation && translated
+          ? {
+              translation: {
+                ...reader.translation.meta,
+                text: decoder.decode(translated),
+              },
+            }
+          : {}),
       };
       for (const port of reader.ports) port.postMessage(message);
     } catch {
       /* a tab went away mid-post, or the draft key went with a reload */
     } finally {
       bytes?.fill(0);
+      translated?.fill(0);
     }
   }, []);
 
@@ -131,24 +152,43 @@ export function useReaderTabs(unlocked: boolean) {
   useEffect(() => {
     const all = readers.current;
     return () => {
-      for (const reader of all.values()) reader.sealed.fill(0);
+      for (const reader of all.values()) {
+        reader.sealed.fill(0);
+        reader.translation?.sealed.fill(0);
+      }
       all.clear();
     };
   }, []);
 
   /** Seal `text` and open a reader tab; the caller drops its own copy. */
   const open = useCallback(
-    async (text: string, signer: ReaderSigner) => {
+    async (
+      text: string,
+      signer: ReaderSigner,
+      translation?: ReaderTranslation,
+    ) => {
       await wasmApi.initDraftSessionIfUnset();
-      const bytes = new TextEncoder().encode(text);
-      let sealed: Uint8Array;
-      try {
-        sealed = await wasmApi.encryptDraft(bytes);
-      } finally {
-        bytes.fill(0);
+      const seal = async (plain: string) => {
+        const bytes = new TextEncoder().encode(plain);
+        try {
+          return await wasmApi.encryptDraft(bytes);
+        } finally {
+          bytes.fill(0);
+        }
+      };
+      const sealed = await seal(text);
+      let sealedTranslation: Reader["translation"] = null;
+      if (translation) {
+        const { text: translatedText, ...meta } = translation;
+        sealedTranslation = { sealed: await seal(translatedText), meta };
       }
       const nonce = newReaderNonce();
-      readers.current.set(nonce, { sealed, signer, ports: new Set() });
+      readers.current.set(nonce, {
+        sealed,
+        signer,
+        translation: sealedTranslation,
+        ports: new Set(),
+      });
       try {
         await chrome.tabs.create({
           url: chrome.runtime.getURL(`reader.html#${nonce}`),

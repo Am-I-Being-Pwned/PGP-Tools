@@ -661,6 +661,10 @@
     "message": "Try again",
     "description": "Button offered next to an error whose fix is retrying the operation."
   },
+  "app_error_sign_line_too_long": {
+    "message": "A line in this text is longer than 4 KB with no line break, which is too long to sign here. Add line breaks, or sign it with a desktop OpenPGP tool such as GnuPG.",
+    "description": "User-facing error: signing refused because one line is over 4 KB (bytes) with no line break; the OpenPGP library can't read such cleartext signatures back. 'OpenPGP' and 'GnuPG' are names; keep them."
+  },
   "app_error_storage_full": {
     "message": "Browser storage is full, so this couldn't be saved. Remove keys or contacts you no longer need, then try again.",
     "description": "User-facing error: the browser's extension storage quota is exhausted."
@@ -684,6 +688,10 @@
   "app_error_vault_locked": {
     "message": "Your vault is locked, so nothing was changed. Unlock it and run this again.",
     "description": "User-facing error: the encrypted vault (keys and contacts store) is locked so the write was refused."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "This signed text has a line longer than 4 KB with no line break, which this app can't check. The signature may still be valid: verify it with a desktop OpenPGP tool such as GnuPG.",
+    "description": "User-facing error: a cleartext-signed message has a line over 4 KB that the OpenPGP library can't read. Must not suggest the signature is bad or tampered: it may be valid. 'OpenPGP' and 'GnuPG' are names; keep them."
   },
   "app_error_weak_password": {
     "message": "That password is too short. Use at least 8 characters.",

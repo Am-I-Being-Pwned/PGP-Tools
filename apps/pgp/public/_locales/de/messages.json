@@ -532,6 +532,9 @@
   "app_error_remedy_try_again": {
     "message": "Erneut versuchen"
   },
+  "app_error_sign_line_too_long": {
+    "message": "Eine Zeile in diesem Text ist ohne Zeilenumbruch länger als 4 KB und damit zu lang, um sie hier zu signieren. Fügen Sie Zeilenumbrüche ein, oder signieren Sie mit einem OpenPGP-Programm für den Desktop, etwa GnuPG."
+  },
   "app_error_storage_full": {
     "message": "Der Browserspeicher ist voll, daher konnte dies nicht gespeichert werden. Entfernen Sie Schlüssel oder Kontakte, die Sie nicht mehr benötigen, und versuchen Sie es erneut."
   },
@@ -549,6 +552,9 @@
   },
   "app_error_vault_locked": {
     "message": "Ihr Tresor ist gesperrt, daher wurde nichts geändert. Entsperren Sie ihn und führen Sie den Vorgang erneut aus."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Dieser signierte Text hat eine Zeile ohne Zeilenumbruch, die länger als 4 KB ist; diese App kann sie nicht prüfen. Die Signatur kann trotzdem gültig sein: Prüfen Sie sie mit einem OpenPGP-Programm für den Desktop, etwa GnuPG."
   },
   "app_error_weak_password": {
     "message": "Dieses Passwort ist zu kurz. Verwenden Sie mindestens 8 Zeichen."

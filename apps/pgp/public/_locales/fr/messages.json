@@ -532,6 +532,9 @@
   "app_error_remedy_try_again": {
     "message": "Réessayer"
   },
+  "app_error_sign_line_too_long": {
+    "message": "Une ligne de ce texte dépasse 4 Ko sans retour à la ligne, ce qui est trop long pour la signer ici. Ajoutez des retours à la ligne, ou signez-le avec un outil OpenPGP de bureau, comme GnuPG."
+  },
   "app_error_storage_full": {
     "message": "Le stockage du navigateur est plein, l'enregistrement a donc échoué. Retirez des clés ou des contacts dont vous n'avez plus besoin, puis réessayez."
   },
@@ -549,6 +552,9 @@
   },
   "app_error_vault_locked": {
     "message": "Votre coffre est verrouillé, rien n'a donc été modifié. Déverrouillez-le et relancez l'opération."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Ce texte signé contient une ligne de plus de 4 Ko sans retour à la ligne, que cette application ne peut pas vérifier. La signature est peut-être valide : vérifiez-la avec un outil OpenPGP de bureau, comme GnuPG."
   },
   "app_error_weak_password": {
     "message": "Ce mot de passe est trop court. Utilisez au moins 8 caractères."

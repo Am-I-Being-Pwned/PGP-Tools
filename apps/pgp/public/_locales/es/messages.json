@@ -532,6 +532,9 @@
   "app_error_remedy_try_again": {
     "message": "Reintentar"
   },
+  "app_error_sign_line_too_long": {
+    "message": "Una línea de este texto supera los 4 KB sin salto de línea, demasiado larga para firmarla aquí. Añada saltos de línea o fírmelo con una herramienta OpenPGP de escritorio, como GnuPG."
+  },
   "app_error_storage_full": {
     "message": "El almacenamiento del navegador está lleno, así que no se ha podido guardar. Quite las claves o los contactos que ya no necesite e inténtelo de nuevo."
   },
@@ -549,6 +552,9 @@
   },
   "app_error_vault_locked": {
     "message": "Su bóveda está bloqueada, así que no se ha cambiado nada. Desbloquéela y vuelva a ejecutar la operación."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Este texto firmado tiene una línea de más de 4 KB sin salto de línea, que esta aplicación no puede comprobar. La firma puede ser válida: verifíquela con una herramienta OpenPGP de escritorio, como GnuPG."
   },
   "app_error_weak_password": {
     "message": "Esa contraseña es demasiado corta. Use al menos 8 caracteres."

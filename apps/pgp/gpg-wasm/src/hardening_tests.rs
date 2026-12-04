@@ -107,16 +107,17 @@ fn signer_keys(cert: &openpgp::Cert) -> String {
 fn cleartext_sign_never_makes_a_signature_verify_refuses() {
     let cert = signer_cert();
     // Longest lines signing accepts, plain and dash-escaped (+2 bytes).
-    for line in ["a".repeat(4094), format!("-{}", "a".repeat(4091))] {
+    for line in ["a".repeat(4095), format!("-{}", "a".repeat(4092))] {
         let csf = cleartext_sign(&format!("{line}\nend"), &cert).unwrap();
         let report = verify_message(&csf, &signer_keys(&cert), None).unwrap();
         assert!(report.contains(r#""signatureStatus":"valid""#), "{report}");
     }
-    for line in ["a".repeat(4095), format!("-{}", "a".repeat(4092)), "a".repeat(10_000)] {
-        assert_eq!(cleartext_sign(&line, &cert).unwrap_err(), CSF_LINE_TOO_LONG);
+    let refused = |line: &str| error_code::error_code(&cleartext_sign(line, &cert).unwrap_err());
+    for line in ["a".repeat(4096), format!("-{}", "a".repeat(4093)), "a".repeat(10_000)] {
+        assert_eq!(refused(&line), Some(ErrorCode::SignLineTooLong));
     }
     // CJK: ~1,365 characters at 3 bytes each already reach the cap.
-    assert_eq!(cleartext_sign(&"語".repeat(1_400), &cert).unwrap_err(), CSF_LINE_TOO_LONG);
+    assert_eq!(refused(&"語".repeat(1_400)), Some(ErrorCode::SignLineTooLong));
 }
 
 #[test]
@@ -133,8 +134,11 @@ fn verify_explains_a_foreign_overlong_cleartext_line() {
     signer.finalize().unwrap();
     let csf = String::from_utf8(sink).unwrap();
 
+    // Both ways in: the Verify tab and opening an unencrypted message.
     let err = verify_message(&csf, &signer_keys(&cert), None).unwrap_err();
-    assert!(err.contains("longer than 4 KB"), "{err}");
+    assert_eq!(error_code::error_code(&err), Some(ErrorCode::VerifyLineTooLong), "{err}");
+    let err = open_unencrypted(csf.as_bytes(), Some(signer_keys(&cert)), None).unwrap_err();
+    assert_eq!(error_code::error_code(&err), Some(ErrorCode::VerifyLineTooLong), "{err}");
 }
 
 /// GnuPG 2.5's default for a key it made: v3 PKESK + OCB AED packet (tag 20).
