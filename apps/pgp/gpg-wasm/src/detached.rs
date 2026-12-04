@@ -72,16 +72,39 @@ fn only_signature_armor(bytes: &[u8]) -> bool {
                     .all(|c| c.is_ascii_alphanumeric() || b" .,:/@-_+=#%~[]".contains(c))
         })
     };
+    // Base64 wraps at one width (GnuPG and Sequoia 64, RFC max 76), only the
+    // last line shorter, so no body line can be a short word a shell runs.
+    let mut width: Option<usize> = None;
+    let mut last_seen = false;
+    let body_line = |l: &[u8], width: &mut Option<usize>, last_seen: &mut bool| {
+        if *last_seen || l.len() % 4 != 0 {
+            return false;
+        }
+        match *width {
+            None if (60..=76).contains(&l.len()) => *width = Some(l.len()),
+            Some(w) if l.len() == w && !l.ends_with(b"=") => {}
+            Some(w) if l.len() <= w => *last_seen = true,
+            _ => return false,
+        }
+        true
+    };
     let mut at = At::Outside;
     for line in bytes.split(|&b| b == b'\n') {
         let line = line.trim_ascii_end();
         at = match at {
             At::Outside if line.trim_ascii_start().is_empty() => At::Outside,
-            At::Outside if line == SIG_BEGIN => At::Headers,
+            At::Outside if line == SIG_BEGIN => {
+                (width, last_seen) = (None, false);
+                At::Headers
+            }
             At::Headers if line.is_empty() => At::Body,
             At::Headers if is_header(line) => At::Headers,
-            At::Headers | At::Body if line == SIG_END => At::Outside,
-            At::Headers | At::Body if is_b64(line) || is_crc(line) => At::Body,
+            At::Body if line == SIG_END => At::Outside,
+            At::Body if is_crc(line) => {
+                last_seen = true;
+                At::Body
+            }
+            At::Body if is_b64(line) && body_line(line, &mut width, &mut last_seen) => At::Body,
             _ => return false,
         };
     }

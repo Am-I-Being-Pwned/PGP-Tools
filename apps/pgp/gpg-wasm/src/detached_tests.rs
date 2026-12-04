@@ -317,3 +317,49 @@ fn armor_we_dont_recognize_or_headers_that_run_are_not_a_signature() {
         "valid"
     );
 }
+
+#[test]
+fn signature_lines_wrap_at_one_width() {
+    let cert = signer("A <a@x>");
+    let tarball = binary_file();
+    let sig = detached_sign(&tarball, &cert).unwrap();
+    let keys = keys(&[&cert]);
+    let body: String = sig
+        .lines()
+        .skip_while(|l| !l.is_empty())
+        .skip(1)
+        .take_while(|l| !l.starts_with('=') && !l.starts_with("-----"))
+        .collect();
+    let crc = sig.lines().find(|l| l.starts_with('=')).unwrap();
+    let wrap = |widths: &[usize]| {
+        let mut out = String::from("-----BEGIN PGP SIGNATURE-----\n\n");
+        let mut rest = body.as_str();
+        for &w in widths.iter().cycle() {
+            if rest.is_empty() {
+                break;
+            }
+            let (line, tail) = rest.split_at(w.min(rest.len()));
+            out += &format!("{line}\n");
+            rest = tail;
+        }
+        out + &format!("{crc}\n-----END PGP SIGNATURE-----\n")
+    };
+    // Other tools' widths still verify.
+    for w in [64, 76] {
+        let s = wrap(&[w]);
+        assert!(is_detached_signature(s.as_bytes()), "{s}");
+        assert_eq!(
+            status(&verify_detached(&tarball, s.as_bytes(), &keys).unwrap()),
+            "valid"
+        );
+    }
+    // Short lines could be bare commands ("reboot") to a shell.
+    for widths in [&[7, 3, 1, 5, 11][..], &[4], &[64, 4], &[80]] {
+        let s = wrap(widths);
+        assert!(!is_detached_signature(s.as_bytes()), "{s}");
+        assert!(
+            verify_detached(&tarball, s.as_bytes(), &keys).is_err(),
+            "{s}"
+        );
+    }
+}
