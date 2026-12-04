@@ -750,5 +750,37 @@
   "workspace_error_detached_no_signature": {
     "message": "No signature here covers $name$. Add its signature file (.asc or .sig) too.",
     "description": "Verify error: a staged file has no detached signature among the staged files that covers it. $name$ is the file's name."
+  },
+  "workspace_detached_checked_with": {
+    "message": "$name$ checked with $signature$",
+    "description": "Note on a verify verdict naming each file checked with a detached signature and the signature file used, so every staged file appears. $name$ is the checked file's name, $signature$ the signature file's name."
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ contains a signature, but it isn't named like a signature file (.asc or .sig), so it won't be treated as one. If it is a signature, rename it.",
+    "description": "Verify error: a staged file decodes as a detached signature but its name doesn't end in a signature extension (.asc, .sig, .sign, .gpg, .pgp), so the app refuses rather than treating, e.g., a script as a signature. $name$ is the file's name."
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ doesn't match this signature: it has changed since it was signed, or the signature is for a different file.",
+    "description": "Verify error for a file checked against a detached signature that does not match it. $name$ is the checked file's name."
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ is signed",
+    "description": "Verdict headline after a file verified against its detached signature. $name$ is the file's name."
+  },
+  "workspace_verify_one_pair": {
+    "message": "One check at a time: replaced $name$.",
+    "description": "Toast in Verify: the app checks one detached signature and one file at a time, so newly dropped files replaced earlier ones. $name$ lists the replaced file names."
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Signature",
+    "description": "Label above the staged signature file in Verify (detached signature check)."
+  },
+  "workspace_verify_slot_file": {
+    "message": "File it signs",
+    "description": "Label above the staged file that the detached signature is checked against, in Verify."
+  },
+  "workspace_verify_add_file": {
+    "message": "Add the file this signature is for",
+    "description": "Button in the empty slot under a staged detached signature in Verify: opens the file picker to add the file the signature covers."
   }
 }

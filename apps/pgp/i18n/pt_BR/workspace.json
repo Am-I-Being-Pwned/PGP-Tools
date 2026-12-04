@@ -562,5 +562,29 @@
   },
   "workspace_error_detached_no_signature": {
     "message": "Nenhuma assinatura aqui cobre $name$. Adicione também o arquivo de assinatura dele (.asc ou .sig)."
+  },
+  "workspace_detached_checked_with": {
+    "message": "$name$ verificado com $signature$"
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ contém uma assinatura, mas não tem nome de arquivo de assinatura (.asc ou .sig), então não será tratado como uma. Se for uma assinatura, renomeie-o."
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ não corresponde a esta assinatura: ele mudou desde que foi assinado, ou a assinatura é de outro arquivo."
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ está assinado"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Uma verificação por vez: $name$ foi substituído."
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Assinatura"
+  },
+  "workspace_verify_slot_file": {
+    "message": "Arquivo assinado"
+  },
+  "workspace_verify_add_file": {
+    "message": "Adicionar o arquivo desta assinatura"
   }
 }

@@ -562,5 +562,29 @@
   },
   "workspace_error_detached_no_signature": {
     "message": "Keine Signatur hier deckt $name$ ab. Fügen Sie auch die zugehörige Signaturdatei (.asc oder .sig) hinzu."
+  },
+  "workspace_detached_checked_with": {
+    "message": "$name$ geprüft mit $signature$"
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ enthält eine Signatur, ist aber nicht wie eine Signaturdatei (.asc oder .sig) benannt und wird daher nicht als solche behandelt. Benennen Sie sie um, falls es eine Signatur ist."
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ passt nicht zu dieser Signatur: Die Datei wurde seit dem Signieren verändert, oder die Signatur gehört zu einer anderen Datei."
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ ist signiert"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Eine Prüfung nach der anderen: $name$ ersetzt."
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Signatur"
+  },
+  "workspace_verify_slot_file": {
+    "message": "Signierte Datei"
+  },
+  "workspace_verify_add_file": {
+    "message": "Datei hinzufügen, zu der diese Signatur gehört"
   }
 }

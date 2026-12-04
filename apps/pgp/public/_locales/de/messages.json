@@ -4212,6 +4212,25 @@
   "workspace_decrypting": {
     "message": "Wird entschlüsselt..."
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ geprüft mit $signature$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ ist signiert",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "Als Kontakt importieren"
   },
@@ -4306,6 +4325,22 @@
   },
   "workspace_error_detached_ambiguous": {
     "message": "$name$ lässt sich gegen keine dieser Dateien verifizieren, daher ist unklar, welche sie signiert. Fügen Sie nur die signierte Datei und die Signatur hinzu.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ passt nicht zu dieser Signatur: Die Datei wurde seit dem Signieren verändert, oder die Signatur gehört zu einer anderen Datei.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ enthält eine Signatur, ist aber nicht wie eine Signaturdatei (.asc oder .sig) benannt und wird daher nicht als solche behandelt. Benennen Sie sie um, falls es eine Signatur ist.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4960,8 +4995,25 @@
       }
     }
   },
+  "workspace_verify_add_file": {
+    "message": "Datei hinzufügen, zu der diese Signatur gehört"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Eine Prüfung nach der anderen: $name$ ersetzt.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "Signatur verifizieren"
+  },
+  "workspace_verify_slot_file": {
+    "message": "Signierte Datei"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Signatur"
   },
   "workspace_verifying": {
     "message": "Wird verifiziert..."

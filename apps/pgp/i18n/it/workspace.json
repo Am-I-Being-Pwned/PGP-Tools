@@ -562,5 +562,29 @@
   },
   "workspace_error_detached_no_signature": {
     "message": "Nessuna firma qui copre $name$. Aggiungi anche il suo file di firma (.asc o .sig)."
+  },
+  "workspace_detached_checked_with": {
+    "message": "$name$ verificato con $signature$"
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ contiene una firma, ma non ha il nome di un file di firma (.asc o .sig), quindi non verrà trattato come tale. Se è una firma, rinominalo."
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ non corrisponde a questa firma: è cambiato dopo la firma, oppure la firma è di un altro file."
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ è firmato"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Una verifica alla volta: sostituito $name$."
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Firma"
+  },
+  "workspace_verify_slot_file": {
+    "message": "File firmato"
+  },
+  "workspace_verify_add_file": {
+    "message": "Aggiungi il file di questa firma"
   }
 }

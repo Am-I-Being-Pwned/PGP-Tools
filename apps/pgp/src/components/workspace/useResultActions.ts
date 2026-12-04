@@ -18,10 +18,15 @@ export function useResultActions(
         text: string,
         signer: ReaderSigner,
         translation?: ReaderTranslation,
+        translateTo?: string,
       ) => Promise<void>)
     | undefined,
-  /** The result's translation as shown now, if there is one. */
-  currentTranslation: () => ReaderTranslation | undefined,
+  /** The result's translation as shown now, if there is one, and the
+   *  language the tab may translate into when translation is on. */
+  currentTranslation: () => {
+    translation?: ReaderTranslation;
+    translateTo?: string;
+  },
 ) {
   const { state: s, dispatch, myKeys, contacts, inputElRef } = ws;
   const resetAll = () => dispatch({ type: "reset-all" });
@@ -59,7 +64,8 @@ export function useResultActions(
         myKeys,
       }),
     );
-    void onOpenReply(ws.getOutput(), signer, currentTranslation())
+    const { translation, translateTo } = currentTranslation();
+    void onOpenReply(ws.getOutput(), signer, translation, translateTo)
       .then(() => {
         resetAll();
         dispatch({ type: "encrypt-to", keyId: signer.contact.keyId });

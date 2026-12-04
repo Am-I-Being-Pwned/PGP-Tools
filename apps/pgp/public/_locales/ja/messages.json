@@ -4212,6 +4212,25 @@
   "workspace_decrypting": {
     "message": "復号しています..."
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ を $signature$ で検証",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ は署名済みです",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "連絡先としてインポート"
   },
@@ -4306,6 +4325,22 @@
   },
   "workspace_error_detached_ambiguous": {
     "message": "$name$ はどのファイルに対しても検証できないため、どれに署名したものか判断できません。署名対象のファイルと署名だけを追加してください。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ はこの署名と一致しません。署名後に変更されたか、署名が別のファイルのものです。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ には署名が含まれていますが、署名ファイル（.asc または .sig）の名前ではないため、署名としては扱いません。署名であれば名前を変更してください。",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4960,8 +4995,25 @@
       }
     }
   },
+  "workspace_verify_add_file": {
+    "message": "この署名の対象ファイルを追加"
+  },
+  "workspace_verify_one_pair": {
+    "message": "一度に検証できるのは1組です。$name$ を置き換えました。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "署名を検証"
+  },
+  "workspace_verify_slot_file": {
+    "message": "署名対象のファイル"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "署名"
   },
   "workspace_verifying": {
     "message": "検証しています..."

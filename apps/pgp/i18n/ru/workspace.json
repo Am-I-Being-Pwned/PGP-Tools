@@ -604,5 +604,29 @@
   },
   "workspace_error_detached_no_signature": {
     "message": "Ни одна подпись здесь не относится к $name$. Добавьте и его файл подписи (.asc или .sig)."
+  },
+  "workspace_detached_checked_with": {
+    "message": "$name$ проверен с помощью $signature$"
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ содержит подпись, но назван не как файл подписи (.asc или .sig), поэтому не будет считаться подписью. Если это подпись, переименуйте файл."
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ не соответствует этой подписи: файл изменился после подписания, или подпись относится к другому файлу."
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ подписан"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Одна проверка за раз: $name$ заменён."
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Подпись"
+  },
+  "workspace_verify_slot_file": {
+    "message": "Подписанный файл"
+  },
+  "workspace_verify_add_file": {
+    "message": "Добавить файл, к которому относится подпись"
   }
 }

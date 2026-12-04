@@ -11,8 +11,10 @@ import {
   isReaderMessage,
   isReaderNonce,
   READER_PORT_PREFIX,
+  type ReaderRequest,
   type ReaderSigner,
   type ReaderTranslation,
+  type ReaderTranslationStatus,
 } from "~/lib/reader-protocol";
 import { forgetLastRegExpMatch } from "~/lib/utils/regexp-residue";
 
@@ -31,8 +33,9 @@ function closeSelf(): void {
 /**
  * Reply's reader tab, driven entirely by the panel over a nonce-named port
  * (lib/reader-protocol). The text is written into the <pre> imperatively
- * and never enters React state or the element tree. A translation the
- * panel made comes along; the tab only switches between the two.
+ * and never enters React state or the element tree. Translation is the
+ * panel's: one made before Reply comes along, and the tab's Translate asks
+ * the panel for one. The tab only switches between the two.
  */
 export function Reader() {
   const [view, setView] = useState<View>("waiting");
@@ -46,6 +49,12 @@ export function Reader() {
     to: string;
   } | null>(null);
   const [showingTranslation, setShowingTranslation] = useState(false);
+  /** Set while the panel offers a translation not yet made. */
+  const [translateTo, setTranslateTo] = useState<string | null>(null);
+  const [status, setStatus] = useState<ReaderTranslationStatus>({
+    kind: "idle",
+  });
+  const portRef = useRef<chrome.runtime.Port | null>(null);
   // The panel's choice at Reply, then the reader's own; kept across a lock.
   const chosenRef = useRef<boolean | null>(null);
 
@@ -62,6 +71,12 @@ export function Reader() {
     chosenRef.current = !showingTranslation;
     paint();
   };
+  const requestTranslation = () => {
+    chosenRef.current = true;
+    setStatus({ kind: "working" });
+    const request: ReaderRequest = { type: "translate" };
+    portRef.current?.postMessage(request);
+  };
 
   useEffect(() => {
     document.title = t("workspace_reader_title");
@@ -75,9 +90,12 @@ export function Reader() {
       originalRef.current = "";
       translationRef.current = null;
       setTranslated(null);
+      setTranslateTo(null);
+      setStatus({ kind: "idle" });
       forgetLastRegExpMatch();
     };
     const port = chrome.runtime.connect({ name: READER_PORT_PREFIX + nonce });
+    portRef.current = port;
     const noAnswer = setTimeout(() => setView("unavailable"), 3_000);
 
     // Only after an answer does a disconnect mean "the panel closed".
@@ -93,16 +111,23 @@ export function Reader() {
         setView("locked");
         return;
       }
+      if (msg.type === "translation-status") {
+        setStatus(msg.status);
+        return;
+      }
       const tr = msg.translation;
       originalRef.current = msg.text;
       translationRef.current = tr ?? null;
       setTranslated(tr ? { from: tr.from, to: tr.to } : null);
+      setTranslateTo(tr ? null : (msg.translateTo ?? null));
+      if (tr) setStatus({ kind: "idle" });
       chosenRef.current ??= tr?.showing ?? false;
       paint();
       setSigner(msg.signer);
       setView("shown");
     });
     port.onDisconnect.addListener(() => {
+      portRef.current = null;
       clearTimeout(noAnswer);
       clearText();
       setSigner(null);
@@ -116,6 +141,7 @@ export function Reader() {
   }, [paint]);
 
   const shown = view === "shown";
+  const footer = translated ?? (translateTo ? { to: translateTo } : null);
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col px-6 py-8">
       {shown && signer && (
@@ -132,23 +158,27 @@ export function Reader() {
           ref={textRef}
           tabIndex={0}
           className={`bg-card rounded-xl p-4 font-mono text-xs break-all whitespace-pre-wrap focus:outline-none ${
-            translated ? "pb-12" : ""
+            footer ? "pb-12" : ""
           }`}
         />
-        {translated && (
+        {footer && (
           <div className="pointer-events-none absolute inset-x-2 bottom-2 flex items-center justify-end gap-2">
             <TranslationNote
-              status={{ kind: "done", from: translated.from }}
+              status={
+                translated ? { kind: "done", from: translated.from } : status
+              }
               showing={showingTranslation}
             />
-            {/* The panel's own toggle; the tab never translates. */}
+            {/* The panel's own toggle; the panel does the translating. */}
             <TranslateToggle
-              status={{ kind: "done", from: translated.from }}
+              status={
+                translated ? { kind: "done", from: translated.from } : status
+              }
               showing={showingTranslation}
-              hasTranslation
-              onTranslate={toggle}
+              hasTranslation={translated !== null}
+              onTranslate={requestTranslation}
               onToggle={toggle}
-              targetLanguage={translated.to}
+              targetLanguage={footer.to}
             />
           </div>
         )}

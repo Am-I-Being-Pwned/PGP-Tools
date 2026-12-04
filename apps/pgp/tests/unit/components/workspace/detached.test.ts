@@ -153,4 +153,21 @@ describe("checkDetached", () => {
     );
     expect(r).toEqual({ kind: "too-large", name: "big.iso" });
   });
+  it("names the signature each file was checked with", async () => {
+    const r = await checkDetached(
+      [file("x.gif (1).asc", "SIG:x"), file("x.gif", "x")],
+      deps,
+    );
+    expect("checked" in r && r.checked.map((c) => c.signature)).toEqual([
+      "x.gif (1).asc",
+    ]);
+  });
+
+  it("refuses a signature not named like one: a script is never a signature", async () => {
+    const r = await checkDetached(
+      [file("tool.tar.gz", "t"), file("install.sh", "SIG:t")],
+      deps,
+    );
+    expect(r).toEqual({ kind: "misnamed", name: "install.sh" });
+  });
 });

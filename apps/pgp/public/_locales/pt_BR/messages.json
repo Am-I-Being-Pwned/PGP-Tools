@@ -4212,6 +4212,25 @@
   "workspace_decrypting": {
     "message": "Descriptografando..."
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ verificado com $signature$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ está assinado",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "Importar como contato"
   },
@@ -4306,6 +4325,22 @@
   },
   "workspace_error_detached_ambiguous": {
     "message": "$name$ não se verifica com nenhum destes arquivos, então não dá para saber qual ele assina. Adicione só o arquivo assinado e a assinatura.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ não corresponde a esta assinatura: ele mudou desde que foi assinado, ou a assinatura é de outro arquivo.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ contém uma assinatura, mas não tem nome de arquivo de assinatura (.asc ou .sig), então não será tratado como uma. Se for uma assinatura, renomeie-o.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4960,8 +4995,25 @@
       }
     }
   },
+  "workspace_verify_add_file": {
+    "message": "Adicionar o arquivo desta assinatura"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Uma verificação por vez: $name$ foi substituído.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "Verificar assinatura"
+  },
+  "workspace_verify_slot_file": {
+    "message": "Arquivo assinado"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Assinatura"
   },
   "workspace_verifying": {
     "message": "Verificando..."

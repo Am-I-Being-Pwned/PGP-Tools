@@ -50,8 +50,9 @@ export async function signFile(
 }
 
 export interface DetachedCheck {
-  /** One entry per staged file a detached signature was checked against. */
-  checked: { name: string; result: VerifyResult }[];
+  /** One entry per staged file a detached signature was checked against,
+   *  and the signature file it was checked with. */
+  checked: { name: string; signature: string; result: VerifyResult }[];
   /** Files that aren't part of a detached check: verified on their own. */
   rest: File[];
 }
@@ -60,6 +61,7 @@ export type DetachedRefusal =
   | { kind: "no-file"; signature: string }
   | { kind: "ambiguous"; signature: string }
   | { kind: "no-signature"; name: string }
+  | { kind: "misnamed"; name: string }
   | { kind: "too-large"; name: string };
 
 export interface DetachedDeps {
@@ -69,8 +71,13 @@ export interface DetachedDeps {
 }
 
 /** Signature files are a few hundred bytes; nothing big is parsed as one. */
-const MAX_SIGNATURE_BYTES = 1024 * 1024;
+export const MAX_SIGNATURE_BYTES = 1024 * 1024;
 const SIGNED_MESSAGE = /-----BEGIN PGP (SIGNED )?MESSAGE-----/;
+/** A signature file is never run, so it must look like one: a file the
+ *  engine takes for a signature under any other name is refused. */
+const SIGNATURE_NAME = /\.(asc|sig|sign|gpg|pgp)$/i;
+export const looksLikeSignatureName = (name: string) =>
+  SIGNATURE_NAME.test(name);
 /** "x.gif (1).asc" -> "x.gif": the browser's rename of a repeat download. */
 const signedName = (name: string) =>
   name.replace(/\.(asc|sig)$/i, "").replace(/ \(\d+\)$/, "");
@@ -100,6 +107,8 @@ export async function checkDetached(
     }
   }
   if (signatures.length === 0) return { checked: [], rest: [...files] };
+  const misnamed = signatures.find((s) => !SIGNATURE_NAME.test(s.file.name));
+  if (misnamed) return { kind: "misnamed", name: misnamed.file.name };
 
   // Signed messages carry their own text and verify on their own.
   const rest: File[] = [];
@@ -132,7 +141,11 @@ export async function checkDetached(
     const proven = tried.filter((r) => r.result.signatureStatus === "valid");
     if (proven.length > 0) {
       for (const { file, result } of proven) {
-        checked.push({ name: file.name, result });
+        checked.push({
+          name: file.name,
+          signature: signature.file.name,
+          result,
+        });
         covered.add(file);
       }
       continue;
@@ -147,7 +160,11 @@ export async function checkDetached(
     if (fallback.length !== 1) {
       return { kind: "ambiguous", signature: signature.file.name };
     }
-    checked.push({ name: fallback[0].file.name, result: fallback[0].result });
+    checked.push({
+      name: fallback[0].file.name,
+      signature: signature.file.name,
+      result: fallback[0].result,
+    });
     covered.add(fallback[0].file);
   }
   const uncovered = data.find((f) => !covered.has(f));

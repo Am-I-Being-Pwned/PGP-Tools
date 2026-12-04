@@ -1,12 +1,11 @@
 import { useCallback, useRef, useState } from "react";
-import { FileIcon, PaperclipIcon } from "lucide-react";
+import { PaperclipIcon } from "lucide-react";
 
 import { Block, BlockStack, Button, cn } from "@amibeingpwned/ui";
 
-import { MarkedText } from "~/components/shared/MarkedText";
 import { t } from "~/lib/i18n";
-import { displayFileName } from "~/lib/utils/file-name";
-import { formatFileSize } from "~/lib/utils/formatting";
+import { FileRow, VerifyPairSlots } from "./StagedFiles";
+import type { VerifyPair } from "./useVerifyPair";
 
 interface DropZoneProps {
   onTextDrop: (text: string) => void;
@@ -23,6 +22,8 @@ interface DropZoneProps {
   leading?: React.ReactNode;
   /** To/From rows. Not a drop target: a drop on the recipient box is not a message. */
   header?: React.ReactNode;
+  /** Verify's signature + file slots, in place of the file list. */
+  verifyPair?: VerifyPair | null;
   className?: string;
 }
 
@@ -43,6 +44,7 @@ export function DropZone({
   trailing,
   leading,
   header,
+  verifyPair,
   className,
 }: DropZoneProps) {
   const [dragOver, setDragOver] = useState(false);
@@ -115,7 +117,14 @@ export function DropZone({
       )}
       {children}
 
-      {showFiles && (
+      {showFiles && verifyPair && (
+        <VerifyPairSlots
+          pair={verifyPair}
+          onRemove={(file) => onRemoveFile(activeFiles.indexOf(file))}
+          onBrowse={() => fileInputRef.current?.click()}
+        />
+      )}
+      {showFiles && !verifyPair && (
         <Block
           // First anchor in the page wins (see ToastHost).
           data-toast-anchor={filesBeside ? "" : undefined}
@@ -125,30 +134,11 @@ export function DropZone({
           )}
         >
           {activeFiles.map((file, index) => (
-            <div
+            <FileRow
               key={`${file.name}-${index}`}
-              className="flex items-center gap-3 rounded-md px-1.5 py-1.5"
-            >
-              <div className="bg-secondary text-muted-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-md">
-                <FileIcon size={16} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">
-                  <MarkedText text={displayFileName(file.name)} />
-                </p>
-                <p className="text-muted-foreground text-xs">
-                  {formatFileSize(file.size)}
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground"
-                onClick={() => onRemoveFile(index)}
-              >
-                {t("common_remove")}
-              </Button>
-            </div>
+              file={file}
+              onRemove={() => onRemoveFile(index)}
+            />
           ))}
         </Block>
       )}

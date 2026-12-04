@@ -4212,6 +4212,25 @@
   "workspace_decrypting": {
     "message": "Decifratura..."
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ verificato con $signature$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ è firmato",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "Importala come contatto"
   },
@@ -4306,6 +4325,22 @@
   },
   "workspace_error_detached_ambiguous": {
     "message": "$name$ non si verifica con nessuno di questi file, quindi non si può capire quale firmi. Aggiungi solo il file firmato e la firma.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ non corrisponde a questa firma: è cambiato dopo la firma, oppure la firma è di un altro file.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ contiene una firma, ma non ha il nome di un file di firma (.asc o .sig), quindi non verrà trattato come tale. Se è una firma, rinominalo.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4960,8 +4995,25 @@
       }
     }
   },
+  "workspace_verify_add_file": {
+    "message": "Aggiungi il file di questa firma"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Una verifica alla volta: sostituito $name$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "Verifica la firma"
+  },
+  "workspace_verify_slot_file": {
+    "message": "File firmato"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Firma"
   },
   "workspace_verifying": {
     "message": "Verifica..."

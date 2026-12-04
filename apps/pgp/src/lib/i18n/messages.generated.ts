@@ -830,6 +830,8 @@ export interface MessageArgs {
   "workspace_crx_saved": { name: string | number };
   "workspace_decrypt_with": undefined;
   "workspace_decrypting": undefined;
+  "workspace_detached_checked_with": { name: string | number; signature: string | number };
+  "workspace_detached_verified": { name: string | number };
   "workspace_detected_key_import": undefined;
   "workspace_detected_key_in_message": { name: string | number };
   "workspace_detected_key_in_message_anon": undefined;
@@ -850,6 +852,8 @@ export interface MessageArgs {
   "workspace_error_decrypt_failed": undefined;
   "workspace_error_decrypt_failed_ssh": undefined;
   "workspace_error_detached_ambiguous": { name: string | number };
+  "workspace_error_detached_mismatch": { name: string | number };
+  "workspace_error_detached_misnamed": { name: string | number };
   "workspace_error_detached_no_signature": { name: string | number };
   "workspace_error_engine_mismatch": undefined;
   "workspace_error_need_recipient_or_password": undefined;
@@ -981,7 +985,11 @@ export interface MessageArgs {
   "workspace_unknown_signer": undefined;
   "workspace_unlocking": undefined;
   "workspace_unverified": undefined;
+  "workspace_verify_add_file": undefined;
+  "workspace_verify_one_pair": { name: string | number };
   "workspace_verify_signature": undefined;
+  "workspace_verify_slot_file": undefined;
+  "workspace_verify_slot_signature": undefined;
   "workspace_verifying": undefined;
   "workspace_working": undefined;
 }
@@ -1302,6 +1310,8 @@ export const PLACEHOLDER_ORDER: Readonly<Partial<Record<string, readonly string[
   "workspace_compose_same_language": ["language"],
   "workspace_compose_translated": ["from","to"],
   "workspace_crx_saved": ["name"],
+  "workspace_detached_checked_with": ["name","signature"],
+  "workspace_detached_verified": ["name"],
   "workspace_detected_key_in_message": ["name"],
   "workspace_detected_key_known": ["name"],
   "workspace_detected_key_pasted": ["name"],
@@ -1310,6 +1320,8 @@ export const PLACEHOLDER_ORDER: Readonly<Partial<Record<string, readonly string[
   "workspace_detected_keys_pasted": ["names"],
   "workspace_error_batch_not_encrypted": ["name"],
   "workspace_error_detached_ambiguous": ["name"],
+  "workspace_error_detached_mismatch": ["name"],
+  "workspace_error_detached_misnamed": ["name"],
   "workspace_error_detached_no_signature": ["name"],
   "workspace_error_sign_file_too_large": ["name","limit"],
   "workspace_error_verify_file_too_large": ["name","limit"],
@@ -1346,4 +1358,5 @@ export const PLACEHOLDER_ORDER: Readonly<Partial<Record<string, readonly string[
   "workspace_translate_to": ["language"],
   "workspace_unverified_cosigners_one": ["count"],
   "workspace_unverified_cosigners_other": ["count"],
+  "workspace_verify_one_pair": ["name"],
 };

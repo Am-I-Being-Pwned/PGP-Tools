@@ -188,6 +188,8 @@ export type WorkspaceEvent =
     }
   | { type: "file-removed"; index: number }
   | { type: "files-cleared" }
+  /** Verify keeps one signature and the file it signs (`useVerifyPair`). */
+  | { type: "files-kept"; files: File[] }
   | { type: "recipients"; ids: string[] }
   | { type: "key-picked"; keyId: string | null }
   | { type: "crx-key-picked"; id: string }
@@ -375,6 +377,8 @@ export function workspaceReducer(
       );
     case "files-cleared":
       return resetResults(withFiles(s, []));
+    case "files-kept":
+      return resetResults(withFiles(s, e.files));
     case "recipients":
       return resetResults({ ...s, recipientIds: e.ids });
     case "key-picked":

@@ -9,9 +9,9 @@ use std::io::Read;
 use openpgp::armor;
 use openpgp::parse::stream::DetachedVerifierBuilder;
 use openpgp::parse::{PacketParserBuilder, PacketParserResult, Parse};
+use openpgp::serialize::stream::{Armorer, Message, Signer};
 use openpgp::types::SignatureType;
 use openpgp::{Packet, PacketPile};
-use openpgp::serialize::stream::{Armorer, Message, Signer};
 use sequoia_openpgp as openpgp;
 use wasm_bindgen::prelude::*;
 
@@ -42,18 +42,73 @@ fn find_all(haystack: &[u8], needle: &[u8]) -> Vec<usize> {
         .collect()
 }
 
+const SIG_END: &[u8] = b"-----END PGP SIGNATURE-----";
+
+/// Armored signature blocks and whitespace, nothing else. Text around or
+/// inside a block (a script with a copied block in a heredoc) would
+/// otherwise be skipped by the armor reader, and the file classed as a
+/// signature and never checked itself.
+fn only_signature_armor(bytes: &[u8]) -> bool {
+    enum At {
+        Outside,
+        Headers,
+        Body,
+    }
+    let b64 = |c: &u8| c.is_ascii_alphanumeric() || matches!(c, b'+' | b'/');
+    // '=' only as padding, or the checksum line.
+    let is_b64 = |l: &[u8]| {
+        let body = l.strip_suffix(b"==").or(l.strip_suffix(b"=")).unwrap_or(l);
+        !body.is_empty() && body.iter().all(b64)
+    };
+    let is_crc = |l: &[u8]| l.len() == 5 && l[0] == b'=' && l[1..].iter().all(b64);
+    // Headers are unsigned: only the standard ones, and nothing a shell or
+    // a reader could take for more than a note.
+    let is_header = |l: &[u8]| {
+        const KEYS: [&[u8]; 5] = [b"Version", b"Comment", b"Hash", b"Charset", b"MessageID"];
+        l.windows(2).position(|w| w == b": ").is_some_and(|i| {
+            KEYS.contains(&&l[..i])
+                && l[i + 2..]
+                    .iter()
+                    .all(|c| c.is_ascii_alphanumeric() || b" .,:/@-_+=#%~[]".contains(c))
+        })
+    };
+    let mut at = At::Outside;
+    for line in bytes.split(|&b| b == b'\n') {
+        let line = line.trim_ascii_end();
+        at = match at {
+            At::Outside if line.trim_ascii_start().is_empty() => At::Outside,
+            At::Outside if line == SIG_BEGIN => At::Headers,
+            At::Headers if line.is_empty() => At::Body,
+            At::Headers if is_header(line) => At::Headers,
+            At::Headers | At::Body if line == SIG_END => At::Outside,
+            At::Headers | At::Body if is_b64(line) || is_crc(line) => At::Body,
+            _ => return false,
+        };
+    }
+    matches!(at, At::Outside)
+}
+
 /// Every armored signature block, as binary packets, or the bytes as they
 /// are if unarmored. Every block, not the first: a bad signature appended
 /// after a good one must count (GnuPG reads them all). Any other armor (a
-/// cleartext message's own signature block included) is not a detached
-/// signature.
+/// cleartext message's own signature block included), or any other text,
+/// is not a detached signature.
 fn signature_packets(signature: &[u8]) -> Result<Vec<u8>, String> {
     let starts = find_all(signature, SIG_BEGIN);
     if find_all(signature, ARMOR_BEGIN).len() != starts.len() {
         return Err(not_a_detached_signature());
     }
     if starts.is_empty() {
+        // Binary packets only (a packet tag has its top bit set). Sequoia
+        // would dearmor anything else itself, skipping text around a block
+        // whose BEGIN line we didn't recognize.
+        if signature.first().is_none_or(|b| b & 0x80 == 0) {
+            return Err(not_a_detached_signature());
+        }
         return Ok(signature.to_vec());
+    }
+    if !only_signature_armor(signature) {
+        return Err(not_a_detached_signature());
     }
     let mut binary = Vec::new();
     for start in starts {
@@ -113,7 +168,11 @@ pub(crate) fn detached_sign(data: &[u8], cert: &openpgp::Cert) -> Result<String,
             .kind(armor::Kind::Signature)
             .build()
             .str_err()?;
-        let mut signer = Signer::new(message, keypair).str_err()?.detached().build().str_err()?;
+        let mut signer = Signer::new(message, keypair)
+            .str_err()?
+            .detached()
+            .build()
+            .str_err()?;
         signer.write_all(data).str_err()?;
         signer.finalize().str_err()?;
     }
@@ -128,7 +187,10 @@ pub fn is_detached_signature(bytes: &[u8]) -> bool {
     let Ok(packets) = signature_packets(bytes) else {
         return false;
     };
-    let Ok(pile) = PacketPile::from_bytes(&packets) else {
+    let pile = PacketParserBuilder::from_bytes(&packets)
+        .and_then(|b| b.dearmor(openpgp::parse::Dearmor::Disabled).build())
+        .and_then(PacketPile::try_from);
+    let Ok(pile) = pile else {
         return false;
     };
     let mut packets = pile.children().peekable();

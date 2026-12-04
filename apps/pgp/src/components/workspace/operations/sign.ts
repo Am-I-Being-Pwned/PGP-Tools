@@ -9,11 +9,12 @@ import {
   MAX_VERIFY_FILE_LABEL,
 } from "~/lib/limits";
 import * as pgpOps from "~/lib/pgp/operations";
+import type { VerifyResult } from "~/lib/pgp/types";
 import { isWebAuthnCancel } from "~/lib/protection/webauthn-prf";
 import type { FileResult } from "~/lib/utils/download";
 import { displayFileName } from "~/lib/utils/file-name";
 import { outputFileName } from "../output-name";
-import type { Outcome } from "../workspace-state";
+import type { Outcome, RunResult } from "../workspace-state";
 import {
   autoDownload,
   batchVerdict,
@@ -36,6 +37,7 @@ import {
   checkDetached,
   signFile,
   strictUtf8,
+  type DetachedCheck,
   type DetachedRefusal,
 } from "./detached";
 
@@ -136,7 +138,32 @@ function detachedRefusal(r: DetachedRefusal): Outcome {
           name: displayFileName(r.name),
         }),
       );
+    case "misnamed":
+      return fail(
+        t("workspace_error_detached_misnamed", {
+          name: displayFileName(r.name),
+        }),
+      );
   }
+}
+
+/** Every file a detached signature was checked with is named on the
+ *  verdict, so no staged file leaves the result unseen. */
+function withPairing(
+  verdict: Partial<RunResult>,
+  checked: DetachedCheck["checked"],
+): Partial<RunResult> {
+  if (!verdict.verdict || checked.length === 0) return verdict;
+  const pairing = checked
+    .map((c) =>
+      t("workspace_detached_checked_with", {
+        name: displayFileName(c.name),
+        signature: displayFileName(c.signature),
+      }),
+    )
+    .join(" · ");
+  const note = [verdict.verdict.note, pairing].filter(Boolean).join(" · ");
+  return { ...verdict, verdict: { ...verdict.verdict, note } };
 }
 
 export async function verify(c: RunContext): Promise<Outcome> {
@@ -178,7 +205,7 @@ export async function verify(c: RunContext): Promise<Outcome> {
       inputs.push({ name: f.name, text });
     }
     // Every staged file: a verdict under a list must speak for all of it.
-    const results = [...checked];
+    const results: { name: string; result: VerifyResult }[] = [...checked];
     for (const input of inputs) {
       const result = await heldBackIfCapped(
         pgpOps.verify({
@@ -201,8 +228,11 @@ export async function verify(c: RunContext): Promise<Outcome> {
       return {
         kind: "error",
         error: {
-          message:
-            failed.result.signatureStatus === "invalid"
+          message: checked.some((d) => d.result === failed.result)
+            ? t("workspace_error_detached_mismatch", {
+                name: displayFileName(failed.name),
+              })
+            : failed.result.signatureStatus === "invalid"
               ? t("workspace_error_signature_invalid")
               : t("workspace_error_not_signed"),
           ...(results.length > 1 ? { detail: failed.name } : {}),
@@ -210,12 +240,25 @@ export async function verify(c: RunContext): Promise<Outcome> {
       };
     }
     if (results.length > 1) {
-      return { kind: "done", ...batchVerdict(c, results) };
+      return {
+        kind: "done",
+        ...withPairing(batchVerdict(c, results), checked),
+      };
     }
     const only = results[0].result;
     // A detached check has no text: the file is the content, already here.
     if (checked.length > 0) {
-      return { kind: "done", ...signatureVerdict(c, only) };
+      const verdict = withPairing(signatureVerdict(c, only), checked);
+      // Name the file on the card: "dragon.gif is signed", not just "verified".
+      return only.signatureStatus === "valid"
+        ? {
+            kind: "done",
+            ...verdict,
+            status: t("workspace_detached_verified", {
+              name: displayFileName(checked[0].name),
+            }),
+          }
+        : { kind: "done", ...verdict };
     }
     if (only.signatureStatus === "valid") {
       autoDownload(c, c.files.length > 0, { text: only.text });

@@ -4212,6 +4212,25 @@
   "workspace_decrypting": {
     "message": "Déchiffrement..."
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ vérifié avec $signature$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ est signé",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "L'importer comme contact"
   },
@@ -4306,6 +4325,22 @@
   },
   "workspace_error_detached_ambiguous": {
     "message": "$name$ ne se vérifie avec aucun de ces fichiers : impossible de savoir lequel elle signe. Ajoutez seulement le fichier signé et la signature.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ ne correspond pas à cette signature : il a été modifié depuis la signature, ou la signature concerne un autre fichier.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ contient une signature mais n'est pas nommé comme un fichier de signature (.asc ou .sig) : il ne sera pas traité comme tel. S'il s'agit d'une signature, renommez-le.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4960,8 +4995,25 @@
       }
     }
   },
+  "workspace_verify_add_file": {
+    "message": "Ajouter le fichier de cette signature"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Une vérification à la fois : $name$ remplacé.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "Vérifier la signature"
+  },
+  "workspace_verify_slot_file": {
+    "message": "Fichier signé"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Signature"
   },
   "workspace_verifying": {
     "message": "Vérification..."

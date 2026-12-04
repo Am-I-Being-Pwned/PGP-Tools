@@ -5244,6 +5244,25 @@
   "workspace_decrypting": {
     "message": "Расшифровка..."
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ проверен с помощью $signature$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ подписан",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "Импортировать как контакт"
   },
@@ -5338,6 +5357,22 @@
   },
   "workspace_error_detached_ambiguous": {
     "message": "$name$ не проходит проверку ни с одним из этих файлов, поэтому неясно, какой из них подписан. Добавьте только подписанный файл и подпись.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ не соответствует этой подписи: файл изменился после подписания, или подпись относится к другому файлу.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ содержит подпись, но назван не как файл подписи (.asc или .sig), поэтому не будет считаться подписью. Если это подпись, переименуйте файл.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -6100,8 +6135,25 @@
       }
     }
   },
+  "workspace_verify_add_file": {
+    "message": "Добавить файл, к которому относится подпись"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Одна проверка за раз: $name$ заменён.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "Проверить подпись"
+  },
+  "workspace_verify_slot_file": {
+    "message": "Подписанный файл"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Подпись"
   },
   "workspace_verifying": {
     "message": "Проверка..."

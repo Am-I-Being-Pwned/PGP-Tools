@@ -188,6 +188,40 @@ test("a translation made in the panel comes along to the reader, with a way back
   ).toBeVisible();
 });
 
+test("the reader can ask the panel to translate a message not yet translated", async ({
+  context,
+  panel,
+}) => {
+  await stubBuiltInAi(context, { availability: "available", detected: "fr" });
+  await panel.reload();
+  await onboardWithPassword(panel, PASSWORD);
+  await decrypt(panel, await encryptToSelf(panel, true));
+
+  const opened = context.waitForEvent("page");
+  await panel.getByRole("button", { name: "Reply", exact: true }).click();
+  const reader = await opened;
+  await expect(readerText(reader)).toHaveText(PLAINTEXT);
+
+  await reader.getByRole("button", { name: /Translate to English/ }).click();
+  const translated = `TRANSLATED(${PLAINTEXT})`;
+  await expect(readerText(reader)).toHaveText(translated);
+  await expect(
+    reader.getByText(/Translated on this device from French/),
+  ).toBeVisible();
+  await reader.getByRole("button", { name: "Show original" }).click();
+  await expect(readerText(reader)).toHaveText(PLAINTEXT);
+
+  // The translation is the panel's, sealed like the message: it returns
+  // after a lock without asking again.
+  await reader
+    .getByRole("button", { name: "Show English translation" })
+    .click();
+  await lockMasterViaPalette(panel);
+  await expect(readerText(reader)).toHaveText("");
+  await unlockWithPassword(panel, PASSWORD);
+  await expect(readerText(reader)).toHaveText(translated);
+});
+
 test("closing the panel closes the reader tab", async ({ context, panel }) => {
   const reader = await openReader(context, panel);
   await expect(readerText(reader)).toHaveText(PLAINTEXT);

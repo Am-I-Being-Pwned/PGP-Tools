@@ -4212,6 +4212,25 @@
   "workspace_decrypting": {
     "message": "正在解密…"
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ 已用 $signature$ 验证",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ 已签名",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "作为联系人导入"
   },
@@ -4306,6 +4325,22 @@
   },
   "workspace_error_detached_ambiguous": {
     "message": "$name$ 无法与其中任何文件验证通过，因此无法判断它签名的是哪个文件。请只添加被签名的文件和签名。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ 与此签名不匹配：它在签名后被修改过，或该签名属于另一个文件。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ 包含签名，但其文件名不像签名文件（.asc 或 .sig），因此不会被当作签名处理。如果它是签名，请重命名。",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4960,8 +4995,25 @@
       }
     }
   },
+  "workspace_verify_add_file": {
+    "message": "添加此签名对应的文件"
+  },
+  "workspace_verify_one_pair": {
+    "message": "一次只检查一组：已替换 $name$。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "验证签名"
+  },
+  "workspace_verify_slot_file": {
+    "message": "被签名的文件"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "签名"
   },
   "workspace_verifying": {
     "message": "正在验证…"

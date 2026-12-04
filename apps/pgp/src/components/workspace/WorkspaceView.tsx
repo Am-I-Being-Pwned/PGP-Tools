@@ -43,6 +43,7 @@ import { useAutoRun } from "./useAutoRun";
 import { useClearWithUndo } from "./useClearWithUndo";
 import { useResultActions } from "./useResultActions";
 import { useSignerRecheck } from "./useSignerRecheck";
+import { useVerifyPair } from "./useVerifyPair";
 import { useWorkspace, type WorkspaceIntake } from "./useWorkspace";
 import { useWorkspaceKeyboard } from "./useWorkspaceKeyboard";
 import { useWorkspaceTranslation } from "./useWorkspaceTranslation";
@@ -71,6 +72,7 @@ interface WorkspaceViewProps {
     text: string,
     signer: ReaderSigner,
     translation?: ReaderTranslation,
+    translateTo?: string,
   ) => Promise<void>;
   restoreDraft?: Uint8Array | null;
   onDraftRestored?: () => void;
@@ -190,12 +192,16 @@ export function WorkspaceView({
     () =>
       ws.hasTranslation && translation.status.kind === "done"
         ? {
-            text: ws.getTranslation(),
-            from: translation.status.from,
-            to: translationTargetLanguage,
-            showing: translation.showing,
+            translation: {
+              text: ws.getTranslation(),
+              from: translation.status.from,
+              to: translationTargetLanguage,
+              showing: translation.showing,
+            },
           }
-        : undefined,
+        : aiTranslateEnabled
+          ? { translateTo: translationTargetLanguage }
+          : {},
   );
   const lookupSigner = useSignerRecheck(ws, v);
 
@@ -228,6 +234,8 @@ export function WorkspaceView({
           pendingAction.action === "verify")),
     canRun: v.canRun,
   });
+
+  const verifyPair = useVerifyPair(ws, { vaultSettling });
 
   const bridge = use(WorkspaceBridgeContext);
   const commands: WorkspaceCommands = {
@@ -374,6 +382,7 @@ export function WorkspaceView({
     >
       <WorkspaceInput
         ws={ws}
+        verifyPair={verifyPair}
         aboveCard={resultsOnTop ? results : undefined}
         onClearText={clearText}
         onToolsReady={onToolsReady}

@@ -32,6 +32,7 @@ import { ComposeToolbar, type ComposeTranslateProps } from "./ComposeToolbar";
 import { DetectedKeyBanner } from "./DetectedKeyBanner";
 import { DropZone } from "./DropZone";
 import { FindReplaceBar } from "./FindReplaceBar";
+import type { VerifyPair } from "./useVerifyPair";
 import type { Workspace } from "./useWorkspace";
 
 type Mode = WorkspaceAction;
@@ -78,6 +79,7 @@ interface WorkspaceInputProps {
   cardHeader?: React.ReactNode;
   aboveCard?: React.ReactNode;
   onToolsReady?: (tools: ComposeTools | null) => void;
+  verifyPair?: VerifyPair | null;
 }
 
 export interface ComposeTools {
@@ -94,6 +96,7 @@ export function WorkspaceInput({
   onToolsReady,
   cardHeader,
   aboveCard,
+  verifyPair,
 }: WorkspaceInputProps) {
   const {
     state: { mode, input, files },
@@ -314,6 +317,7 @@ export function WorkspaceInput({
         activeFiles={files}
         onRemoveFile={(index) => dispatch({ type: "file-removed", index })}
         onClearFiles={() => dispatch({ type: "files-cleared" })}
+        verifyPair={verifyPair}
         leading={
           showTools ? (
             <ComposeToolbar
