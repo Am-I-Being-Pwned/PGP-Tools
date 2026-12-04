@@ -35,10 +35,14 @@ pub enum ErrorCode {
     SignLineTooLong,
     /// The same on a received message: the signature may be fine.
     VerifyLineTooLong,
+    /// A line break verify refuses (lone CR, form feed, U+2028...).
+    SignUnusualLineBreak,
+    /// A detached signature given on its own, without the file it signs.
+    DetachedNeedsFile,
 }
 
 impl ErrorCode {
-    pub const ALL: [ErrorCode; 15] = [
+    pub const ALL: [ErrorCode; 17] = [
         ErrorCode::WrongPassphrase,
         ErrorCode::NotEncrypted,
         ErrorCode::TooLarge,
@@ -54,6 +58,8 @@ impl ErrorCode {
         ErrorCode::KdfTooCostly,
         ErrorCode::SignLineTooLong,
         ErrorCode::VerifyLineTooLong,
+        ErrorCode::SignUnusualLineBreak,
+        ErrorCode::DetachedNeedsFile,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -73,6 +79,8 @@ impl ErrorCode {
             ErrorCode::KdfTooCostly => "kdf-too-costly",
             ErrorCode::SignLineTooLong => "sign-line-too-long",
             ErrorCode::VerifyLineTooLong => "verify-line-too-long",
+            ErrorCode::SignUnusualLineBreak => "sign-unusual-line-break",
+            ErrorCode::DetachedNeedsFile => "detached-needs-file",
         }
     }
 }

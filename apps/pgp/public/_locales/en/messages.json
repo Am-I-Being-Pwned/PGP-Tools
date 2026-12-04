@@ -592,6 +592,10 @@
     "message": "The CRX signature doesn't match: it wasn't signed by this key, or the file was modified after signing. Get a fresh copy from the publisher.",
     "description": "User-facing error: a Chrome extension package (CRX) failed signature verification against the chosen key."
   },
+  "app_error_detached_needs_file": {
+    "message": "This is a detached signature, which covers a separate file. To check it, add the file and its signature together.",
+    "description": "User-facing error: the user tried to verify a detached signature (a signature over a separate file) on its own. They need to add the signed file and the signature together in Verify."
+  },
   "app_error_kdf_too_costly": {
     "message": "This is protected with settings that need more memory or time than this browser can safely spend, so your password wasn't tried. Re-protect it with lighter settings in the tool that made it, or open it there.",
     "description": "User-facing error: a key or password-encrypted message uses Argon2 settings above this app's safety limit, so the password was never tried. Shown instead of a wrong-password error."
@@ -664,6 +668,10 @@
   "app_error_sign_line_too_long": {
     "message": "A line in this text is longer than 4 KB with no line break, which is too long to sign here. Add line breaks, or sign it with a desktop OpenPGP tool such as GnuPG.",
     "description": "User-facing error: signing refused because one line is over 4 KB (bytes) with no line break; the OpenPGP library can't read such cleartext signatures back. 'OpenPGP' and 'GnuPG' are names; keep them."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "This text has unusual line breaks (such as a form feed or a lone carriage return) that a cleartext signature can't carry safely. Replace them with normal line breaks, then sign again.",
+    "description": "User-facing error: signing refused because the text contains line breaks other than a normal newline (form feed, lone carriage return, Unicode line separator). The app's own verify would refuse such a signature."
   },
   "app_error_storage_full": {
     "message": "Browser storage is full, so this couldn't be saved. Remove keys or contacts you no longer need, then try again.",
@@ -5270,6 +5278,24 @@
     "message": "Decryption failed. The message may be corrupted, or it isn't encrypted to any of your SSH keys.",
     "description": "Error when an age message could not be decrypted."
   },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ doesn't verify against any of these files, so it can't tell which one it signs. Stage just the file it signs and the signature.",
+    "description": "Verify error: a detached signature file verifies against none of the staged files and more than one could be the one it signs, so the app won't guess. $name$ is the signature file's name.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "No signature here covers $name$. Add its signature file (.asc or .sig) too.",
+    "description": "Verify error: a staged file has no detached signature among the staged files that covers it. $name$ is the file's name.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_error_engine_mismatch": {
     "message": "Couldn't work out which format to encrypt in.",
     "description": "Error when the recipient set does not resolve to a single format (OpenPGP or age). Should be unreachable."
@@ -5302,6 +5328,18 @@
     "message": "Select a decryption key.",
     "description": "Error when Decrypt is run with no private key selected."
   },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ is too large to sign here (limit $limit$).",
+    "description": "Sign error: a staged file is past the size this app can sign. $name$ is the file name, $limit$ the limit (e.g. 256 MB).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_error_signature_invalid": {
     "message": "Signature verification FAILED - this message may have been tampered with",
     "description": "Error in verify mode when the signature does not match the message. Keep the emphasis on FAILED."
@@ -5327,7 +5365,7 @@
     }
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ isn't UTF-8 text, so it can't be verified as a signed message.",
+    "message": "$name$ isn't UTF-8 text, so it can't be verified as a signed message. If it has a separate signature (.asc or .sig), add that too.",
     "description": "Verify error: a staged file has bytes that aren't valid UTF-8 (e.g. a Latin-1 file or a binary file). $name$ is the file name.",
     "placeholders": {
       "name": {
@@ -5406,6 +5444,18 @@
   "workspace_files_mixed_signers": {
     "message": "Mixed signers",
     "description": "Name on the amber card after verifying or decrypting several files whose signatures differ. Keep it short; the note under it lists each file."
+  },
+  "workspace_files_signed_detached": {
+    "message": "Files signed: $count$. Separate signatures, to share beside their files: $names$",
+    "description": "Status after signing several files when some got a detached signature (a separate .asc that is useless without its file). $count$ is the number of files signed; $names$ lists the detached signature files.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "names": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_files_signed_one": {
     "message": "$count$ file signed",
@@ -5922,6 +5972,18 @@
   "workspace_status_not_encrypted": {
     "message": "This message was not encrypted, so anyone could have sent you this copy and read it on the way.",
     "description": "Note on the amber card (and error text) when a message opened in decrypt mode has no encryption at all. A full sentence."
+  },
+  "workspace_status_signed_detached": {
+    "message": "Signed. $signature$ is a separate signature: share it alongside $name$, which stays unchanged.",
+    "description": "Status after signing one file that a text (cleartext) signature can't carry, e.g. an image: the app made a detached signature file. $signature$ is the signature file's name (e.g. photo.gif.asc), $name$ the original file's name.",
+    "placeholders": {
+      "signature": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_status_signer_unknown": {
     "message": "This message is signed, but the signer's public key isn't in your keys or contacts, so the signature could not be verified.",

@@ -319,5 +319,11 @@
   },
   "app_error_verify_line_too_long": {
     "message": "Questo testo firmato ha una riga di oltre 4 KB senza interruzioni, che questa app non può verificare. La firma potrebbe comunque essere valida: verificala con uno strumento OpenPGP desktop come GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Questo testo contiene interruzioni di riga insolite (come un avanzamento pagina o un ritorno a capo isolato) che una firma in chiaro non può contenere in sicurezza. Sostituiscile con normali interruzioni di riga, poi firma di nuovo."
+  },
+  "app_error_detached_needs_file": {
+    "message": "Questa è una firma separata, che copre un file a parte. Per verificarla, aggiungi insieme il file e la sua firma."
   }
 }

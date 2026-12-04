@@ -23,7 +23,7 @@ use crate::{
 pub struct VerifyResult {
     pub text: String,
     #[serde(flatten)]
-    signatures: SignatureReport,
+    pub(crate) signatures: SignatureReport,
 }
 
 #[derive(Serialize)]
@@ -58,6 +58,10 @@ pub(crate) struct SignatureReport {
 impl SignatureReport {
     pub(crate) fn unsigned() -> Self {
         Self::with_status("unsigned", None)
+    }
+
+    pub(crate) fn invalid() -> Self {
+        Self::with_status("invalid", None)
     }
 
     fn with_status(status: &'static str, signer_key_id: Option<String>) -> Self {
@@ -96,6 +100,9 @@ pub(crate) fn cleartext_sign(text: &str, cert: &openpgp::Cert) -> Result<String,
     if has_overlong_csf_line(text) {
         return Err(sign_line_too_long());
     }
+    if has_unusual_line_break(text) {
+        return Err(sign_unusual_line_break());
+    }
     let keypair = signing_keypair(cert)?;
 
     let mut sink = Vec::new();
@@ -129,6 +136,27 @@ pub(crate) fn verify_line_too_long() -> String {
         ErrorCode::VerifyLineTooLong,
         "This signed text has a line longer than 4 KB with no line break. The \
          signature may be valid; this app can't check lines that long.",
+    )
+}
+
+/// Line breaks other readers honour but `\n`-splitting doesn't: verify
+/// refuses them, since they could hide a line.
+const OTHER_LINE_BREAKS: [char; 5] = ['\u{2028}', '\u{2029}', '\u{85}', '\u{b}', '\u{c}'];
+
+/// Also a CR not followed by LF.
+fn has_unusual_line_break(text: &str) -> bool {
+    text.contains(OTHER_LINE_BREAKS)
+        || text
+            .match_indices('\r')
+            .any(|(i, _)| text.as_bytes().get(i + 1) != Some(&b'\n'))
+}
+
+pub(crate) fn sign_unusual_line_break() -> String {
+    coded(
+        ErrorCode::SignUnusualLineBreak,
+        "This text has line breaks other than a normal new line (such as a form \
+         feed or a lone carriage return), which a cleartext signature can't carry \
+         safely.",
     )
 }
 
@@ -245,7 +273,7 @@ pub fn sign_message(text: &str, signing_key_armored: &str) -> Result<String, Str
 }
 
 const CLEARTEXT_BEGIN: &str = "-----BEGIN PGP SIGNED MESSAGE-----";
-const CLEARTEXT_SIG_BEGIN: &str = "-----BEGIN PGP SIGNATURE-----";
+pub(crate) const CLEARTEXT_SIG_BEGIN: &str = "-----BEGIN PGP SIGNATURE-----";
 const CLEARTEXT_SIG_END: &str = "-----END PGP SIGNATURE-----";
 const MESSAGE_BEGIN: &str = "-----BEGIN PGP MESSAGE-----";
 const MESSAGE_END: &str = "-----END PGP MESSAGE-----";
@@ -288,6 +316,9 @@ pub(crate) fn check_signed_framing(signed_message: &str) -> Result<SignedFraming
     ];
 
     if !signed_message.contains(CLEARTEXT_BEGIN) && !signed_message.contains(MESSAGE_BEGIN) {
+        if signed_message.contains(CLEARTEXT_SIG_BEGIN) {
+            return Err(crate::detached_needs_file());
+        }
         // No block at all is a different mistake from text around one.
         return Err(coded(ErrorCode::NotPgpData, "No armored data found"));
     }
@@ -298,7 +329,7 @@ pub(crate) fn check_signed_framing(signed_message: &str) -> Result<SignedFraming
     if msg.bytes().filter(|&b| b == b'\n').count() > MAX_SIGNED_LINES {
         return Err("This signed message has too many lines to verify here.".into());
     }
-    if msg.contains(['\u{2028}', '\u{2029}', '\u{85}', '\u{b}', '\u{c}']) {
+    if msg.contains(OTHER_LINE_BREAKS) {
         return Err(outside_signed());
     }
     let mut lines: Vec<&str> = Vec::new();

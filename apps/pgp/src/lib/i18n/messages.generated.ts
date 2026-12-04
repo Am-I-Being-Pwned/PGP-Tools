@@ -108,6 +108,7 @@ export interface MessageArgs {
   "app_copy_failed": undefined;
   "app_error_corrupted": undefined;
   "app_error_crx_unsigned": undefined;
+  "app_error_detached_needs_file": undefined;
   "app_error_kdf_too_costly": undefined;
   "app_error_key_expired": undefined;
   "app_error_key_locked": undefined;
@@ -125,6 +126,7 @@ export interface MessageArgs {
   "app_error_remedy_import_key": undefined;
   "app_error_remedy_try_again": undefined;
   "app_error_sign_line_too_long": undefined;
+  "app_error_sign_unusual_line_break": undefined;
   "app_error_storage_full": undefined;
   "app_error_symmetric_wrong_password": undefined;
   "app_error_tampered": undefined;
@@ -847,6 +849,8 @@ export interface MessageArgs {
   "workspace_error_crx_wrong_password": undefined;
   "workspace_error_decrypt_failed": undefined;
   "workspace_error_decrypt_failed_ssh": undefined;
+  "workspace_error_detached_ambiguous": { name: string | number };
+  "workspace_error_detached_no_signature": { name: string | number };
   "workspace_error_engine_mismatch": undefined;
   "workspace_error_need_recipient_or_password": undefined;
   "workspace_error_no_signing_key": undefined;
@@ -855,6 +859,7 @@ export interface MessageArgs {
   "workspace_error_read_file": undefined;
   "workspace_error_select_crx_key": undefined;
   "workspace_error_select_decryption_key": undefined;
+  "workspace_error_sign_file_too_large": { name: string | number; limit: string | number };
   "workspace_error_signature_invalid": undefined;
   "workspace_error_unlock_failed": undefined;
   "workspace_error_verify_failed": undefined;
@@ -864,6 +869,7 @@ export interface MessageArgs {
   "workspace_file_not_signed": undefined;
   "workspace_file_signature": { name: string | number; outcome: string | number };
   "workspace_files_mixed_signers": undefined;
+  "workspace_files_signed_detached": { count: string | number; names: string | number };
   "workspace_find_hide_replace": undefined;
   "workspace_find_label": undefined;
   "workspace_find_replace": undefined;
@@ -956,6 +962,7 @@ export interface MessageArgs {
   "workspace_status_crx_valid": { id: string | number };
   "workspace_status_decrypted_archive": undefined;
   "workspace_status_not_encrypted": undefined;
+  "workspace_status_signed_detached": { signature: string | number; name: string | number };
   "workspace_status_signer_unknown": undefined;
   "workspace_style_bold": undefined;
   "workspace_style_code": undefined;
@@ -1302,6 +1309,9 @@ export const PLACEHOLDER_ORDER: Readonly<Partial<Record<string, readonly string[
   "workspace_detected_keys_known": ["names"],
   "workspace_detected_keys_pasted": ["names"],
   "workspace_error_batch_not_encrypted": ["name"],
+  "workspace_error_detached_ambiguous": ["name"],
+  "workspace_error_detached_no_signature": ["name"],
+  "workspace_error_sign_file_too_large": ["name","limit"],
   "workspace_error_verify_file_too_large": ["name","limit"],
   "workspace_error_verify_not_utf8": ["name"],
   "workspace_file_signature": ["name","outcome"],
@@ -1309,6 +1319,7 @@ export const PLACEHOLDER_ORDER: Readonly<Partial<Record<string, readonly string[
   "workspace_files_decrypted_other": ["count","size"],
   "workspace_files_encrypted_one": ["count","size"],
   "workspace_files_encrypted_other": ["count","size"],
+  "workspace_files_signed_detached": ["count","names"],
   "workspace_files_signed_one": ["count"],
   "workspace_files_signed_other": ["count"],
   "workspace_files_zipped_encrypted_one": ["count"],
@@ -1331,6 +1342,7 @@ export const PLACEHOLDER_ORDER: Readonly<Partial<Record<string, readonly string[
   "workspace_signed_on": ["date"],
   "workspace_status_crx_signed": ["name"],
   "workspace_status_crx_valid": ["id"],
+  "workspace_status_signed_detached": ["signature","name"],
   "workspace_translate_to": ["language"],
   "workspace_unverified_cosigners_one": ["count"],
   "workspace_unverified_cosigners_other": ["count"],

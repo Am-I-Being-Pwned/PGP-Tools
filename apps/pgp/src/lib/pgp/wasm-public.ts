@@ -246,6 +246,37 @@ export async function signWithHandle(
   return wasm.signWithHandle(text, keyHandle);
 }
 
+/** Armored detached signature over `data` (`gpg --detach-sign --armor`). */
+export async function signDetachedWithHandle(
+  data: Uint8Array,
+  keyHandle: number,
+): Promise<string> {
+  const wasm = await loadWasm();
+  return wasm.signDetachedWithHandle(data, keyHandle);
+}
+
+/** Whether `bytes` are a detached signature and nothing else (engine-parsed). */
+export async function isDetachedSignature(bytes: Uint8Array): Promise<boolean> {
+  const wasm = await loadWasm();
+  return wasm.isDetachedSignature(bytes);
+}
+
+/** Check a detached signature (armored or binary) over `data`. `text` is
+ *  always empty: the caller holds the file. */
+export async function verifyDetached(
+  data: Uint8Array,
+  signature: Uint8Array,
+  verificationPublicKeys: string[],
+): Promise<VerifyResultWasm> {
+  const wasm = await loadWasm();
+  const json = wasm.verifyDetached(
+    data,
+    signature,
+    JSON.stringify(verificationPublicKeys),
+  );
+  return JSON.parse(json) as VerifyResultWasm;
+}
+
 /** Fingerprint of the candidate the message is addressed to, or null;
  *  picks a key without unlocking every candidate. */
 export async function selectDecryptionKey(

@@ -495,7 +495,7 @@
     "message": "$name$ は大きすぎるため、ここでは検証できません（上限 $limit$）。"
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ は UTF-8 テキストではないため、署名付きメッセージとして検証できません。"
+    "message": "$name$ は UTF-8 テキストではないため、署名付きメッセージとして検証できません。別ファイルの署名（.asc または .sig）がある場合は、それも追加してください。"
   },
   "workspace_signed_text_hidden_chars": {
     "message": "署名されたテキストに不可視文字または文字方向の制御文字が含まれているため、書かれた通りに表示されない可能性があります"
@@ -547,5 +547,20 @@
   },
   "workspace_auto_run_too_large": {
     "message": "このメッセージは大きすぎるため自動では開きません。下のボタンで開いてください。"
+  },
+  "workspace_status_signed_detached": {
+    "message": "署名しました。$signature$ は別ファイルの署名です。変更されていない $name$ と一緒に共有してください。"
+  },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ は大きすぎるため、ここでは署名できません（上限 $limit$）。"
+  },
+  "workspace_files_signed_detached": {
+    "message": "署名したファイル: $count$。各ファイルと一緒に共有する別ファイルの署名: $names$"
+  },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ はどのファイルに対しても検証できないため、どれに署名したものか判断できません。署名対象のファイルと署名だけを追加してください。"
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "ここにある署名はどれも $name$ を対象としていません。その署名ファイル（.asc または .sig）も追加してください。"
   }
 }

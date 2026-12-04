@@ -121,6 +121,21 @@ fn cleartext_sign_never_makes_a_signature_verify_refuses() {
 }
 
 #[test]
+fn signing_refuses_line_breaks_verify_would_refuse() {
+    let cert = signer_cert();
+    for text in ["a\rb", "a\r", "a\x0cb", "a\x0bb", "a\u{85}b", "a\u{2028}b", "a\u{2029}b"] {
+        let err = cleartext_sign(text, &cert).unwrap_err();
+        assert_eq!(error_code::error_code(&err), Some(ErrorCode::SignUnusualLineBreak), "{text:?}");
+    }
+    // Ordinary line endings still round-trip.
+    for text in ["a\nb\n", "a\r\nb\r\n", "", "\n\n"] {
+        let csf = cleartext_sign(text, &cert).unwrap();
+        let report = verify_message(&csf, &signer_keys(&cert), None).unwrap();
+        assert!(report.contains(r#""signatureStatus":"valid""#), "{text:?}: {report}");
+    }
+}
+
+#[test]
 fn verify_explains_a_foreign_overlong_cleartext_line() {
     let cert = signer_cert();
     let mut sink = Vec::new();

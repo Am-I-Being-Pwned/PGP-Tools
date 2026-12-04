@@ -479,6 +479,9 @@
   "app_error_crx_unsigned": {
     "message": "CRX 签名不匹配：它不是由此密钥签名的，或文件在签名后被修改过。请从发布者处获取新的副本。"
   },
+  "app_error_detached_needs_file": {
+    "message": "这是分离式签名，对应一个单独的文件。要检查它，请将该文件和签名一起添加。"
+  },
   "app_error_kdf_too_costly": {
     "message": "此内容使用的保护设置需要的内存或时间超出了本浏览器可安全承受的范围，因此未尝试你的密码。请在创建它的工具中用更轻的设置重新保护，或在那里打开。"
   },
@@ -534,6 +537,9 @@
   },
   "app_error_sign_line_too_long": {
     "message": "此文本中有一行超过 4 KB 且没有换行，太长，无法在此签名。请添加换行，或使用 GnuPG 等桌面 OpenPGP 工具签名。"
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "此文本包含明文签名无法安全承载的特殊换行（例如换页符或单独的回车符）。请将其替换为普通换行，然后重新签名。"
   },
   "app_error_storage_full": {
     "message": "浏览器存储空间已满，无法保存。请移除不再需要的密钥或联系人，然后重试。"
@@ -4298,6 +4304,22 @@
   "workspace_error_decrypt_failed_ssh": {
     "message": "解密失败。消息可能已损坏，或者它没有加密给你的任何 SSH 密钥。"
   },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ 无法与其中任何文件验证通过，因此无法判断它签名的是哪个文件。请只添加被签名的文件和签名。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "这里没有签名覆盖 $name$。请同时添加它的签名文件（.asc 或 .sig）。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_error_engine_mismatch": {
     "message": "无法确定应使用哪种格式加密。"
   },
@@ -4322,6 +4344,17 @@
   "workspace_error_select_decryption_key": {
     "message": "请选择解密密钥。"
   },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ 太大，无法在此签名（上限 $limit$）。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_error_signature_invalid": {
     "message": "签名验证失败，此消息可能已被篡改"
   },
@@ -4343,7 +4376,7 @@
     }
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ 不是 UTF-8 文本，因此无法作为签名消息验证。",
+    "message": "$name$ 不是 UTF-8 文本，因此无法作为签名消息验证。如果它有单独的签名文件（.asc 或 .sig），请一并添加。",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4413,6 +4446,17 @@
   },
   "workspace_files_mixed_signers": {
     "message": "签名者不一致"
+  },
+  "workspace_files_signed_detached": {
+    "message": "已签名文件：$count$。需与对应文件一起分享的单独签名：$names$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "names": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_files_signed_one": {
     "message": "已签名 $count$ 个文件",
@@ -4829,6 +4873,17 @@
   },
   "workspace_status_not_encrypted": {
     "message": "此消息未加密，因此任何人都可能向你发送这份副本，并在传输途中读取它。"
+  },
+  "workspace_status_signed_detached": {
+    "message": "已签名。$signature$ 是单独的签名文件：请与未改动的 $name$ 一起分享。",
+    "placeholders": {
+      "signature": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_status_signer_unknown": {
     "message": "此消息已签名，但签名者的公钥不在你的密钥或联系人中，因此无法验证签名。"

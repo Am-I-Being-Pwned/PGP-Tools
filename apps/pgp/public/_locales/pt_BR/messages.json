@@ -479,6 +479,9 @@
   "app_error_crx_unsigned": {
     "message": "A assinatura CRX não confere: o arquivo não foi assinado por esta chave ou foi modificado depois de assinado. Obtenha uma cópia nova do publicador."
   },
+  "app_error_detached_needs_file": {
+    "message": "Esta é uma assinatura separada, que cobre outro arquivo. Para verificá-la, adicione o arquivo e a assinatura juntos."
+  },
   "app_error_kdf_too_costly": {
     "message": "Isto está protegido com configurações que exigem mais memória ou tempo do que este navegador pode usar com segurança, então sua senha não foi testada. Proteja de novo com configurações mais leves na ferramenta que o criou, ou abra lá."
   },
@@ -534,6 +537,9 @@
   },
   "app_error_sign_line_too_long": {
     "message": "Uma linha deste texto passa de 4 KB sem quebra de linha, longa demais para assinar aqui. Adicione quebras de linha ou assine com uma ferramenta OpenPGP de desktop, como o GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Este texto tem quebras de linha incomuns (como uma quebra de página ou um retorno de carro isolado) que uma assinatura em texto claro não consegue carregar com segurança. Substitua-as por quebras de linha normais e assine de novo."
   },
   "app_error_storage_full": {
     "message": "O armazenamento do navegador está cheio, então isto não pôde ser salvo. Remova chaves ou contatos de que você não precisa mais e tente de novo."
@@ -4298,6 +4304,22 @@
   "workspace_error_decrypt_failed_ssh": {
     "message": "Falha ao descriptografar. A mensagem pode estar corrompida ou não foi criptografada para nenhuma das suas chaves SSH."
   },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ não se verifica com nenhum destes arquivos, então não dá para saber qual ele assina. Adicione só o arquivo assinado e a assinatura.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "Nenhuma assinatura aqui cobre $name$. Adicione também o arquivo de assinatura dele (.asc ou .sig).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_error_engine_mismatch": {
     "message": "Não foi possível determinar em qual formato criptografar."
   },
@@ -4322,6 +4344,17 @@
   "workspace_error_select_decryption_key": {
     "message": "Selecione uma chave para descriptografar."
   },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ é grande demais para assinar aqui (limite $limit$).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_error_signature_invalid": {
     "message": "A verificação da assinatura FALHOU - esta mensagem pode ter sido adulterada"
   },
@@ -4343,7 +4376,7 @@
     }
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ não é texto UTF-8, então não pode ser verificado como mensagem assinada.",
+    "message": "$name$ não é texto UTF-8, então não pode ser verificado como mensagem assinada. Se ele tiver uma assinatura separada (.asc ou .sig), adicione-a também.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4413,6 +4446,17 @@
   },
   "workspace_files_mixed_signers": {
     "message": "Signatários diferentes"
+  },
+  "workspace_files_signed_detached": {
+    "message": "Arquivos assinados: $count$. Assinaturas separadas, para compartilhar junto com seus arquivos: $names$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "names": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_files_signed_one": {
     "message": "$count$ arquivo assinado",
@@ -4829,6 +4873,17 @@
   },
   "workspace_status_not_encrypted": {
     "message": "Esta mensagem não estava criptografada, então qualquer pessoa pode ter enviado esta cópia e lido no caminho."
+  },
+  "workspace_status_signed_detached": {
+    "message": "Assinado. $signature$ é uma assinatura separada: compartilhe junto com $name$, que não é alterado.",
+    "placeholders": {
+      "signature": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_status_signer_unknown": {
     "message": "Esta mensagem está assinada, mas a chave pública do signatário não está nas suas chaves nem nos seus contatos, então a assinatura não pôde ser verificada."

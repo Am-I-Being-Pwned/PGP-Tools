@@ -479,6 +479,9 @@
   "app_error_crx_unsigned": {
     "message": "La firma CRX non corrisponde: il pacchetto non è stato firmato con questa chiave, oppure il file è stato modificato dopo la firma. Procurati una copia nuova dall'editore."
   },
+  "app_error_detached_needs_file": {
+    "message": "Questa è una firma separata, che copre un file a parte. Per verificarla, aggiungi insieme il file e la sua firma."
+  },
   "app_error_kdf_too_costly": {
     "message": "È protetto con impostazioni che richiedono più memoria o tempo di quanto questo browser possa usare in sicurezza, quindi la password non è stata provata. Proteggilo di nuovo con impostazioni più leggere nello strumento che l'ha creato, oppure aprilo lì."
   },
@@ -534,6 +537,9 @@
   },
   "app_error_sign_line_too_long": {
     "message": "Una riga di questo testo supera i 4 KB senza interruzioni, troppo lunga per firmarla qui. Aggiungi delle interruzioni di riga, oppure firmalo con uno strumento OpenPGP desktop come GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Questo testo contiene interruzioni di riga insolite (come un avanzamento pagina o un ritorno a capo isolato) che una firma in chiaro non può contenere in sicurezza. Sostituiscile con normali interruzioni di riga, poi firma di nuovo."
   },
   "app_error_storage_full": {
     "message": "Lo spazio di archiviazione del browser è pieno, quindi non è stato possibile salvare. Rimuovi le chiavi o i contatti che non ti servono più, poi riprova."
@@ -4298,6 +4304,22 @@
   "workspace_error_decrypt_failed_ssh": {
     "message": "Decifratura non riuscita. Il messaggio potrebbe essere danneggiato, oppure non è cifrato per nessuna delle tue chiavi SSH."
   },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ non si verifica con nessuno di questi file, quindi non si può capire quale firmi. Aggiungi solo il file firmato e la firma.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "Nessuna firma qui copre $name$. Aggiungi anche il suo file di firma (.asc o .sig).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_error_engine_mismatch": {
     "message": "Impossibile stabilire in quale formato cifrare."
   },
@@ -4322,6 +4344,17 @@
   "workspace_error_select_decryption_key": {
     "message": "Seleziona una chiave per decifrare."
   },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ è troppo grande per essere firmato qui (limite $limit$).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_error_signature_invalid": {
     "message": "Verifica della firma NON RIUSCITA - questo messaggio potrebbe essere stato manomesso"
   },
@@ -4343,7 +4376,7 @@
     }
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ non è testo UTF-8, quindi non può essere verificato come messaggio firmato.",
+    "message": "$name$ non è testo UTF-8, quindi non può essere verificato come messaggio firmato. Se ha una firma separata (.asc o .sig), aggiungi anche quella.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4413,6 +4446,17 @@
   },
   "workspace_files_mixed_signers": {
     "message": "Firmatari diversi"
+  },
+  "workspace_files_signed_detached": {
+    "message": "File firmati: $count$. Firme separate, da condividere insieme ai loro file: $names$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "names": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_files_signed_one": {
     "message": "$count$ file firmato",
@@ -4829,6 +4873,17 @@
   },
   "workspace_status_not_encrypted": {
     "message": "Questo messaggio non era cifrato, quindi chiunque potrebbe averti inviato questa copia e averla letta lungo il percorso."
+  },
+  "workspace_status_signed_detached": {
+    "message": "Firmato. $signature$ è una firma separata: condividila insieme a $name$, che resta invariato.",
+    "placeholders": {
+      "signature": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_status_signer_unknown": {
     "message": "Questo messaggio è firmato, ma la chiave pubblica del firmatario non è tra le tue chiavi o i tuoi contatti, quindi la firma non ha potuto essere verificata."

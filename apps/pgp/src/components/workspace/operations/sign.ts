@@ -2,7 +2,12 @@ import { signZipWithCrxKey, verifyCrxFile } from "~/lib/crx/operations";
 import type { CrxSigningKeyBlob } from "~/lib/crx/types";
 import { presentError } from "~/lib/errors/present";
 import { t, tn } from "~/lib/i18n";
-import { MAX_VERIFY_FILE_BYTES, MAX_VERIFY_FILE_LABEL } from "~/lib/limits";
+import {
+  MAX_DETACHED_FILE_BYTES,
+  MAX_DETACHED_FILE_LABEL,
+  MAX_VERIFY_FILE_BYTES,
+  MAX_VERIFY_FILE_LABEL,
+} from "~/lib/limits";
 import * as pgpOps from "~/lib/pgp/operations";
 import { isWebAuthnCancel } from "~/lib/protection/webauthn-prf";
 import type { FileResult } from "~/lib/utils/download";
@@ -27,6 +32,12 @@ import {
   withinCap,
   type RunContext,
 } from "./context";
+import {
+  checkDetached,
+  signFile,
+  strictUtf8,
+  type DetachedRefusal,
+} from "./detached";
 
 export async function sign(c: RunContext): Promise<Outcome> {
   const keyId = pgpSignerId(c);
@@ -39,17 +50,30 @@ export async function sign(c: RunContext): Promise<Outcome> {
   }
   const hold = c.files.length === 0 ? hiddenCharsHold(c) : null;
   if (hold) return hold;
+  // Before the unlock: a file too big to hold shouldn't cost a prompt.
+  const tooBig = c.files.find((f) => f.size > MAX_DETACHED_FILE_BYTES);
+  if (tooBig) {
+    return fail(
+      t("workspace_error_sign_file_too_large", {
+        name: displayFileName(tooBig.name),
+        limit: MAX_DETACHED_FILE_LABEL,
+      }),
+    );
+  }
   const keyHandle = await ensureUnlocked(c, keyId);
   if (typeof keyHandle !== "number") return keyHandle;
 
   let outcome: Outcome;
   if (c.files.length > 0) {
     const results: FileResult[] = [];
+    const detached: string[] = [];
     for (const file of c.files) {
-      const signed = await pgpOps.signWithHandle(await file.text(), keyHandle);
+      const signed = await signFile(file, keyHandle);
+      const name = outputFileName("sign", [file.name], false);
+      if (signed.detached) detached.push(name);
       results.push({
-        name: outputFileName("sign", [file.name], false),
-        data: new TextEncoder().encode(signed),
+        name,
+        data: new TextEncoder().encode(signed.armored),
       });
     }
     nameApart(results);
@@ -57,10 +81,21 @@ export async function sign(c: RunContext): Promise<Outcome> {
     outcome = {
       kind: "done",
       files: results,
+      // A detached signature is useless without its file: say which.
       status:
-        results.length > 1
-          ? tn("workspace_files_signed", results.length)
-          : null,
+        results.length === 1 && detached.length === 1
+          ? t("workspace_status_signed_detached", {
+              signature: results[0].name,
+              name: displayFileName(c.files[0].name),
+            })
+          : detached.length > 0
+            ? t("workspace_files_signed_detached", {
+                count: results.length,
+                names: detached.join(", "),
+              })
+            : results.length > 1
+              ? tn("workspace_files_signed", results.length)
+              : null,
     };
   } else {
     const signed = await pgpOps.signWithHandle(c.getInput(), keyHandle);
@@ -78,10 +113,49 @@ export async function sign(c: RunContext): Promise<Outcome> {
   return outcome;
 }
 
+function detachedRefusal(r: DetachedRefusal): Outcome {
+  switch (r.kind) {
+    case "too-large":
+      return fail(
+        t("workspace_error_verify_file_too_large", {
+          name: displayFileName(r.name),
+          limit: MAX_DETACHED_FILE_LABEL,
+        }),
+      );
+    case "no-file":
+      return fail(t("app_error_detached_needs_file"));
+    case "ambiguous":
+      return fail(
+        t("workspace_error_detached_ambiguous", {
+          name: displayFileName(r.signature),
+        }),
+      );
+    case "no-signature":
+      return fail(
+        t("workspace_error_detached_no_signature", {
+          name: displayFileName(r.name),
+        }),
+      );
+  }
+}
+
 export async function verify(c: RunContext): Promise<Outcome> {
   try {
+    // Detached signatures first, each against the file it covers.
+    const detached = await checkDetached(c.files, {
+      isSignature: pgpOps.isDetachedSignature,
+      verify: (data, signature) =>
+        pgpOps.verifyDetached({
+          data,
+          signature,
+          verificationPublicKeys: verificationKeys(c),
+        }),
+      maxDataBytes: MAX_DETACHED_FILE_BYTES,
+    });
+    if ("kind" in detached) return detachedRefusal(detached);
+    const { checked, rest } = detached;
     // Size first: nothing past the engine's cap can verify.
-    const tooLarge = c.files.find((f) => f.size > MAX_VERIFY_FILE_BYTES);
+    const tooLarge = rest.find((f) => f.size > MAX_VERIFY_FILE_BYTES);
     if (tooLarge) {
       return fail(
         t("workspace_error_verify_file_too_large", {
@@ -90,27 +164,21 @@ export async function verify(c: RunContext): Promise<Outcome> {
         }),
       );
     }
-    // Strict UTF-8: `File.text()` swaps invalid bytes for U+FFFD, so a
-    // crafted file could verify as text it doesn't contain.
-    const strictUtf8 = new TextDecoder("utf-8", { fatal: true });
     const inputs: { name: string; text: string }[] = [];
     if (c.files.length === 0) inputs.push({ name: "", text: c.getInput() });
-    for (const f of c.files) {
-      try {
-        inputs.push({
-          name: f.name,
-          text: strictUtf8.decode(await f.arrayBuffer()),
-        });
-      } catch {
+    for (const f of rest) {
+      const text = strictUtf8(await fileBytes(f));
+      if (text === null) {
         return fail(
           t("workspace_error_verify_not_utf8", {
             name: displayFileName(f.name),
           }),
         );
       }
+      inputs.push({ name: f.name, text });
     }
     // Every staged file: a verdict under a list must speak for all of it.
-    const results = [];
+    const results = [...checked];
     for (const input of inputs) {
       const result = await heldBackIfCapped(
         pgpOps.verify({
@@ -145,6 +213,10 @@ export async function verify(c: RunContext): Promise<Outcome> {
       return { kind: "done", ...batchVerdict(c, results) };
     }
     const only = results[0].result;
+    // A detached check has no text: the file is the content, already here.
+    if (checked.length > 0) {
+      return { kind: "done", ...signatureVerdict(c, only) };
+    }
     if (only.signatureStatus === "valid") {
       autoDownload(c, c.files.length > 0, { text: only.text });
     }

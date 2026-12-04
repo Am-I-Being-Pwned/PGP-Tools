@@ -495,7 +495,7 @@
     "message": "$name$ ist zu groß, um hier verifiziert zu werden (Limit $limit$)."
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ ist kein UTF-8-Text und kann daher nicht als signierte Nachricht verifiziert werden."
+    "message": "$name$ ist kein UTF-8-Text und kann daher nicht als signierte Nachricht verifiziert werden. Falls es eine separate Signatur (.asc oder .sig) gibt, fügen Sie diese ebenfalls hinzu."
   },
   "workspace_signed_text_hidden_chars": {
     "message": "der signierte Text enthält unsichtbare oder Schreibrichtungszeichen und wird auf dem Bildschirm daher womöglich anders angezeigt, als er geschrieben wurde"
@@ -547,5 +547,20 @@
   },
   "workspace_auto_run_too_large": {
     "message": "Diese Nachricht ist zu groß, um sie automatisch zu öffnen. Öffnen Sie sie mit der Schaltfläche unten."
+  },
+  "workspace_status_signed_detached": {
+    "message": "Signiert. $signature$ ist eine separate Signatur: Geben Sie sie zusammen mit $name$ weiter, das unverändert bleibt."
+  },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ ist zu groß, um hier signiert zu werden (Grenze $limit$)."
+  },
+  "workspace_files_signed_detached": {
+    "message": "Signierte Dateien: $count$. Separate Signaturen, die neben ihren Dateien weitergegeben werden: $names$"
+  },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ lässt sich gegen keine dieser Dateien verifizieren, daher ist unklar, welche sie signiert. Fügen Sie nur die signierte Datei und die Signatur hinzu."
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "Keine Signatur hier deckt $name$ ab. Fügen Sie auch die zugehörige Signaturdatei (.asc oder .sig) hinzu."
   }
 }

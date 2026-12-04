@@ -319,5 +319,11 @@
   },
   "app_error_verify_line_too_long": {
     "message": "Este texto firmado tiene una línea de más de 4 KB sin salto de línea, que esta aplicación no puede comprobar. La firma puede ser válida: verifíquela con una herramienta OpenPGP de escritorio, como GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Este texto tiene saltos de línea poco habituales (como un salto de página o un retorno de carro suelto) que una firma en texto claro no puede llevar con seguridad. Sustitúyalos por saltos de línea normales y vuelva a firmar."
+  },
+  "app_error_detached_needs_file": {
+    "message": "Esta es una firma independiente, que cubre un archivo aparte. Para comprobarla, añada el archivo y su firma juntos."
   }
 }

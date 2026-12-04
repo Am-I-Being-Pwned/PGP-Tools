@@ -495,7 +495,7 @@
     "message": "$name$ es demasiado grande para verificarlo aquí (límite $limit$)."
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ no es texto UTF-8, así que no se puede verificar como mensaje firmado."
+    "message": "$name$ no es texto UTF-8, así que no se puede verificar como mensaje firmado. Si tiene una firma independiente (.asc o .sig), añádala también."
   },
   "workspace_signed_text_hidden_chars": {
     "message": "el texto firmado contiene caracteres invisibles o de dirección del texto, así que puede no verse en pantalla tal como se escribió"
@@ -547,5 +547,20 @@
   },
   "workspace_auto_run_too_large": {
     "message": "Este mensaje es demasiado grande para abrirlo automáticamente. Ábrelo con el botón de abajo."
+  },
+  "workspace_status_signed_detached": {
+    "message": "Firmado. $signature$ es una firma independiente: compártala junto con $name$, que no se modifica."
+  },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ es demasiado grande para firmarlo aquí (límite $limit$)."
+  },
+  "workspace_files_signed_detached": {
+    "message": "Archivos firmados: $count$. Firmas independientes, para compartir junto a sus archivos: $names$"
+  },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ no se verifica con ninguno de estos archivos, así que no se sabe cuál firma. Añada solo el archivo firmado y la firma."
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "Ninguna firma de aquí cubre $name$. Añada también su archivo de firma (.asc o .sig)."
   }
 }

@@ -426,5 +426,13 @@
   "app_error_verify_line_too_long": {
     "message": "This signed text has a line longer than 4 KB with no line break, which this app can't check. The signature may still be valid: verify it with a desktop OpenPGP tool such as GnuPG.",
     "description": "User-facing error: a cleartext-signed message has a line over 4 KB that the OpenPGP library can't read. Must not suggest the signature is bad or tampered: it may be valid. 'OpenPGP' and 'GnuPG' are names; keep them."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "This text has unusual line breaks (such as a form feed or a lone carriage return) that a cleartext signature can't carry safely. Replace them with normal line breaks, then sign again.",
+    "description": "User-facing error: signing refused because the text contains line breaks other than a normal newline (form feed, lone carriage return, Unicode line separator). The app's own verify would refuse such a signature."
+  },
+  "app_error_detached_needs_file": {
+    "message": "This is a detached signature, which covers a separate file. To check it, add the file and its signature together.",
+    "description": "User-facing error: the user tried to verify a detached signature (a signature over a separate file) on its own. They need to add the signed file and the signature together in Verify."
   }
 }

@@ -198,6 +198,29 @@ export async function signWithHandle(
   return wasm.signWithHandle(text, keyHandle);
 }
 
+export async function signDetachedWithHandle(
+  data: Uint8Array,
+  keyHandle: number,
+): Promise<string> {
+  return wasm.signDetachedWithHandle(data, keyHandle);
+}
+
+export async function isDetachedSignature(bytes: Uint8Array): Promise<boolean> {
+  return wasm.isDetachedSignature(bytes);
+}
+
+export async function verifyDetached(opts: {
+  data: Uint8Array;
+  signature: Uint8Array;
+  verificationPublicKeys: string[];
+}): Promise<VerifyResult> {
+  return wasm.verifyDetached(
+    opts.data,
+    opts.signature,
+    opts.verificationPublicKeys,
+  );
+}
+
 export async function verify(opts: VerifyOptions): Promise<VerifyResult> {
   return wasm.verify(
     opts.signedMessage,

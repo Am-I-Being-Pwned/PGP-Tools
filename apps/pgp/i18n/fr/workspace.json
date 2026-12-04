@@ -495,7 +495,7 @@
     "message": "$name$ est trop volumineux pour être vérifié ici (limite $limit$)."
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ n'est pas du texte UTF-8 : il ne peut pas être vérifié comme message signé."
+    "message": "$name$ n'est pas du texte UTF-8 : il ne peut pas être vérifié comme message signé. S'il a une signature séparée (.asc ou .sig), ajoutez-la aussi."
   },
   "workspace_signed_text_hidden_chars": {
     "message": "le texte signé contient des caractères invisibles ou de direction du texte : il peut ne pas s'afficher comme il a été écrit"
@@ -547,5 +547,20 @@
   },
   "workspace_auto_run_too_large": {
     "message": "Ce message est trop volumineux pour être ouvert automatiquement. Ouvrez-le avec le bouton ci-dessous."
+  },
+  "workspace_status_signed_detached": {
+    "message": "Signé. $signature$ est une signature séparée : partagez-la avec $name$, qui reste inchangé."
+  },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ est trop volumineux pour être signé ici (limite $limit$)."
+  },
+  "workspace_files_signed_detached": {
+    "message": "Fichiers signés : $count$. Signatures séparées, à partager avec leurs fichiers : $names$"
+  },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ ne se vérifie avec aucun de ces fichiers : impossible de savoir lequel elle signe. Ajoutez seulement le fichier signé et la signature."
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "Aucune signature ici ne couvre $name$. Ajoutez aussi son fichier de signature (.asc ou .sig)."
   }
 }

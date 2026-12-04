@@ -110,6 +110,10 @@ function fromEngineError(e: EngineError): PresentedError {
     case "verify-line-too-long":
       // Never "invalid": the signature may well be good.
       return { message: t("app_error_verify_line_too_long"), detail: raw };
+    case "sign-unusual-line-break":
+      return { message: t("app_error_sign_unusual_line_break"), detail: raw };
+    case "detached-needs-file":
+      return { message: t("app_error_detached_needs_file"), detail: raw };
     case "symmetric-wrong-password":
       // Wrong password and damage are one class: a v4 SKESK can't tell
       // them apart. Never "corrupted": the message is usually fine.

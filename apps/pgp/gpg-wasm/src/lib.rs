@@ -144,6 +144,7 @@ impl<T, E: std::fmt::Display> StrErr<T> for Result<T, E> {
 mod aead;
 mod certs;
 mod decrypt;
+mod detached;
 mod encryption;
 mod key_store;
 mod limits;
@@ -156,6 +157,7 @@ mod sign;
 pub(crate) use aead::*;
 pub use certs::*;
 pub use decrypt::*;
+pub use detached::*;
 pub use encryption::*;
 pub use key_store::*;
 pub use limits::*;
@@ -195,3 +197,6 @@ mod pq_tests;
 
 #[cfg(test)]
 mod hardening_tests;
+
+#[cfg(test)]
+mod detached_tests;

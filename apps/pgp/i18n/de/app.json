@@ -257,5 +257,11 @@
   },
   "app_error_verify_line_too_long": {
     "message": "Dieser signierte Text hat eine Zeile ohne Zeilenumbruch, die länger als 4 KB ist; diese App kann sie nicht prüfen. Die Signatur kann trotzdem gültig sein: Prüfen Sie sie mit einem OpenPGP-Programm für den Desktop, etwa GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Dieser Text enthält ungewöhnliche Zeilenumbrüche (etwa einen Seitenvorschub oder ein einzelnes Wagenrücklaufzeichen), die eine Klartextsignatur nicht sicher tragen kann. Ersetzen Sie sie durch normale Zeilenumbrüche und signieren Sie erneut."
+  },
+  "app_error_detached_needs_file": {
+    "message": "Dies ist eine separate Signatur für eine eigene Datei. Um sie zu prüfen, fügen Sie die Datei und ihre Signatur zusammen hinzu."
   }
 }

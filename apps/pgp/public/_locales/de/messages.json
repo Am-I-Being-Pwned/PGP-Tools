@@ -479,6 +479,9 @@
   "app_error_crx_unsigned": {
     "message": "Die CRX-Signatur stimmt nicht überein: Die Datei wurde nicht mit diesem Schlüssel signiert oder nach dem Signieren verändert. Besorgen Sie sich eine neue Kopie vom Herausgeber."
   },
+  "app_error_detached_needs_file": {
+    "message": "Dies ist eine separate Signatur für eine eigene Datei. Um sie zu prüfen, fügen Sie die Datei und ihre Signatur zusammen hinzu."
+  },
   "app_error_kdf_too_costly": {
     "message": "Dies ist mit Einstellungen geschützt, die mehr Speicher oder Zeit brauchen, als dieser Browser sicher aufwenden kann, daher wurde Ihr Passwort nicht ausprobiert. Schützen Sie es im erstellenden Programm mit leichteren Einstellungen neu, oder öffnen Sie es dort."
   },
@@ -534,6 +537,9 @@
   },
   "app_error_sign_line_too_long": {
     "message": "Eine Zeile in diesem Text ist ohne Zeilenumbruch länger als 4 KB und damit zu lang, um sie hier zu signieren. Fügen Sie Zeilenumbrüche ein, oder signieren Sie mit einem OpenPGP-Programm für den Desktop, etwa GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Dieser Text enthält ungewöhnliche Zeilenumbrüche (etwa einen Seitenvorschub oder ein einzelnes Wagenrücklaufzeichen), die eine Klartextsignatur nicht sicher tragen kann. Ersetzen Sie sie durch normale Zeilenumbrüche und signieren Sie erneut."
   },
   "app_error_storage_full": {
     "message": "Der Browserspeicher ist voll, daher konnte dies nicht gespeichert werden. Entfernen Sie Schlüssel oder Kontakte, die Sie nicht mehr benötigen, und versuchen Sie es erneut."
@@ -4298,6 +4304,22 @@
   "workspace_error_decrypt_failed_ssh": {
     "message": "Entschlüsselung fehlgeschlagen. Die Nachricht ist möglicherweise beschädigt oder für keinen Ihrer SSH-Schlüssel verschlüsselt."
   },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ lässt sich gegen keine dieser Dateien verifizieren, daher ist unklar, welche sie signiert. Fügen Sie nur die signierte Datei und die Signatur hinzu.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "Keine Signatur hier deckt $name$ ab. Fügen Sie auch die zugehörige Signaturdatei (.asc oder .sig) hinzu.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_error_engine_mismatch": {
     "message": "Es konnte nicht ermittelt werden, in welchem Format verschlüsselt werden soll."
   },
@@ -4322,6 +4344,17 @@
   "workspace_error_select_decryption_key": {
     "message": "Wählen Sie einen Schlüssel zum Entschlüsseln."
   },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ ist zu groß, um hier signiert zu werden (Grenze $limit$).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_error_signature_invalid": {
     "message": "Signaturprüfung FEHLGESCHLAGEN - diese Nachricht wurde möglicherweise manipuliert"
   },
@@ -4343,7 +4376,7 @@
     }
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ ist kein UTF-8-Text und kann daher nicht als signierte Nachricht verifiziert werden.",
+    "message": "$name$ ist kein UTF-8-Text und kann daher nicht als signierte Nachricht verifiziert werden. Falls es eine separate Signatur (.asc oder .sig) gibt, fügen Sie diese ebenfalls hinzu.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4413,6 +4446,17 @@
   },
   "workspace_files_mixed_signers": {
     "message": "Gemischte Signierer"
+  },
+  "workspace_files_signed_detached": {
+    "message": "Signierte Dateien: $count$. Separate Signaturen, die neben ihren Dateien weitergegeben werden: $names$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "names": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_files_signed_one": {
     "message": "$count$ Datei signiert",
@@ -4829,6 +4873,17 @@
   },
   "workspace_status_not_encrypted": {
     "message": "Diese Nachricht war nicht verschlüsselt. Jeder kann Ihnen diese Kopie geschickt und sie unterwegs gelesen haben."
+  },
+  "workspace_status_signed_detached": {
+    "message": "Signiert. $signature$ ist eine separate Signatur: Geben Sie sie zusammen mit $name$ weiter, das unverändert bleibt.",
+    "placeholders": {
+      "signature": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_status_signer_unknown": {
     "message": "Diese Nachricht ist signiert, aber der öffentliche Schlüssel des Unterzeichners ist weder in Ihren Schlüsseln noch in Ihren Kontakten, daher konnte die Signatur nicht verifiziert werden."

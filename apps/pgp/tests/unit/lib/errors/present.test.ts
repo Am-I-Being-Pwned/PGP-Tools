@@ -214,6 +214,16 @@ describe("presentError: engine codes", () => {
       raw: "This signed text has a line longer than 4 KB with no line break. The signature may be valid; this app can't check lines that long.",
       expectMessage: /may still be valid/,
     },
+    {
+      code: "sign-unusual-line-break",
+      raw: "This text has line breaks other than a normal new line (such as a form feed or a lone carriage return), which a cleartext signature can't carry safely.",
+      expectMessage: /unusual line breaks/,
+    },
+    {
+      code: "detached-needs-file",
+      raw: "This is a detached signature: it covers a separate file, which must be checked along with it.",
+      expectMessage: /detached signature/,
+    },
   ];
 
   it("covers every code", () => {

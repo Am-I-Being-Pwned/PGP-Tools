@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 
 import { edgeKey, MESSAGE } from "./edge-keys";
@@ -248,6 +249,78 @@ test("a file that isn't UTF-8 is refused rather than misread", async ({
   });
   await verifyStaged(panel);
   await expect(panel.getByText(/isn't UTF-8 text/)).toBeVisible();
+});
+
+test("a binary file gets a detached signature that verifies only beside the untouched file", async ({
+  panel,
+}) => {
+  await onboardWithPassword(panel, PASSWORD);
+  await panel.getByRole("tab", { name: "Main" }).click();
+  const fileInput = panel.locator('input[type="file"]:not([accept])');
+  // A GIF header plus every byte value: nothing cleartext could carry.
+  const gif = Buffer.concat([
+    Buffer.from("GIF89a", "latin1"),
+    Buffer.from(Array.from({ length: 512 }, (_, i) => i % 256)),
+  ]);
+
+  await setWorkspaceMode(panel, "Sign");
+  await fileInput.setInputFiles({
+    name: "dragon.gif",
+    mimeType: "image/gif",
+    buffer: gif,
+  });
+  await panel.getByRole("button", { name: /^sign/i }).click();
+  await expect(
+    panel.getByText(/dragon\.gif\.asc is a separate signature/),
+  ).toBeVisible();
+  const download = panel.waitForEvent("download");
+  await panel.getByRole("button", { name: "Download" }).click();
+  const saved = await download;
+  expect(saved.suggestedFilename()).toBe("dragon.gif.asc");
+  const signature = await readFile(await saved.path(), "utf8");
+  expect(signature).toMatch(/^-----BEGIN PGP SIGNATURE-----/);
+  await panel.getByRole("button", { name: "Clear input and output" }).click();
+
+  await test.step("the pair verifies", async () => {
+    await fileInput.setInputFiles([
+      { name: "dragon.gif", mimeType: "image/gif", buffer: gif },
+      {
+        // The browser's name for a repeat download: content pairs it.
+        name: "dragon.gif (1).asc",
+        mimeType: "text/plain",
+        buffer: Buffer.from(signature),
+      },
+    ]);
+    await verifyStaged(panel);
+    await expect(panel.getByText("Signature verified")).toBeVisible();
+  });
+
+  await test.step("one changed byte fails it", async () => {
+    const tampered = Buffer.from(gif);
+    tampered[100] ^= 1;
+    await fileInput.setInputFiles([
+      { name: "dragon.gif", mimeType: "image/gif", buffer: tampered },
+      {
+        // The browser's name for a repeat download: content pairs it.
+        name: "dragon.gif (1).asc",
+        mimeType: "text/plain",
+        buffer: Buffer.from(signature),
+      },
+    ]);
+    await verifyStaged(panel);
+    await expect(panel.getByText(/tampered/).first()).toBeVisible();
+    await expect(panel.getByText("Signature verified")).toHaveCount(0);
+  });
+
+  await test.step("the signature alone asks for its file", async () => {
+    // Staged in that order: the GIF is the first file.
+    await panel.getByRole("button", { name: "Remove" }).first().click();
+    await expect(panel.getByText("dragon.gif", { exact: true })).toHaveCount(0);
+    await verifyStaged(panel);
+    await expect(
+      panel.getByText(/add the file and its signature together/),
+    ).toBeVisible();
+  });
 });
 
 // ── a "PGP MESSAGE" that was never encrypted ─────────────────────────

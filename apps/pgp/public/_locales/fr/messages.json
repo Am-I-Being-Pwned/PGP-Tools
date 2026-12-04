@@ -479,6 +479,9 @@
   "app_error_crx_unsigned": {
     "message": "La signature CRX ne correspond pas : le fichier n'a pas été signé par cette clé, ou il a été modifié après la signature. Procurez-vous une nouvelle copie auprès de l'éditeur."
   },
+  "app_error_detached_needs_file": {
+    "message": "Il s'agit d'une signature séparée, qui porte sur un autre fichier. Pour la vérifier, ajoutez le fichier et sa signature ensemble."
+  },
   "app_error_kdf_too_costly": {
     "message": "Ceci est protégé par des réglages qui demandent plus de mémoire ou de temps que ce navigateur ne peut en consacrer sans risque ; votre mot de passe n'a donc pas été essayé. Protégez-le à nouveau avec des réglages plus légers dans l'outil qui l'a créé, ou ouvrez-le là-bas."
   },
@@ -534,6 +537,9 @@
   },
   "app_error_sign_line_too_long": {
     "message": "Une ligne de ce texte dépasse 4 Ko sans retour à la ligne, ce qui est trop long pour la signer ici. Ajoutez des retours à la ligne, ou signez-le avec un outil OpenPGP de bureau, comme GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Ce texte contient des sauts de ligne inhabituels (comme un saut de page ou un retour chariot isolé) qu'une signature en clair ne peut pas porter sans risque. Remplacez-les par des retours à la ligne normaux, puis signez à nouveau."
   },
   "app_error_storage_full": {
     "message": "Le stockage du navigateur est plein, l'enregistrement a donc échoué. Retirez des clés ou des contacts dont vous n'avez plus besoin, puis réessayez."
@@ -4298,6 +4304,22 @@
   "workspace_error_decrypt_failed_ssh": {
     "message": "Échec du déchiffrement. Le message est peut-être corrompu, ou il n'est chiffré pour aucune de vos clés SSH."
   },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ ne se vérifie avec aucun de ces fichiers : impossible de savoir lequel elle signe. Ajoutez seulement le fichier signé et la signature.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "Aucune signature ici ne couvre $name$. Ajoutez aussi son fichier de signature (.asc ou .sig).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_error_engine_mismatch": {
     "message": "Impossible de déterminer le format de chiffrement à utiliser."
   },
@@ -4322,6 +4344,17 @@
   "workspace_error_select_decryption_key": {
     "message": "Sélectionnez une clé de déchiffrement."
   },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ est trop volumineux pour être signé ici (limite $limit$).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_error_signature_invalid": {
     "message": "ÉCHEC de la vérification de la signature - ce message a peut-être été altéré"
   },
@@ -4343,7 +4376,7 @@
     }
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ n'est pas du texte UTF-8 : il ne peut pas être vérifié comme message signé.",
+    "message": "$name$ n'est pas du texte UTF-8 : il ne peut pas être vérifié comme message signé. S'il a une signature séparée (.asc ou .sig), ajoutez-la aussi.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4413,6 +4446,17 @@
   },
   "workspace_files_mixed_signers": {
     "message": "Signataires mixtes"
+  },
+  "workspace_files_signed_detached": {
+    "message": "Fichiers signés : $count$. Signatures séparées, à partager avec leurs fichiers : $names$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "names": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_files_signed_one": {
     "message": "$count$ fichier signé",
@@ -4829,6 +4873,17 @@
   },
   "workspace_status_not_encrypted": {
     "message": "Ce message n'était pas chiffré : n'importe qui a pu vous envoyer cette copie et la lire en chemin."
+  },
+  "workspace_status_signed_detached": {
+    "message": "Signé. $signature$ est une signature séparée : partagez-la avec $name$, qui reste inchangé.",
+    "placeholders": {
+      "signature": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_status_signer_unknown": {
     "message": "Ce message est signé, mais la clé publique du signataire n'est ni dans vos clés ni dans vos contacts ; la signature n'a donc pas pu être vérifiée."

@@ -47,6 +47,11 @@ export function oversizedFilesMessage(
   });
 }
 
+/** Matches the engine's `MAX_DETACHED_DATA_BYTES`: a file signed or checked
+ *  with a detached signature is held whole, so a bigger one is never read. */
+export const MAX_DETACHED_FILE_BYTES = 256 * 1024 * 1024;
+export const MAX_DETACHED_FILE_LABEL = "256 MB";
+
 /** Matches the engine's `MAX_SIGNED_INPUT_BYTES`; nothing bigger can verify. */
 export const MAX_VERIFY_FILE_BYTES = 24 * 1024 * 1024;
 export const MAX_VERIFY_FILE_LABEL = "24 MB";

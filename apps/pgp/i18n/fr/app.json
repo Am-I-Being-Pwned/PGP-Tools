@@ -319,5 +319,11 @@
   },
   "app_error_verify_line_too_long": {
     "message": "Ce texte signé contient une ligne de plus de 4 Ko sans retour à la ligne, que cette application ne peut pas vérifier. La signature est peut-être valide : vérifiez-la avec un outil OpenPGP de bureau, comme GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Ce texte contient des sauts de ligne inhabituels (comme un saut de page ou un retour chariot isolé) qu'une signature en clair ne peut pas porter sans risque. Remplacez-les par des retours à la ligne normaux, puis signez à nouveau."
+  },
+  "app_error_detached_needs_file": {
+    "message": "Il s'agit d'une signature séparée, qui porte sur un autre fichier. Pour la vérifier, ajoutez le fichier et sa signature ensemble."
   }
 }
