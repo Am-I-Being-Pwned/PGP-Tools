@@ -32,6 +32,23 @@ test("sign-only contacts are not offered as encryption recipients", async ({
   ).toHaveCount(0);
 });
 
+test("list avatars render at their own size, not the list's 16px icon size", async ({
+  panel,
+}) => {
+  await onboardWithPassword(panel, PASSWORD);
+  await importContact(panel, encryptable.publicKey);
+  await panel.getByRole("tab", { name: "Main" }).click();
+  await panel.getByLabel("Recipients").click();
+
+  const avatar = panel
+    .getByRole("option", { name: new RegExp(encryptable.label) })
+    .locator("svg")
+    .first();
+  // Computed, not the box: the popover opens with a scale animation.
+  await expect(avatar).toHaveCSS("width", "32px");
+  await expect(avatar).toHaveCSS("height", "32px");
+});
+
 test("typing in the recipient box filters, Enter picks a chip", async ({
   panel,
 }) => {

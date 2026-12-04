@@ -827,7 +827,8 @@ fn every_unattended_entry_point_holds_back_a_message_over_the_cap() {
         Some(ErrorCode::SymmetricWrongPassword)
     );
 
-    let text = "a".repeat(4096);
+    // Lines, not one 4 KiB line: sequoia caps armor lines at 4096 bytes.
+    let text = format!("{}\n", "a".repeat(63)).repeat(64);
     let csf = cleartext_sign(&text, &alice).unwrap();
     assert_eq!(verify_message(&csf, &keys_json(&[&alice]), cap).unwrap_err(), OUTPUT_CAP_REACHED);
     let v = verdict(&verify_message(&csf, &keys_json(&[&alice]), room).unwrap());

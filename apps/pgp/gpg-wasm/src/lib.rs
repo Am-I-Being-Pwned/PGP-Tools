@@ -102,8 +102,27 @@ fn policy() -> &'static StandardPolicy<'static> {
             HashAlgorithm::SHA1,
             HashAlgoSecurity::SecondPreImageResistance,
         );
+        set_wasm_argon2_limits(&mut p);
         p
     })
+}
+
+/// Attacker-chosen Argon2 S2K parameters (a message's SKESK, an imported
+/// key) must not hang or OOM-abort the module, which would drop every
+/// unlocked handle. Sequoia's defaults allow 2 GiB and t=255 at 256 MiB,
+/// sized for native code. Each row is an accepted (max t, max m_log2):
+/// RFC 9106's first profile (t=1, 2 GiB) still opens; Sequoia's and
+/// OpenPGP.js's defaults (t=3, 64 MiB) sit far inside.
+const WASM_ARGON2_LIMITS: [(u8, u8); 4] = [(1, 21), (4, 20), (8, 19), (16, 18)];
+
+fn set_wasm_argon2_limits(p: &mut StandardPolicy<'static>) {
+    let defaults: Vec<_> = p.argon2_limits().cloned().collect();
+    for limit in defaults {
+        p.remove_argon2_limit(limit);
+    }
+    for (t, m) in WASM_ARGON2_LIMITS {
+        p.limit_argon2(openpgp::policy::Argon2Limit::new(None, t, None, m));
+    }
 }
 
 /// Sequoia's hardened defaults. Only used to *detect* weak crypto for a
@@ -125,6 +144,7 @@ impl<T, E: std::fmt::Display> StrErr<T> for Result<T, E> {
 mod aead;
 mod certs;
 mod decrypt;
+mod detached;
 mod encryption;
 mod key_store;
 mod limits;
@@ -137,6 +157,7 @@ mod sign;
 pub(crate) use aead::*;
 pub use certs::*;
 pub use decrypt::*;
+pub use detached::*;
 pub use encryption::*;
 pub use key_store::*;
 pub use limits::*;
@@ -170,3 +191,12 @@ mod kat_tests;
 
 #[cfg(test)]
 mod trust_tests;
+
+#[cfg(test)]
+mod pq_tests;
+
+#[cfg(test)]
+mod hardening_tests;
+
+#[cfg(test)]
+mod detached_tests;

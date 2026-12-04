@@ -32,6 +32,11 @@ pub(crate) const MAX_SIGNED_INPUT_BYTES: usize = 24 * 1024 * 1024;
 /// per line, and 200 MB of newlines exhausted wasm memory.
 pub(crate) const MAX_SIGNED_LINES: usize = 2_000_000;
 
+/// A detached signature's file is held whole, in JS and in wasm: a failed
+/// `memory.grow` aborts the engine and drops unlocked keys. Mirrored in
+/// `limits.ts` so a bigger file is never copied in.
+pub(crate) const MAX_DETACHED_DATA_BYTES: usize = 256 * 1024 * 1024;
+
 /// Output ceiling for a ciphertext: generous, but tied to input size.
 pub(crate) fn decrypt_limit(ciphertext_len: usize) -> u64 {
     (ciphertext_len as u64)

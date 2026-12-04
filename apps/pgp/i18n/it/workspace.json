@@ -495,7 +495,7 @@
     "message": "$name$ è troppo grande per essere verificato qui (limite $limit$)."
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ non è testo UTF-8, quindi non può essere verificato come messaggio firmato."
+    "message": "$name$ non è testo UTF-8, quindi non può essere verificato come messaggio firmato. Se ha una firma separata (.asc o .sig), aggiungi anche quella."
   },
   "workspace_signed_text_hidden_chars": {
     "message": "il testo firmato contiene caratteri invisibili o di direzione del testo, quindi potrebbe non apparire sullo schermo come è stato scritto"
@@ -547,5 +547,44 @@
   },
   "workspace_auto_run_too_large": {
     "message": "Questo messaggio è troppo grande per essere aperto automaticamente. Aprilo con il pulsante qui sotto."
+  },
+  "workspace_status_signed_detached": {
+    "message": "Firmato. $signature$ è una firma separata: condividila insieme a $name$, che resta invariato."
+  },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ è troppo grande per essere firmato qui (limite $limit$)."
+  },
+  "workspace_files_signed_detached": {
+    "message": "File firmati: $count$. Firme separate, da condividere insieme ai loro file: $names$"
+  },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ non si verifica con nessuno di questi file, quindi non si può capire quale firmi. Aggiungi solo il file firmato e la firma."
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "Nessuna firma qui copre $name$. Aggiungi anche il suo file di firma (.asc o .sig)."
+  },
+  "workspace_detached_checked_with": {
+    "message": "$name$ verificato con $signature$"
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ contiene una firma, ma non ha il nome di un file di firma (.asc o .sig), quindi non verrà trattato come tale. Se è una firma, rinominalo."
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ non corrisponde a questa firma: è cambiato dopo la firma, oppure la firma è di un altro file."
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ è firmato"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Una verifica alla volta: sostituito $name$."
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Firma"
+  },
+  "workspace_verify_slot_file": {
+    "message": "File firmato"
+  },
+  "workspace_verify_add_file": {
+    "message": "Aggiungi il file di questa firma"
   }
 }

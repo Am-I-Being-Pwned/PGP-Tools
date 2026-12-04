@@ -12,6 +12,11 @@ export const ENGINE_ERROR_CODES = [
   "key-expired",
   "key-revoked",
   "not-pgp-data",
+  "kdf-too-costly",
+  "sign-line-too-long",
+  "verify-line-too-long",
+  "sign-unusual-line-break",
+  "detached-needs-file",
 ] as const;
 
 export type EngineErrorCode = (typeof ENGINE_ERROR_CODES)[number];

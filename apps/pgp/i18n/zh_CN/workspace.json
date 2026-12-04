@@ -495,7 +495,7 @@
     "message": "$name$ 太大，无法在此验证（上限 $limit$）。"
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ 不是 UTF-8 文本，因此无法作为签名消息验证。"
+    "message": "$name$ 不是 UTF-8 文本，因此无法作为签名消息验证。如果它有单独的签名文件（.asc 或 .sig），请一并添加。"
   },
   "workspace_signed_text_hidden_chars": {
     "message": "签名文本包含不可见字符或文字方向字符，因此屏幕上的显示可能与原文不同"
@@ -547,5 +547,44 @@
   },
   "workspace_auto_run_too_large": {
     "message": "此消息太大，无法自动打开。请使用下方按钮打开。"
+  },
+  "workspace_status_signed_detached": {
+    "message": "已签名。$signature$ 是单独的签名文件：请与未改动的 $name$ 一起分享。"
+  },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ 太大，无法在此签名（上限 $limit$）。"
+  },
+  "workspace_files_signed_detached": {
+    "message": "已签名文件：$count$。需与对应文件一起分享的单独签名：$names$"
+  },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ 无法与其中任何文件验证通过，因此无法判断它签名的是哪个文件。请只添加被签名的文件和签名。"
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "这里没有签名覆盖 $name$。请同时添加它的签名文件（.asc 或 .sig）。"
+  },
+  "workspace_detached_checked_with": {
+    "message": "$name$ 已用 $signature$ 验证"
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ 包含签名，但其文件名不像签名文件（.asc 或 .sig），因此不会被当作签名处理。如果它是签名，请重命名。"
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ 与此签名不匹配：它在签名后被修改过，或该签名属于另一个文件。"
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ 已签名"
+  },
+  "workspace_verify_one_pair": {
+    "message": "一次只检查一组：已替换 $name$。"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "签名"
+  },
+  "workspace_verify_slot_file": {
+    "message": "被签名的文件"
+  },
+  "workspace_verify_add_file": {
+    "message": "添加此签名对应的文件"
   }
 }

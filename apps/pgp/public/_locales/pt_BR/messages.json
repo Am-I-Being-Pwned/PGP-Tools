@@ -479,6 +479,12 @@
   "app_error_crx_unsigned": {
     "message": "A assinatura CRX não confere: o arquivo não foi assinado por esta chave ou foi modificado depois de assinado. Obtenha uma cópia nova do publicador."
   },
+  "app_error_detached_needs_file": {
+    "message": "Esta é uma assinatura separada, que cobre outro arquivo. Para verificá-la, adicione o arquivo e a assinatura juntos."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "Isto está protegido com configurações que exigem mais memória ou tempo do que este navegador pode usar com segurança, então sua senha não foi testada. Proteja de novo com configurações mais leves na ferramenta que o criou, ou abra lá."
+  },
   "app_error_key_expired": {
     "message": "Uma chave envolvida nesta operação expirou. Peça ao dono da chave uma chave atualizada e importe-a."
   },
@@ -509,7 +515,7 @@
     "message": "Isto não parece ser dados PGP. Confira se você colou o bloco blindado completo, incluindo as linhas BEGIN e END."
   },
   "app_error_ocb_unsupported": {
-    "message": "Esta mensagem usa um formato AEAD (OCB) antigo que este app não consegue ler. Peça ao remetente que a envie de novo criptografada normalmente - qualquer senha que ele escolher funciona; é o formato que não tem suporte."
+    "message": "Esta mensagem usa o formato AEAD (OCB) antigo do GnuPG, que este app não consegue ler; nenhuma senha ou chave daqui vai abri-la. Abra-a no GnuPG ou peça ao remetente que a criptografe de novo para uma chave criada neste app."
   },
   "app_error_passkey_dismissed": {
     "message": "A solicitação de chave de acesso foi fechada. Execute a operação de novo quando estiver pronto."
@@ -529,6 +535,12 @@
   "app_error_remedy_try_again": {
     "message": "Tentar de novo"
   },
+  "app_error_sign_line_too_long": {
+    "message": "Uma linha deste texto passa de 4 KB sem quebra de linha, longa demais para assinar aqui. Adicione quebras de linha ou assine com uma ferramenta OpenPGP de desktop, como o GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Este texto tem quebras de linha incomuns (como uma quebra de página ou um retorno de carro isolado) que uma assinatura em texto claro não consegue carregar com segurança. Substitua-as por quebras de linha normais e assine de novo."
+  },
   "app_error_storage_full": {
     "message": "O armazenamento do navegador está cheio, então isto não pôde ser salvo. Remova chaves ou contatos de que você não precisa mais e tente de novo."
   },
@@ -546,6 +558,9 @@
   },
   "app_error_vault_locked": {
     "message": "Seu cofre está bloqueado, então nada foi alterado. Desbloqueie-o e execute isto de novo."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Este texto assinado tem uma linha com mais de 4 KB sem quebra de linha, que este app não consegue verificar. A assinatura ainda pode ser válida: verifique com uma ferramenta OpenPGP de desktop, como o GnuPG."
   },
   "app_error_weak_password": {
     "message": "Essa senha é muito curta. Use pelo menos 8 caracteres."
@@ -1712,11 +1727,17 @@
   "keygen_algorithm_hint_ecc": {
     "message": "Chaves modernas, rápidas e pequenas. Recomendado para a maioria dos usos."
   },
+  "keygen_algorithm_hint_pq": {
+    "message": "A criptografia também resiste a futuros computadores quânticos (ML-KEM-768 + X25519). A assinatura continua Ed25519. O GnuPG e a maioria das outras ferramentas OpenPGP ainda não conseguem criptografar para esta chave."
+  },
   "keygen_algorithm_hint_rsa": {
     "message": "Muito compatível, mas mais lento, e o código RSA tem um canal lateral de tempo conhecido (Marvin). Prefira ECC, a menos que precise de RSA."
   },
   "keygen_algorithm_label": {
     "message": "Algoritmo"
+  },
+  "keygen_algorithm_pq": {
+    "message": "Pós-quântico"
   },
   "keygen_comment_label": {
     "message": "Comentário"
@@ -4191,6 +4212,25 @@
   "workspace_decrypting": {
     "message": "Descriptografando..."
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ verificado com $signature$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ está assinado",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "Importar como contato"
   },
@@ -4283,6 +4323,38 @@
   "workspace_error_decrypt_failed_ssh": {
     "message": "Falha ao descriptografar. A mensagem pode estar corrompida ou não foi criptografada para nenhuma das suas chaves SSH."
   },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ não se verifica com nenhum destes arquivos, então não dá para saber qual ele assina. Adicione só o arquivo assinado e a assinatura.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ não corresponde a esta assinatura: ele mudou desde que foi assinado, ou a assinatura é de outro arquivo.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ contém uma assinatura, mas não tem nome de arquivo de assinatura (.asc ou .sig), então não será tratado como uma. Se for uma assinatura, renomeie-o.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "Nenhuma assinatura aqui cobre $name$. Adicione também o arquivo de assinatura dele (.asc ou .sig).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_error_engine_mismatch": {
     "message": "Não foi possível determinar em qual formato criptografar."
   },
@@ -4307,6 +4379,17 @@
   "workspace_error_select_decryption_key": {
     "message": "Selecione uma chave para descriptografar."
   },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ é grande demais para assinar aqui (limite $limit$).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_error_signature_invalid": {
     "message": "A verificação da assinatura FALHOU - esta mensagem pode ter sido adulterada"
   },
@@ -4328,7 +4411,7 @@
     }
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ não é texto UTF-8, então não pode ser verificado como mensagem assinada.",
+    "message": "$name$ não é texto UTF-8, então não pode ser verificado como mensagem assinada. Se ele tiver uma assinatura separada (.asc ou .sig), adicione-a também.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4398,6 +4481,17 @@
   },
   "workspace_files_mixed_signers": {
     "message": "Signatários diferentes"
+  },
+  "workspace_files_signed_detached": {
+    "message": "Arquivos assinados: $count$. Assinaturas separadas, para compartilhar junto com seus arquivos: $names$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "names": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_files_signed_one": {
     "message": "$count$ arquivo assinado",
@@ -4815,6 +4909,17 @@
   "workspace_status_not_encrypted": {
     "message": "Esta mensagem não estava criptografada, então qualquer pessoa pode ter enviado esta cópia e lido no caminho."
   },
+  "workspace_status_signed_detached": {
+    "message": "Assinado. $signature$ é uma assinatura separada: compartilhe junto com $name$, que não é alterado.",
+    "placeholders": {
+      "signature": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_status_signer_unknown": {
     "message": "Esta mensagem está assinada, mas a chave pública do signatário não está nas suas chaves nem nos seus contatos, então a assinatura não pôde ser verificada."
   },
@@ -4890,8 +4995,25 @@
       }
     }
   },
+  "workspace_verify_add_file": {
+    "message": "Adicionar o arquivo desta assinatura"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Uma verificação por vez: $name$ foi substituído.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "Verificar assinatura"
+  },
+  "workspace_verify_slot_file": {
+    "message": "Arquivo assinado"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Assinatura"
   },
   "workspace_verifying": {
     "message": "Verificando..."

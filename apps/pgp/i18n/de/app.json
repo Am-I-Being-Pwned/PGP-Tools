@@ -133,7 +133,7 @@
     "message": "Mit diesem Passwort ließ sich die Nachricht nicht öffnen. Prüfen Sie es und versuchen Sie es erneut - wenn Sie sicher sind, dass es stimmt, ist die Nachricht möglicherweise beschädigt."
   },
   "app_error_ocb_unsupported": {
-    "message": "Diese Nachricht verwendet ein älteres AEAD-Format (OCB), das diese App nicht lesen kann. Bitten Sie den Absender, sie normal verschlüsselt erneut zu senden - jedes gewählte Passwort funktioniert, nur das Format wird nicht unterstützt."
+    "message": "Diese Nachricht verwendet das ältere AEAD-Format (OCB) von GnuPG, das diese App nicht lesen kann; kein Passwort und kein Schlüssel hier öffnet sie. Öffnen Sie sie in GnuPG, oder bitten Sie den Absender, sie erneut an einen in dieser App erstellten Schlüssel zu verschlüsseln."
   },
   "app_error_no_decryption_key": {
     "message": "Diese Nachricht ist für einen Schlüssel verschlüsselt, den Sie nicht besitzen. Importieren Sie diesen privaten Schlüssel oder bitten Sie den Absender, für einen Ihrer Schlüssel zu verschlüsseln."
@@ -248,5 +248,20 @@
   },
   "app_error_too_large_to_open": {
     "message": "Diese Nachricht ist zu groß, um sie hier zu öffnen. Ihr Passwort oder Schlüssel kann durchaus richtig sein - es liegt an der Größe. Öffnen Sie sie mit einem OpenPGP-Programm für den Desktop, etwa GnuPG."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "Dies ist mit Einstellungen geschützt, die mehr Speicher oder Zeit brauchen, als dieser Browser sicher aufwenden kann, daher wurde Ihr Passwort nicht ausprobiert. Schützen Sie es im erstellenden Programm mit leichteren Einstellungen neu, oder öffnen Sie es dort."
+  },
+  "app_error_sign_line_too_long": {
+    "message": "Eine Zeile in diesem Text ist ohne Zeilenumbruch länger als 4 KB und damit zu lang, um sie hier zu signieren. Fügen Sie Zeilenumbrüche ein, oder signieren Sie mit einem OpenPGP-Programm für den Desktop, etwa GnuPG."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Dieser signierte Text hat eine Zeile ohne Zeilenumbruch, die länger als 4 KB ist; diese App kann sie nicht prüfen. Die Signatur kann trotzdem gültig sein: Prüfen Sie sie mit einem OpenPGP-Programm für den Desktop, etwa GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Dieser Text enthält ungewöhnliche Zeilenumbrüche (etwa einen Seitenvorschub oder ein einzelnes Wagenrücklaufzeichen), die eine Klartextsignatur nicht sicher tragen kann. Ersetzen Sie sie durch normale Zeilenumbrüche und signieren Sie erneut."
+  },
+  "app_error_detached_needs_file": {
+    "message": "Dies ist eine separate Signatur für eine eigene Datei. Um sie zu prüfen, fügen Sie die Datei und ihre Signatur zusammen hinzu."
   }
 }

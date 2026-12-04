@@ -11,7 +11,8 @@ use zeroize::Zeroizing;
 
 use crate::{
     coded, get_cert_from_handle, policy, sanitize_untrusted, signing_keypair,
-    verified_revocation_reason, ErrorCode, StrErr,
+    unique_by_fingerprint, unsupported_primary_reason, verified_revocation_reason, ErrorCode,
+    StrErr,
 };
 
 /// Encrypt to recipients (and/or a password), optionally signing.
@@ -33,9 +34,11 @@ pub(crate) fn encrypt_impl(
 
     let mut recipient_keys = Vec::new();
     for cert in &recipients {
-        let vc = cert.with_policy(policy(), None).str_err()?;
+        let vc = cert
+            .with_policy(policy(), None)
+            .map_err(|e| unsupported_primary_reason(cert).unwrap_or_else(|| e.to_string()))?;
         let before = recipient_keys.len();
-        for key in vc
+        let candidates: Vec<_> = vc
             .keys()
             .supported()
             .alive()
@@ -48,9 +51,16 @@ pub(crate) fn encrypt_impl(
                     .revoked(false)
                     .for_storage_encryption(),
             )
-        {
-            recipient_keys.push(key);
-        }
+            .collect();
+        // Post-quantum subkeys win: one classical PKESK beside them would let
+        // a harvest-now attacker recover the session key through it.
+        let has_pq = candidates.iter().any(|k| is_post_quantum(k.key().pk_algo()));
+        recipient_keys.extend(unique_by_fingerprint(
+            candidates
+                .into_iter()
+                .filter(|k| !has_pq || is_post_quantum(k.key().pk_algo())),
+            |k| k.key().fingerprint(),
+        ));
         // EVERY recipient must contribute a key or the operation is refused: the
         // `.alive().revoked(false)` filters fail silently, producing a message the
         // expired key's owner (including self) cannot read. Whole-cert revocation
@@ -191,4 +201,10 @@ pub fn encrypt_with_signing_handle(
         Some(&signer_cert),
         password,
     )
+}
+
+/// RFC 9980 composite KEMs: ML-KEM combined with X25519/X448.
+pub(crate) fn is_post_quantum(algo: openpgp::types::PublicKeyAlgorithm) -> bool {
+    use openpgp::types::PublicKeyAlgorithm::*;
+    matches!(algo, MLKEM768_X25519 | MLKEM1024_X448)
 }

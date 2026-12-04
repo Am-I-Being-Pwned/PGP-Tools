@@ -479,6 +479,12 @@
   "app_error_crx_unsigned": {
     "message": "CRX 签名不匹配：它不是由此密钥签名的，或文件在签名后被修改过。请从发布者处获取新的副本。"
   },
+  "app_error_detached_needs_file": {
+    "message": "这是分离式签名，对应一个单独的文件。要检查它，请将该文件和签名一起添加。"
+  },
+  "app_error_kdf_too_costly": {
+    "message": "此内容使用的保护设置需要的内存或时间超出了本浏览器可安全承受的范围，因此未尝试你的密码。请在创建它的工具中用更轻的设置重新保护，或在那里打开。"
+  },
   "app_error_key_expired": {
     "message": "此操作涉及的某个密钥已过期。请向密钥所有者索取更新后的密钥并导入。"
   },
@@ -509,7 +515,7 @@
     "message": "这看起来不像 PGP 数据。请确保粘贴了完整的 ASCII 装甲块，包括 BEGIN 和 END 行。"
   },
   "app_error_ocb_unsupported": {
-    "message": "此消息使用了本应用无法读取的旧版 AEAD (OCB) 格式。请让发送者以常规方式重新加密并发送；他们选择任何密码都可以，不受支持的只是这种格式。"
+    "message": "此消息使用了 GnuPG 的旧版 AEAD (OCB) 格式，本应用无法读取；这里的任何密码或密钥都无法打开它。请在 GnuPG 中打开，或请发送者重新加密给在本应用中创建的密钥。"
   },
   "app_error_passkey_dismissed": {
     "message": "通行密钥提示已被关闭。准备好后请重新运行该操作。"
@@ -529,6 +535,12 @@
   "app_error_remedy_try_again": {
     "message": "重试"
   },
+  "app_error_sign_line_too_long": {
+    "message": "此文本中有一行超过 4 KB 且没有换行，太长，无法在此签名。请添加换行，或使用 GnuPG 等桌面 OpenPGP 工具签名。"
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "此文本包含明文签名无法安全承载的特殊换行（例如换页符或单独的回车符）。请将其替换为普通换行，然后重新签名。"
+  },
   "app_error_storage_full": {
     "message": "浏览器存储空间已满，无法保存。请移除不再需要的密钥或联系人，然后重试。"
   },
@@ -546,6 +558,9 @@
   },
   "app_error_vault_locked": {
     "message": "你的保险库已锁定，因此未作任何更改。请解锁后再运行一次。"
+  },
+  "app_error_verify_line_too_long": {
+    "message": "此签名文本中有一行超过 4 KB 且没有换行，本应用无法检查。签名仍可能有效：请使用 GnuPG 等桌面 OpenPGP 工具验证。"
   },
   "app_error_weak_password": {
     "message": "该密码太短。请至少使用 8 个字符。"
@@ -1712,11 +1727,17 @@
   "keygen_algorithm_hint_ecc": {
     "message": "现代、快速、密钥体积小。推荐大多数用途使用。"
   },
+  "keygen_algorithm_hint_pq": {
+    "message": "加密也能抵御未来的量子计算机（ML-KEM-768 + X25519）。签名仍使用 Ed25519。GnuPG 和大多数其他 OpenPGP 工具还无法向此密钥加密。"
+  },
   "keygen_algorithm_hint_rsa": {
     "message": "兼容性好，但速度较慢，且其 RSA 实现存在已知的时序侧信道 (Marvin)。除非需要 RSA，否则请选择 ECC。"
   },
   "keygen_algorithm_label": {
     "message": "算法"
+  },
+  "keygen_algorithm_pq": {
+    "message": "抗量子"
   },
   "keygen_comment_label": {
     "message": "备注"
@@ -4191,6 +4212,25 @@
   "workspace_decrypting": {
     "message": "正在解密…"
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ 已用 $signature$ 验证",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ 已签名",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "作为联系人导入"
   },
@@ -4283,6 +4323,38 @@
   "workspace_error_decrypt_failed_ssh": {
     "message": "解密失败。消息可能已损坏，或者它没有加密给你的任何 SSH 密钥。"
   },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ 无法与其中任何文件验证通过，因此无法判断它签名的是哪个文件。请只添加被签名的文件和签名。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ 与此签名不匹配：它在签名后被修改过，或该签名属于另一个文件。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ 包含签名，但其文件名不像签名文件（.asc 或 .sig），因此不会被当作签名处理。如果它是签名，请重命名。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "这里没有签名覆盖 $name$。请同时添加它的签名文件（.asc 或 .sig）。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_error_engine_mismatch": {
     "message": "无法确定应使用哪种格式加密。"
   },
@@ -4307,6 +4379,17 @@
   "workspace_error_select_decryption_key": {
     "message": "请选择解密密钥。"
   },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ 太大，无法在此签名（上限 $limit$）。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_error_signature_invalid": {
     "message": "签名验证失败，此消息可能已被篡改"
   },
@@ -4328,7 +4411,7 @@
     }
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ 不是 UTF-8 文本，因此无法作为签名消息验证。",
+    "message": "$name$ 不是 UTF-8 文本，因此无法作为签名消息验证。如果它有单独的签名文件（.asc 或 .sig），请一并添加。",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4398,6 +4481,17 @@
   },
   "workspace_files_mixed_signers": {
     "message": "签名者不一致"
+  },
+  "workspace_files_signed_detached": {
+    "message": "已签名文件：$count$。需与对应文件一起分享的单独签名：$names$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "names": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_files_signed_one": {
     "message": "已签名 $count$ 个文件",
@@ -4815,6 +4909,17 @@
   "workspace_status_not_encrypted": {
     "message": "此消息未加密，因此任何人都可能向你发送这份副本，并在传输途中读取它。"
   },
+  "workspace_status_signed_detached": {
+    "message": "已签名。$signature$ 是单独的签名文件：请与未改动的 $name$ 一起分享。",
+    "placeholders": {
+      "signature": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_status_signer_unknown": {
     "message": "此消息已签名，但签名者的公钥不在你的密钥或联系人中，因此无法验证签名。"
   },
@@ -4890,8 +4995,25 @@
       }
     }
   },
+  "workspace_verify_add_file": {
+    "message": "添加此签名对应的文件"
+  },
+  "workspace_verify_one_pair": {
+    "message": "一次只检查一组：已替换 $name$。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "验证签名"
+  },
+  "workspace_verify_slot_file": {
+    "message": "被签名的文件"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "签名"
   },
   "workspace_verifying": {
     "message": "正在验证…"

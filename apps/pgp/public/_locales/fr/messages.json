@@ -479,6 +479,12 @@
   "app_error_crx_unsigned": {
     "message": "La signature CRX ne correspond pas : le fichier n'a pas été signé par cette clé, ou il a été modifié après la signature. Procurez-vous une nouvelle copie auprès de l'éditeur."
   },
+  "app_error_detached_needs_file": {
+    "message": "Il s'agit d'une signature séparée, qui porte sur un autre fichier. Pour la vérifier, ajoutez le fichier et sa signature ensemble."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "Ceci est protégé par des réglages qui demandent plus de mémoire ou de temps que ce navigateur ne peut en consacrer sans risque ; votre mot de passe n'a donc pas été essayé. Protégez-le à nouveau avec des réglages plus légers dans l'outil qui l'a créé, ou ouvrez-le là-bas."
+  },
   "app_error_key_expired": {
     "message": "Une clé impliquée dans cette opération a expiré. Demandez à son propriétaire une clé à jour, puis importez-la."
   },
@@ -509,7 +515,7 @@
     "message": "Cela ne ressemble pas à des données PGP. Vérifiez que vous avez collé le bloc armé complet, y compris les lignes BEGIN et END."
   },
   "app_error_ocb_unsupported": {
-    "message": "Ce message utilise un ancien format AEAD (OCB) que cette application ne peut pas lire. Demandez à l'expéditeur de le renvoyer chiffré normalement - n'importe quel mot de passe fonctionnera, c'est le format qui n'est pas pris en charge."
+    "message": "Ce message utilise l'ancien format AEAD (OCB) de GnuPG, que cette application ne peut pas lire ; aucun mot de passe ni aucune clé d'ici ne l'ouvrira. Ouvrez-le dans GnuPG, ou demandez à l'expéditeur de le chiffrer à nouveau pour une clé créée dans cette application."
   },
   "app_error_passkey_dismissed": {
     "message": "L'invite de clé d'accès a été fermée. Relancez l'opération quand vous serez prêt."
@@ -529,6 +535,12 @@
   "app_error_remedy_try_again": {
     "message": "Réessayer"
   },
+  "app_error_sign_line_too_long": {
+    "message": "Une ligne de ce texte dépasse 4 Ko sans retour à la ligne, ce qui est trop long pour la signer ici. Ajoutez des retours à la ligne, ou signez-le avec un outil OpenPGP de bureau, comme GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Ce texte contient des sauts de ligne inhabituels (comme un saut de page ou un retour chariot isolé) qu'une signature en clair ne peut pas porter sans risque. Remplacez-les par des retours à la ligne normaux, puis signez à nouveau."
+  },
   "app_error_storage_full": {
     "message": "Le stockage du navigateur est plein, l'enregistrement a donc échoué. Retirez des clés ou des contacts dont vous n'avez plus besoin, puis réessayez."
   },
@@ -546,6 +558,9 @@
   },
   "app_error_vault_locked": {
     "message": "Votre coffre est verrouillé, rien n'a donc été modifié. Déverrouillez-le et relancez l'opération."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Ce texte signé contient une ligne de plus de 4 Ko sans retour à la ligne, que cette application ne peut pas vérifier. La signature est peut-être valide : vérifiez-la avec un outil OpenPGP de bureau, comme GnuPG."
   },
   "app_error_weak_password": {
     "message": "Ce mot de passe est trop court. Utilisez au moins 8 caractères."
@@ -1712,11 +1727,17 @@
   "keygen_algorithm_hint_ecc": {
     "message": "Moderne, rapide, clés compactes. Recommandé dans la plupart des cas."
   },
+  "keygen_algorithm_hint_pq": {
+    "message": "Le chiffrement résiste aussi aux futurs ordinateurs quantiques (ML-KEM-768 + X25519). La signature reste en Ed25519. GnuPG et la plupart des autres outils OpenPGP ne peuvent pas encore chiffrer pour cette clé."
+  },
   "keygen_algorithm_hint_rsa": {
     "message": "Très compatible, mais plus lent, et son code RSA a un canal auxiliaire temporel connu (Marvin). Préférez ECC sauf si vous avez besoin de RSA."
   },
   "keygen_algorithm_label": {
     "message": "Algorithme"
+  },
+  "keygen_algorithm_pq": {
+    "message": "Post-quantique"
   },
   "keygen_comment_label": {
     "message": "Commentaire"
@@ -4191,6 +4212,25 @@
   "workspace_decrypting": {
     "message": "Déchiffrement..."
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ vérifié avec $signature$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ est signé",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "L'importer comme contact"
   },
@@ -4283,6 +4323,38 @@
   "workspace_error_decrypt_failed_ssh": {
     "message": "Échec du déchiffrement. Le message est peut-être corrompu, ou il n'est chiffré pour aucune de vos clés SSH."
   },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ ne se vérifie avec aucun de ces fichiers : impossible de savoir lequel elle signe. Ajoutez seulement le fichier signé et la signature.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ ne correspond pas à cette signature : il a été modifié depuis la signature, ou la signature concerne un autre fichier.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ contient une signature mais n'est pas nommé comme un fichier de signature (.asc ou .sig) : il ne sera pas traité comme tel. S'il s'agit d'une signature, renommez-le.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "Aucune signature ici ne couvre $name$. Ajoutez aussi son fichier de signature (.asc ou .sig).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_error_engine_mismatch": {
     "message": "Impossible de déterminer le format de chiffrement à utiliser."
   },
@@ -4307,6 +4379,17 @@
   "workspace_error_select_decryption_key": {
     "message": "Sélectionnez une clé de déchiffrement."
   },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ est trop volumineux pour être signé ici (limite $limit$).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_error_signature_invalid": {
     "message": "ÉCHEC de la vérification de la signature - ce message a peut-être été altéré"
   },
@@ -4328,7 +4411,7 @@
     }
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ n'est pas du texte UTF-8 : il ne peut pas être vérifié comme message signé.",
+    "message": "$name$ n'est pas du texte UTF-8 : il ne peut pas être vérifié comme message signé. S'il a une signature séparée (.asc ou .sig), ajoutez-la aussi.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4398,6 +4481,17 @@
   },
   "workspace_files_mixed_signers": {
     "message": "Signataires mixtes"
+  },
+  "workspace_files_signed_detached": {
+    "message": "Fichiers signés : $count$. Signatures séparées, à partager avec leurs fichiers : $names$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "names": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_files_signed_one": {
     "message": "$count$ fichier signé",
@@ -4815,6 +4909,17 @@
   "workspace_status_not_encrypted": {
     "message": "Ce message n'était pas chiffré : n'importe qui a pu vous envoyer cette copie et la lire en chemin."
   },
+  "workspace_status_signed_detached": {
+    "message": "Signé. $signature$ est une signature séparée : partagez-la avec $name$, qui reste inchangé.",
+    "placeholders": {
+      "signature": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_status_signer_unknown": {
     "message": "Ce message est signé, mais la clé publique du signataire n'est ni dans vos clés ni dans vos contacts ; la signature n'a donc pas pu être vérifiée."
   },
@@ -4890,8 +4995,25 @@
       }
     }
   },
+  "workspace_verify_add_file": {
+    "message": "Ajouter le fichier de cette signature"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Une vérification à la fois : $name$ remplacé.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "Vérifier la signature"
+  },
+  "workspace_verify_slot_file": {
+    "message": "Fichier signé"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Signature"
   },
   "workspace_verifying": {
     "message": "Vérification..."

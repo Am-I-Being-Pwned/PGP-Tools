@@ -23,7 +23,7 @@ use crate::{
 pub struct VerifyResult {
     pub text: String,
     #[serde(flatten)]
-    signatures: SignatureReport,
+    pub(crate) signatures: SignatureReport,
 }
 
 #[derive(Serialize)]
@@ -60,6 +60,10 @@ impl SignatureReport {
         Self::with_status("unsigned", None)
     }
 
+    pub(crate) fn invalid() -> Self {
+        Self::with_status("invalid", None)
+    }
+
     fn with_status(status: &'static str, signer_key_id: Option<String>) -> Self {
         SignatureReport {
             signature_valid: status == "valid",
@@ -92,6 +96,13 @@ pub(crate) fn signing_keypair(cert: &openpgp::Cert) -> Result<openpgp::crypto::K
 
 /// Create a cleartext-signed message from text + signing cert.
 pub(crate) fn cleartext_sign(text: &str, cert: &openpgp::Cert) -> Result<String, String> {
+    // Never produce a signature `verify_message` would then refuse.
+    if has_overlong_csf_line(text) {
+        return Err(sign_line_too_long());
+    }
+    if has_unusual_line_break(text) {
+        return Err(sign_unusual_line_break());
+    }
     let keypair = signing_keypair(cert)?;
 
     let mut sink = Vec::new();
@@ -104,6 +115,57 @@ pub(crate) fn cleartext_sign(text: &str, cert: &openpgp::Cert) -> Result<String,
     signer.finalize().str_err()?;
 
     Ok(String::from_utf8_lossy(&sink).into_owned())
+}
+
+/// Longest cleartext-signed line sequoia 2.5 reads, in bytes before the
+/// `\n` (its CVE-2026-115835 armor line cap, 4096 with the newline). A
+/// valid signature over a longer line fails there, so both sides check
+/// first and say why. Bytes, not characters: CJK reaches it at ~1,365.
+const MAX_CSF_LINE_BYTES: usize = 4095;
+
+pub(crate) fn sign_line_too_long() -> String {
+    coded(
+        ErrorCode::SignLineTooLong,
+        "A line in this text is longer than 4 KB with no line break, too long \
+         for a cleartext signature here.",
+    )
+}
+
+pub(crate) fn verify_line_too_long() -> String {
+    coded(
+        ErrorCode::VerifyLineTooLong,
+        "This signed text has a line longer than 4 KB with no line break. The \
+         signature may be valid; this app can't check lines that long.",
+    )
+}
+
+/// Line breaks other readers honour but `\n`-splitting doesn't: verify
+/// refuses them, since they could hide a line.
+const OTHER_LINE_BREAKS: [char; 5] = ['\u{2028}', '\u{2029}', '\u{85}', '\u{b}', '\u{c}'];
+
+/// Also a CR not followed by LF.
+fn has_unusual_line_break(text: &str) -> bool {
+    text.contains(OTHER_LINE_BREAKS)
+        || text
+            .match_indices('\r')
+            .any(|(i, _)| text.as_bytes().get(i + 1) != Some(&b'\n'))
+}
+
+pub(crate) fn sign_unusual_line_break() -> String {
+    coded(
+        ErrorCode::SignUnusualLineBreak,
+        "This text has line breaks other than a normal new line (such as a form \
+         feed or a lone carriage return), which a cleartext signature can't carry \
+         safely.",
+    )
+}
+
+/// Dash-escaping adds 2 bytes to the signed line.
+fn has_overlong_csf_line(text: &str) -> bool {
+    text.split('\n').any(|line| {
+        let escape = if line.starts_with('-') { 2 } else { 0 };
+        line.len() + escape > MAX_CSF_LINE_BYTES
+    })
 }
 
 /// Best-effort issuer key id (hex), to name a signer whose key we lack.
@@ -211,7 +273,7 @@ pub fn sign_message(text: &str, signing_key_armored: &str) -> Result<String, Str
 }
 
 const CLEARTEXT_BEGIN: &str = "-----BEGIN PGP SIGNED MESSAGE-----";
-const CLEARTEXT_SIG_BEGIN: &str = "-----BEGIN PGP SIGNATURE-----";
+pub(crate) const CLEARTEXT_SIG_BEGIN: &str = "-----BEGIN PGP SIGNATURE-----";
 const CLEARTEXT_SIG_END: &str = "-----END PGP SIGNATURE-----";
 const MESSAGE_BEGIN: &str = "-----BEGIN PGP MESSAGE-----";
 const MESSAGE_END: &str = "-----END PGP MESSAGE-----";
@@ -254,6 +316,9 @@ pub(crate) fn check_signed_framing(signed_message: &str) -> Result<SignedFraming
     ];
 
     if !signed_message.contains(CLEARTEXT_BEGIN) && !signed_message.contains(MESSAGE_BEGIN) {
+        if signed_message.contains(CLEARTEXT_SIG_BEGIN) {
+            return Err(crate::detached_needs_file());
+        }
         // No block at all is a different mistake from text around one.
         return Err(coded(ErrorCode::NotPgpData, "No armored data found"));
     }
@@ -264,7 +329,7 @@ pub(crate) fn check_signed_framing(signed_message: &str) -> Result<SignedFraming
     if msg.bytes().filter(|&b| b == b'\n').count() > MAX_SIGNED_LINES {
         return Err("This signed message has too many lines to verify here.".into());
     }
-    if msg.contains(['\u{2028}', '\u{2029}', '\u{85}', '\u{b}', '\u{c}']) {
+    if msg.contains(OTHER_LINE_BREAKS) {
         return Err(outside_signed());
     }
     let mut lines: Vec<&str> = Vec::new();
@@ -348,6 +413,11 @@ pub(crate) fn check_signed_framing(signed_message: &str) -> Result<SignedFraming
                     None if line.starts_with('-') => return Err(outside_signed()),
                     None => body.push(line),
                 }
+            }
+            // Well-formed but past sequoia's line cap: say so, never let it
+            // read as a bad or missing signature.
+            if msg.split('\n').any(|l| l.len() > MAX_CSF_LINE_BYTES) {
+                return Err(verify_line_too_long());
             }
             Ok(SignedFraming::Cleartext(body.join("\n")))
         }

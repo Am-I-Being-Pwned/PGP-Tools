@@ -479,6 +479,12 @@
   "app_error_crx_unsigned": {
     "message": "La firma CRX no coincide: no se firmó con esta clave o el archivo se modificó después de firmarlo. Obtenga una copia nueva del editor."
   },
+  "app_error_detached_needs_file": {
+    "message": "Esta es una firma independiente, que cubre un archivo aparte. Para comprobarla, añada el archivo y su firma juntos."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "Está protegido con ajustes que necesitan más memoria o tiempo del que este navegador puede dedicar con seguridad, así que no se probó su contraseña. Vuelva a protegerlo con ajustes más ligeros en la herramienta que lo creó, o ábralo allí."
+  },
   "app_error_key_expired": {
     "message": "Una de las claves implicadas en esta operación ha caducado. Pida al propietario de la clave una clave actualizada e impórtela."
   },
@@ -509,7 +515,7 @@
     "message": "Esto no parecen datos PGP. Asegúrese de pegar el bloque con armadura completo, incluidas las líneas BEGIN y END."
   },
   "app_error_ocb_unsupported": {
-    "message": "Este mensaje usa un formato AEAD (OCB) antiguo que esta aplicación no puede leer. Pida al remitente que lo vuelva a enviar cifrado de forma normal - cualquier contraseña que elija servirá; lo que no se admite es el formato."
+    "message": "Este mensaje usa el formato AEAD (OCB) antiguo de GnuPG, que esta aplicación no puede leer; ninguna contraseña ni clave de aquí lo abrirá. Ábralo en GnuPG o pida al remitente que lo vuelva a cifrar para una clave creada en esta aplicación."
   },
   "app_error_passkey_dismissed": {
     "message": "Se ha cerrado la solicitud de llave de acceso. Vuelva a ejecutar la operación cuando quiera."
@@ -529,6 +535,12 @@
   "app_error_remedy_try_again": {
     "message": "Reintentar"
   },
+  "app_error_sign_line_too_long": {
+    "message": "Una línea de este texto supera los 4 KB sin salto de línea, demasiado larga para firmarla aquí. Añada saltos de línea o fírmelo con una herramienta OpenPGP de escritorio, como GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Este texto tiene saltos de línea poco habituales (como un salto de página o un retorno de carro suelto) que una firma en texto claro no puede llevar con seguridad. Sustitúyalos por saltos de línea normales y vuelva a firmar."
+  },
   "app_error_storage_full": {
     "message": "El almacenamiento del navegador está lleno, así que no se ha podido guardar. Quite las claves o los contactos que ya no necesite e inténtelo de nuevo."
   },
@@ -546,6 +558,9 @@
   },
   "app_error_vault_locked": {
     "message": "Su bóveda está bloqueada, así que no se ha cambiado nada. Desbloquéela y vuelva a ejecutar la operación."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Este texto firmado tiene una línea de más de 4 KB sin salto de línea, que esta aplicación no puede comprobar. La firma puede ser válida: verifíquela con una herramienta OpenPGP de escritorio, como GnuPG."
   },
   "app_error_weak_password": {
     "message": "Esa contraseña es demasiado corta. Use al menos 8 caracteres."
@@ -1712,11 +1727,17 @@
   "keygen_algorithm_hint_ecc": {
     "message": "Claves modernas, rápidas y pequeñas. Recomendado para la mayoría de los usos."
   },
+  "keygen_algorithm_hint_pq": {
+    "message": "El cifrado también resiste a futuros ordenadores cuánticos (ML-KEM-768 + X25519). La firma sigue siendo Ed25519. GnuPG y la mayoría de las demás herramientas OpenPGP aún no pueden cifrar para esta clave."
+  },
   "keygen_algorithm_hint_rsa": {
     "message": "Muy compatible, pero más lento, y su código RSA tiene un canal lateral de tiempo conocido (Marvin). Usa ECC salvo que necesites RSA."
   },
   "keygen_algorithm_label": {
     "message": "Algoritmo"
+  },
+  "keygen_algorithm_pq": {
+    "message": "Poscuántico"
   },
   "keygen_comment_label": {
     "message": "Comentario"
@@ -4191,6 +4212,25 @@
   "workspace_decrypting": {
     "message": "Descifrando..."
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ verificado con $signature$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ está firmado",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "Importarla como contacto"
   },
@@ -4283,6 +4323,38 @@
   "workspace_error_decrypt_failed_ssh": {
     "message": "Error al descifrar. Puede que el mensaje esté dañado o que no esté cifrado para ninguna de sus claves SSH."
   },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ no se verifica con ninguno de estos archivos, así que no se sabe cuál firma. Añada solo el archivo firmado y la firma.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ no coincide con esta firma: ha cambiado desde que se firmó o la firma es de otro archivo.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ contiene una firma, pero no tiene nombre de archivo de firma (.asc o .sig), así que no se tratará como tal. Si es una firma, cámbiele el nombre.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "Ninguna firma de aquí cubre $name$. Añada también su archivo de firma (.asc o .sig).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_error_engine_mismatch": {
     "message": "No se ha podido determinar en qué formato cifrar."
   },
@@ -4307,6 +4379,17 @@
   "workspace_error_select_decryption_key": {
     "message": "Seleccione una clave de descifrado."
   },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ es demasiado grande para firmarlo aquí (límite $limit$).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_error_signature_invalid": {
     "message": "La verificación de la firma ha FALLADO - puede que este mensaje haya sido manipulado"
   },
@@ -4328,7 +4411,7 @@
     }
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ no es texto UTF-8, así que no se puede verificar como mensaje firmado.",
+    "message": "$name$ no es texto UTF-8, así que no se puede verificar como mensaje firmado. Si tiene una firma independiente (.asc o .sig), añádala también.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4398,6 +4481,17 @@
   },
   "workspace_files_mixed_signers": {
     "message": "Firmantes distintos"
+  },
+  "workspace_files_signed_detached": {
+    "message": "Archivos firmados: $count$. Firmas independientes, para compartir junto a sus archivos: $names$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "names": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_files_signed_one": {
     "message": "$count$ archivo firmado",
@@ -4815,6 +4909,17 @@
   "workspace_status_not_encrypted": {
     "message": "Este mensaje no estaba cifrado, así que cualquiera podría haberte enviado esta copia y haberla leído por el camino."
   },
+  "workspace_status_signed_detached": {
+    "message": "Firmado. $signature$ es una firma independiente: compártala junto con $name$, que no se modifica.",
+    "placeholders": {
+      "signature": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_status_signer_unknown": {
     "message": "Este mensaje está firmado, pero la clave pública del firmante no está en sus claves ni en sus contactos, así que no se ha podido verificar la firma."
   },
@@ -4890,8 +4995,25 @@
       }
     }
   },
+  "workspace_verify_add_file": {
+    "message": "Añadir el archivo de esta firma"
+  },
+  "workspace_verify_one_pair": {
+    "message": "Una comprobación a la vez: se sustituyó $name$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "Verificar firma"
+  },
+  "workspace_verify_slot_file": {
+    "message": "Archivo firmado"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "Firma"
   },
   "workspace_verifying": {
     "message": "Verificando..."

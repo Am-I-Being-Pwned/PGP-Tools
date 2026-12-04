@@ -195,7 +195,7 @@
     "message": "Esa contraseña no ha abierto este mensaje. Compruébela e inténtelo de nuevo - si está seguro de que es correcta, puede que el mensaje esté dañado."
   },
   "app_error_ocb_unsupported": {
-    "message": "Este mensaje usa un formato AEAD (OCB) antiguo que esta aplicación no puede leer. Pida al remitente que lo vuelva a enviar cifrado de forma normal - cualquier contraseña que elija servirá; lo que no se admite es el formato."
+    "message": "Este mensaje usa el formato AEAD (OCB) antiguo de GnuPG, que esta aplicación no puede leer; ninguna contraseña ni clave de aquí lo abrirá. Ábralo en GnuPG o pida al remitente que lo vuelva a cifrar para una clave creada en esta aplicación."
   },
   "app_error_no_decryption_key": {
     "message": "Este mensaje está cifrado para una clave que usted no tiene. Importe esa clave privada o pida al remitente que lo cifre para una de sus claves."
@@ -310,5 +310,20 @@
   },
   "app_error_too_large_to_open": {
     "message": "Este mensaje es demasiado grande para abrirlo aquí. Tu contraseña o clave puede ser correcta: lo que lo impide es el tamaño. Ábrelo con una herramienta OpenPGP de escritorio, como GnuPG."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "Está protegido con ajustes que necesitan más memoria o tiempo del que este navegador puede dedicar con seguridad, así que no se probó su contraseña. Vuelva a protegerlo con ajustes más ligeros en la herramienta que lo creó, o ábralo allí."
+  },
+  "app_error_sign_line_too_long": {
+    "message": "Una línea de este texto supera los 4 KB sin salto de línea, demasiado larga para firmarla aquí. Añada saltos de línea o fírmelo con una herramienta OpenPGP de escritorio, como GnuPG."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Este texto firmado tiene una línea de más de 4 KB sin salto de línea, que esta aplicación no puede comprobar. La firma puede ser válida: verifíquela con una herramienta OpenPGP de escritorio, como GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Este texto tiene saltos de línea poco habituales (como un salto de página o un retorno de carro suelto) que una firma en texto claro no puede llevar con seguridad. Sustitúyalos por saltos de línea normales y vuelva a firmar."
+  },
+  "app_error_detached_needs_file": {
+    "message": "Esta es una firma independiente, que cubre un archivo aparte. Para comprobarla, añada el archivo y su firma juntos."
   }
 }

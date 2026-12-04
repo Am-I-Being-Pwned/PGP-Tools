@@ -8,6 +8,7 @@ use openpgp::cert::{CertBuilder, CipherSuite};
 use openpgp::parse::Parse;
 use openpgp::serialize::Serialize as _;
 use openpgp::serialize::SerializeInto as _;
+use openpgp::types::PublicKeyAlgorithmSpecification;
 use sequoia_openpgp as openpgp;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
@@ -65,11 +66,15 @@ pub(crate) fn build_cert_from_options(
         .add_transport_encryption_subkey()
         .add_storage_encryption_subkey();
 
-    if opts.key_type.as_deref() == Some("rsa") {
-        builder = builder.set_cipher_suite(CipherSuite::RSA4k);
-    } else {
-        builder = builder.set_cipher_suite(CipherSuite::Cv25519);
-    }
+    builder = match opts.key_type.as_deref() {
+        Some("rsa") => builder.set_cipher_suite(CipherSuite::RSA4k),
+        // v4 Ed25519 signing (readable everywhere) with RFC 9980
+        // ML-KEM-768+X25519 encryption subkeys. ML-DSA would force v6.
+        Some("pq") => builder
+            .set_cipher_suite(CipherSuite::Cv25519)
+            .set_encryption_algorithm(PublicKeyAlgorithmSpecification::mlkem768_x25519()),
+        _ => builder.set_cipher_suite(CipherSuite::Cv25519),
+    };
 
     if let Some(seconds) = opts.expires_in {
         if seconds > 0 {

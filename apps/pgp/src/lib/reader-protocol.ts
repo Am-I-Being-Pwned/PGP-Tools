@@ -1,4 +1,5 @@
 import type { SignerCardState } from "~/components/workspace/signer-card";
+import type { TranslationStatus } from "~/lib/ai/run-translation";
 
 /**
  * Side panel <-> reader tab protocol. The tab is a DUMB VIEW (no vault,
@@ -25,15 +26,62 @@ export function newReaderNonce(): string {
  *  Display only; no public key (`displayOnlySignerCard`). */
 export type ReaderSigner = SignerCardState;
 
+/** The panel's translation at Reply time; the tab only toggles it. */
+export interface ReaderTranslation {
+  text: string;
+  /** Detected source language. */
+  from: string;
+  /** Target language, for the toggle's label. */
+  to: string;
+  /** What the panel had on screen; the tab starts there. */
+  showing: boolean;
+}
+
+/** Translation progress the panel relays; the result comes in `show`. */
+export type ReaderTranslationStatus = Exclude<
+  TranslationStatus,
+  { kind: "done" }
+>;
+
 /** Panel -> tab. `show` is resent after every unlock. */
 export type ReaderMessage =
-  { type: "show"; signer: ReaderSigner; text: string } | { type: "locked" };
+  | {
+      type: "show";
+      signer: ReaderSigner;
+      text: string;
+      translation?: ReaderTranslation;
+      /** Translation is on and none is made yet: the tab may ask for one,
+       *  into this language. */
+      translateTo?: string;
+    }
+  | { type: "translation-status"; status: ReaderTranslationStatus }
+  | { type: "locked" };
+
+/** Tab -> panel. The panel translates; the tab never runs a model. */
+export interface ReaderRequest {
+  type: "translate";
+}
+
+export function isReaderRequest(v: unknown): v is ReaderRequest {
+  return (
+    typeof v === "object" &&
+    v !== null &&
+    (v as Record<string, unknown>).type === "translate"
+  );
+}
 
 export function isReaderMessage(v: unknown): v is ReaderMessage {
   if (typeof v !== "object" || v === null) return false;
   const m = v as Record<string, unknown>;
   if (m.type === "locked") return true;
+  if (m.type === "translation-status") return isStatus(m.status);
   if (m.type !== "show" || typeof m.text !== "string") return false;
+  if (m.translation !== undefined && !isTranslation(m.translation)) {
+    return false;
+  }
+  if (m.translateTo !== undefined && typeof m.translateTo !== "string") {
+    return false;
+  }
   const card = m.signer as Record<string, unknown> | null | undefined;
   if (typeof card !== "object" || card === null) return false;
   if (card.tone !== "success" && card.tone !== "warning") return false;
@@ -49,6 +97,37 @@ export function isReaderMessage(v: unknown): v is ReaderMessage {
     typeof clash.kind === "string" &&
     Array.isArray(clash.holders) &&
     clash.holders.every(isHolder)
+  );
+}
+
+function isStatus(v: unknown): boolean {
+  if (typeof v !== "object" || v === null) return false;
+  const s = v as Record<string, unknown>;
+  switch (s.kind) {
+    case "idle":
+    case "working":
+    case "uncertain":
+    case "unavailable":
+      return true;
+    case "downloading":
+      return typeof s.what === "string" && typeof s.progress === "number";
+    case "same-language":
+      return typeof s.language === "string";
+    case "error":
+      return typeof s.message === "string";
+    default:
+      return false;
+  }
+}
+
+function isTranslation(v: unknown): boolean {
+  if (typeof v !== "object" || v === null) return false;
+  const tr = v as Record<string, unknown>;
+  return (
+    typeof tr.text === "string" &&
+    typeof tr.from === "string" &&
+    typeof tr.to === "string" &&
+    typeof tr.showing === "boolean"
   );
 }
 

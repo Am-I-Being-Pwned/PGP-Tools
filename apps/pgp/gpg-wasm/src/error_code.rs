@@ -29,10 +29,20 @@ pub enum ErrorCode {
     KeyRevoked,
     /// No OpenPGP armor / certificate in the input.
     NotPgpData,
+    /// Argon2 S2K over the wasm ceiling: the password was never tried.
+    KdfTooCostly,
+    /// A line too long for sequoia's cleartext reader: signing refuses it.
+    SignLineTooLong,
+    /// The same on a received message: the signature may be fine.
+    VerifyLineTooLong,
+    /// A line break verify refuses (lone CR, form feed, U+2028...).
+    SignUnusualLineBreak,
+    /// A detached signature given on its own, without the file it signs.
+    DetachedNeedsFile,
 }
 
 impl ErrorCode {
-    pub const ALL: [ErrorCode; 12] = [
+    pub const ALL: [ErrorCode; 17] = [
         ErrorCode::WrongPassphrase,
         ErrorCode::NotEncrypted,
         ErrorCode::TooLarge,
@@ -45,6 +55,11 @@ impl ErrorCode {
         ErrorCode::KeyExpired,
         ErrorCode::KeyRevoked,
         ErrorCode::NotPgpData,
+        ErrorCode::KdfTooCostly,
+        ErrorCode::SignLineTooLong,
+        ErrorCode::VerifyLineTooLong,
+        ErrorCode::SignUnusualLineBreak,
+        ErrorCode::DetachedNeedsFile,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -61,6 +76,11 @@ impl ErrorCode {
             ErrorCode::KeyExpired => "key-expired",
             ErrorCode::KeyRevoked => "key-revoked",
             ErrorCode::NotPgpData => "not-pgp-data",
+            ErrorCode::KdfTooCostly => "kdf-too-costly",
+            ErrorCode::SignLineTooLong => "sign-line-too-long",
+            ErrorCode::VerifyLineTooLong => "verify-line-too-long",
+            ErrorCode::SignUnusualLineBreak => "sign-unusual-line-break",
+            ErrorCode::DetachedNeedsFile => "detached-needs-file",
         }
     }
 }

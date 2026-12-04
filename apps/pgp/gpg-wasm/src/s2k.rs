@@ -17,10 +17,34 @@ fn decrypt_key_secret<R>(
 where
     R: openpgp::packet::key::KeyRole,
 {
-    match key.clone().decrypt_secret(password) {
+    use openpgp::packet::Key;
+    // `decrypt_secret` runs under the null policy: no Argon2 limits.
+    let attempt = match key.clone() {
+        Key::V4(k) => k.decrypt_secret_with_policy(password, crate::policy()).map(Key::V4),
+        Key::V6(k) => k.decrypt_secret_with_policy(password, crate::policy()).map(Key::V6),
+        _ => return Err("Unsupported key packet version".to_string()),
+    };
+    match attempt {
         Ok(k) => Ok(k),
+        Err(e) if is_policy_violation(&e) => Err(kdf_too_costly()),
         Err(e) => decrypt_gpg_padded_secret(key, password, &e),
     }
+}
+
+/// Key import and password messages alike.
+pub(crate) fn kdf_too_costly() -> String {
+    coded(
+        ErrorCode::KdfTooCostly,
+        "Its password protection asks for more memory or time than this browser can \
+         safely spend (Argon2 settings over the limit), so the password was not tried.",
+    )
+}
+
+pub(crate) fn is_policy_violation(e: &anyhow::Error) -> bool {
+    matches!(
+        e.downcast_ref::<openpgp::Error>(),
+        Some(openpgp::Error::PolicyViolation(..))
+    )
 }
 
 /// Is this `decrypt_secret` failure Sequoia's strict MPI parser refusing
@@ -93,7 +117,7 @@ where
     let block_size = sym.block_size().map_err(|_| wrong())?;
     let derived = e
         .s2k()
-        .derive_key(password, key_size)
+        .derive_key_with_policy(password, key_size, crate::policy(), openpgp::policy::S2KContext::Key)
         .map_err(|_| wrong())?;
     // Sequoia stores the packet's IV prepended to the ciphertext.
     let ct = e.ciphertext().map_err(|_| wrong())?;

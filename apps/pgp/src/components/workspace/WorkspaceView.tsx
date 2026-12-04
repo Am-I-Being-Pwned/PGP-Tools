@@ -29,7 +29,7 @@ import {
 import type { RemedyAction } from "~/lib/errors/present";
 import { t } from "~/lib/i18n";
 import type { WorkspaceAction } from "~/lib/messages";
-import type { ReaderSigner } from "~/lib/reader-protocol";
+import type { ReaderSigner, ReaderTranslation } from "~/lib/reader-protocol";
 import { isPgpRecord, isSshRecord } from "~/lib/storage/key-kind";
 import { displayUserId, formatKeyDisplayName } from "~/lib/utils/key-naming";
 import type { WorkspaceDraftSource } from "~/lib/workspace-draft";
@@ -43,6 +43,7 @@ import { useAutoRun } from "./useAutoRun";
 import { useClearWithUndo } from "./useClearWithUndo";
 import { useResultActions } from "./useResultActions";
 import { useSignerRecheck } from "./useSignerRecheck";
+import { useVerifyPair } from "./useVerifyPair";
 import { useWorkspace, type WorkspaceIntake } from "./useWorkspace";
 import { useWorkspaceKeyboard } from "./useWorkspaceKeyboard";
 import { useWorkspaceTranslation } from "./useWorkspaceTranslation";
@@ -67,7 +68,12 @@ interface WorkspaceViewProps {
   vaultSettling?: boolean;
   /** The first look for a context-menu op hasn't answered yet. */
   awaitingPendingOp?: boolean;
-  onOpenReply?: (text: string, signer: ReaderSigner) => Promise<void>;
+  onOpenReply?: (
+    text: string,
+    signer: ReaderSigner,
+    translation?: ReaderTranslation,
+    translateTo?: string,
+  ) => Promise<void>;
   restoreDraft?: Uint8Array | null;
   onDraftRestored?: () => void;
   onRegisterDraftSource?: (src: WorkspaceDraftSource | null) => void;
@@ -183,6 +189,19 @@ export function WorkspaceView({
     ws,
     v,
     onOpenReply,
+    () =>
+      ws.hasTranslation && translation.status.kind === "done"
+        ? {
+            translation: {
+              text: ws.getTranslation(),
+              from: translation.status.from,
+              to: translationTargetLanguage,
+              showing: translation.showing,
+            },
+          }
+        : aiTranslateEnabled
+          ? { translateTo: translationTargetLanguage }
+          : {},
   );
   const lookupSigner = useSignerRecheck(ws, v);
 
@@ -215,6 +234,8 @@ export function WorkspaceView({
           pendingAction.action === "verify")),
     canRun: v.canRun,
   });
+
+  const verifyPair = useVerifyPair(ws, { vaultSettling });
 
   const bridge = use(WorkspaceBridgeContext);
   const commands: WorkspaceCommands = {
@@ -361,6 +382,7 @@ export function WorkspaceView({
     >
       <WorkspaceInput
         ws={ws}
+        verifyPair={verifyPair}
         aboveCard={resultsOnTop ? results : undefined}
         onClearText={clearText}
         onToolsReady={onToolsReady}

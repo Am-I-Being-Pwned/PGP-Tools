@@ -195,7 +195,7 @@
     "message": "Quella password non ha aperto questo messaggio. Controllala e riprova - se sei sicuro che sia giusta, il messaggio potrebbe essere danneggiato."
   },
   "app_error_ocb_unsupported": {
-    "message": "Questo messaggio usa un vecchio formato AEAD (OCB) che questa app non è in grado di leggere. Chiedi al mittente di inviarlo di nuovo cifrato normalmente - qualsiasi password scelga andrà bene, è il formato a non essere supportato."
+    "message": "Questo messaggio usa il vecchio formato AEAD (OCB) di GnuPG, che questa app non è in grado di leggere; nessuna password o chiave qui lo aprirà. Aprilo in GnuPG, oppure chiedi al mittente di cifrarlo di nuovo per una chiave creata in questa app."
   },
   "app_error_no_decryption_key": {
     "message": "Questo messaggio è cifrato per una chiave che non possiedi. Importa quella chiave privata, oppure chiedi al mittente di cifrare per una delle tue chiavi."
@@ -310,5 +310,20 @@
   },
   "app_error_too_large_to_open": {
     "message": "Questo messaggio è troppo grande per essere aperto qui. La password o la chiave potrebbero essere corrette: è la dimensione a impedirlo. Aprilo con uno strumento OpenPGP per desktop, come GnuPG."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "È protetto con impostazioni che richiedono più memoria o tempo di quanto questo browser possa usare in sicurezza, quindi la password non è stata provata. Proteggilo di nuovo con impostazioni più leggere nello strumento che l'ha creato, oppure aprilo lì."
+  },
+  "app_error_sign_line_too_long": {
+    "message": "Una riga di questo testo supera i 4 KB senza interruzioni, troppo lunga per firmarla qui. Aggiungi delle interruzioni di riga, oppure firmalo con uno strumento OpenPGP desktop come GnuPG."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Questo testo firmato ha una riga di oltre 4 KB senza interruzioni, che questa app non può verificare. La firma potrebbe comunque essere valida: verificala con uno strumento OpenPGP desktop come GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Questo testo contiene interruzioni di riga insolite (come un avanzamento pagina o un ritorno a capo isolato) che una firma in chiaro non può contenere in sicurezza. Sostituiscile con normali interruzioni di riga, poi firma di nuovo."
+  },
+  "app_error_detached_needs_file": {
+    "message": "Questa è una firma separata, che copre un file a parte. Per verificarla, aggiungi insieme il file e la sua firma."
   }
 }

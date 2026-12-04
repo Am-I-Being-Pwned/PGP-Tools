@@ -260,8 +260,8 @@
     "description": "User-facing error: decrypting a password-encrypted (symmetric) message failed."
   },
   "app_error_ocb_unsupported": {
-    "message": "This message uses an older AEAD (OCB) format this app can't read. Ask the sender to re-send it encrypted normally - any password they choose will work, it's the format that isn't supported.",
-    "description": "User-facing error: the message uses GnuPG's pre-standard AEAD (OCB) packet format. 'AEAD (OCB)' is a technical name; keep it."
+    "message": "This message uses GnuPG's older AEAD (OCB) format, which this app can't read; no password or key here will open it. Open it in GnuPG, or ask the sender to encrypt it again to a key made in this app.",
+    "description": "User-facing error: the message uses GnuPG's pre-standard AEAD (OCB) packet format, whether password- or key-encrypted. 'AEAD (OCB)' and 'GnuPG' are technical names; keep them."
   },
   "app_error_no_decryption_key": {
     "message": "This message is encrypted to a key you don't hold. Import that private key, or ask the sender to encrypt to one of your keys.",
@@ -414,5 +414,25 @@
   "app_error_too_large_to_open": {
     "message": "This message is too large to open here. Your password or key may well be right - it's the size that stops it. Open it with a desktop OpenPGP tool such as GnuPG.",
     "description": "User-facing error: a decrypt or verify stopped because the message is past this app's size limit. Shown instead of a wrong-password error, because the password or key may have been correct. 'OpenPGP' and 'GnuPG' are names; keep them."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "This is protected with settings that need more memory or time than this browser can safely spend, so your password wasn't tried. Re-protect it with lighter settings in the tool that made it, or open it there.",
+    "description": "User-facing error: a key or password-encrypted message uses Argon2 settings above this app's safety limit, so the password was never tried. Shown instead of a wrong-password error."
+  },
+  "app_error_sign_line_too_long": {
+    "message": "A line in this text is longer than 4 KB with no line break, which is too long to sign here. Add line breaks, or sign it with a desktop OpenPGP tool such as GnuPG.",
+    "description": "User-facing error: signing refused because one line is over 4 KB (bytes) with no line break; the OpenPGP library can't read such cleartext signatures back. 'OpenPGP' and 'GnuPG' are names; keep them."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "This signed text has a line longer than 4 KB with no line break, which this app can't check. The signature may still be valid: verify it with a desktop OpenPGP tool such as GnuPG.",
+    "description": "User-facing error: a cleartext-signed message has a line over 4 KB that the OpenPGP library can't read. Must not suggest the signature is bad or tampered: it may be valid. 'OpenPGP' and 'GnuPG' are names; keep them."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "This text has unusual line breaks (such as a form feed or a lone carriage return) that a cleartext signature can't carry safely. Replace them with normal line breaks, then sign again.",
+    "description": "User-facing error: signing refused because the text contains line breaks other than a normal newline (form feed, lone carriage return, Unicode line separator). The app's own verify would refuse such a signature."
+  },
+  "app_error_detached_needs_file": {
+    "message": "This is a detached signature, which covers a separate file. To check it, add the file and its signature together.",
+    "description": "User-facing error: the user tried to verify a detached signature (a signature over a separate file) on its own. They need to add the signed file and the signature together in Verify."
   }
 }

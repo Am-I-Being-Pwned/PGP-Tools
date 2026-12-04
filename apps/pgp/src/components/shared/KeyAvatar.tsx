@@ -63,6 +63,9 @@ export function KeyAvatar({
       focusable="false"
       width={size}
       height={size}
+      // Inline: list rows size any bare svg to 16px through CSS, which
+      // beats the attributes.
+      style={{ width: size, height: size }}
       viewBox={`0 0 ${AVATAR_SIZE} ${AVATAR_SIZE}`}
       shapeRendering="crispEdges"
       className={cn("shrink-0", radius, className)}

@@ -195,7 +195,7 @@
     "message": "Essa senha não abriu esta mensagem. Confira e tente de novo - se você tem certeza de que está certa, a mensagem pode estar danificada."
   },
   "app_error_ocb_unsupported": {
-    "message": "Esta mensagem usa um formato AEAD (OCB) antigo que este app não consegue ler. Peça ao remetente que a envie de novo criptografada normalmente - qualquer senha que ele escolher funciona; é o formato que não tem suporte."
+    "message": "Esta mensagem usa o formato AEAD (OCB) antigo do GnuPG, que este app não consegue ler; nenhuma senha ou chave daqui vai abri-la. Abra-a no GnuPG ou peça ao remetente que a criptografe de novo para uma chave criada neste app."
   },
   "app_error_no_decryption_key": {
     "message": "Esta mensagem foi criptografada para uma chave que você não possui. Importe essa chave privada ou peça ao remetente que criptografe para uma das suas chaves."
@@ -310,5 +310,20 @@
   },
   "app_error_too_large_to_open": {
     "message": "Esta mensagem é grande demais para ser aberta aqui. Sua senha ou chave pode estar correta: o que impede é o tamanho. Abra-a com uma ferramenta OpenPGP para desktop, como o GnuPG."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "Isto está protegido com configurações que exigem mais memória ou tempo do que este navegador pode usar com segurança, então sua senha não foi testada. Proteja de novo com configurações mais leves na ferramenta que o criou, ou abra lá."
+  },
+  "app_error_sign_line_too_long": {
+    "message": "Uma linha deste texto passa de 4 KB sem quebra de linha, longa demais para assinar aqui. Adicione quebras de linha ou assine com uma ferramenta OpenPGP de desktop, como o GnuPG."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Este texto assinado tem uma linha com mais de 4 KB sem quebra de linha, que este app não consegue verificar. A assinatura ainda pode ser válida: verifique com uma ferramenta OpenPGP de desktop, como o GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Este texto tem quebras de linha incomuns (como uma quebra de página ou um retorno de carro isolado) que uma assinatura em texto claro não consegue carregar com segurança. Substitua-as por quebras de linha normais e assine de novo."
+  },
+  "app_error_detached_needs_file": {
+    "message": "Esta é uma assinatura separada, que cobre outro arquivo. Para verificá-la, adicione o arquivo e a assinatura juntos."
   }
 }

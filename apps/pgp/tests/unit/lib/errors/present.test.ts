@@ -199,6 +199,31 @@ describe("presentError: engine codes", () => {
       raw: "No OpenPGP certificate found",
       expectMessage: /doesn't look like PGP data/i,
     },
+    {
+      code: "kdf-too-costly",
+      raw: "Its password protection asks for more memory or time than this browser can safely spend (Argon2 settings over the limit), so the password was not tried.",
+      expectMessage: /more memory or time/,
+    },
+    {
+      code: "sign-line-too-long",
+      raw: "A line in this text is longer than 4 KB with no line break, too long for a cleartext signature here.",
+      expectMessage: /longer than 4 KB/,
+    },
+    {
+      code: "verify-line-too-long",
+      raw: "This signed text has a line longer than 4 KB with no line break. The signature may be valid; this app can't check lines that long.",
+      expectMessage: /may still be valid/,
+    },
+    {
+      code: "sign-unusual-line-break",
+      raw: "This text has line breaks other than a normal new line (such as a form feed or a lone carriage return), which a cleartext signature can't carry safely.",
+      expectMessage: /unusual line breaks/,
+    },
+    {
+      code: "detached-needs-file",
+      raw: "This is a detached signature: it covers a separate file, which must be checked along with it.",
+      expectMessage: /detached signature/,
+    },
   ];
 
   it("covers every code", () => {

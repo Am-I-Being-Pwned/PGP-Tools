@@ -125,8 +125,9 @@ pub(crate) fn extract_key_info(cert: &openpgp::Cert, is_private: bool) -> KeyInf
                 (expires_at, has_enc, has_sig, policy_error, security_warning)
             }
             Err(e) => {
-                let raw = e.to_string();
-                (None, false, false, Some(humanize_policy_error(&raw)), None)
+                let reason = unsupported_primary_reason(cert)
+                    .unwrap_or_else(|| humanize_policy_error(&e.to_string()));
+                (None, false, false, Some(reason), None)
             }
         };
 
@@ -267,6 +268,43 @@ fn sha1_warning(subject: &str, plural: bool) -> String {
          been imported so you can keep using it, but you should ask the key owner to \
          reissue it with SHA-256 or stronger."
     )
+}
+
+/// First occurrence of each key, in order. A subkey flagged for both
+/// transport and storage encryption comes out of both iterators.
+pub(crate) fn unique_by_fingerprint<T>(
+    items: impl IntoIterator<Item = T>,
+    fingerprint: impl Fn(&T) -> openpgp::Fingerprint,
+) -> Vec<T> {
+    let mut out: Vec<T> = Vec::new();
+    for item in items {
+        let fp = fingerprint(&item);
+        if !out.iter().any(|seen| fingerprint(seen) == fp) {
+            out.push(item);
+        }
+    }
+    out
+}
+
+/// The primary's algorithm or curve this backend can't verify: every
+/// self-signature then fails, which Sequoia reports as "No binding
+/// signature". Brainpool is the common case (GnuPG's "pqc" default).
+pub(crate) fn unsupported_primary_reason(cert: &openpgp::Cert) -> Option<String> {
+    use openpgp::crypto::mpi::PublicKey as P;
+    let key = cert.primary_key().key();
+    let curve = match key.mpis() {
+        P::ECDSA { curve, .. } | P::EdDSA { curve, .. } | P::ECDH { curve, .. } => Some(curve),
+        _ => None,
+    };
+    let name = match curve {
+        Some(curve) if !curve.is_supported() => curve.to_string(),
+        _ if !key.pk_algo().is_supported() => key.pk_algo().to_string(),
+        _ => return None,
+    };
+    Some(format!(
+        "This key's main key uses {name}, which this app can't check, so the key \
+         can't be used here. Ask the owner for an Ed25519 / Curve25519 key."
+    ))
 }
 
 /// Turn a raw Sequoia policy rejection into something a non-cryptographer

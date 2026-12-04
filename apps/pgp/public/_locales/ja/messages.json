@@ -479,6 +479,12 @@
   "app_error_crx_unsigned": {
     "message": "CRX の署名が一致しません。この鍵で署名されていないか、署名後にファイルが変更されています。公開元から新しいコピーを入手してください。"
   },
+  "app_error_detached_needs_file": {
+    "message": "これは別ファイルを対象とする分離署名です。確認するには、ファイルとその署名を一緒に追加してください。"
+  },
+  "app_error_kdf_too_costly": {
+    "message": "このブラウザーが安全に使えるより多くのメモリや時間を必要とする設定で保護されているため、パスワードは試行されませんでした。作成したツールで軽い設定で保護し直すか、そのツールで開いてください。"
+  },
   "app_error_key_expired": {
     "message": "この操作に関係する鍵の有効期限が切れています。鍵の所有者に更新された鍵を依頼し、インポートしてください。"
   },
@@ -509,7 +515,7 @@
     "message": "これは PGP データではないようです。BEGIN 行と END 行を含む、アーマー形式のブロック全体を貼り付けたか確認してください。"
   },
   "app_error_ocb_unsupported": {
-    "message": "このメッセージは、このアプリでは読み取れない古い AEAD (OCB) 形式を使用しています。送信者に通常の方法で暗号化して再送するよう依頼してください。パスワードはどれでも構いません。対応していないのは形式のほうです。"
+    "message": "このメッセージは GnuPG の古い AEAD (OCB) 形式を使用しており、このアプリでは読み取れません。ここにあるパスワードや鍵では開けません。GnuPG で開くか、送信者にこのアプリで作成した鍵宛てに暗号化し直すよう依頼してください。"
   },
   "app_error_passkey_dismissed": {
     "message": "パスキーの案内が閉じられました。準備ができたら、操作をもう一度実行してください。"
@@ -529,6 +535,12 @@
   "app_error_remedy_try_again": {
     "message": "再試行"
   },
+  "app_error_sign_line_too_long": {
+    "message": "このテキストには改行のない 4 KB を超える行があり、ここで署名するには長すぎます。改行を入れるか、GnuPG などのデスクトップ用 OpenPGP ツールで署名してください。"
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "このテキストには、クリアテキスト署名で安全に扱えない特殊な改行（改ページや単独の復帰文字など）が含まれています。通常の改行に置き換えてから、もう一度署名してください。"
+  },
   "app_error_storage_full": {
     "message": "ブラウザのストレージがいっぱいのため、保存できませんでした。不要になった鍵や連絡先を削除してから、やり直してください。"
   },
@@ -546,6 +558,9 @@
   },
   "app_error_vault_locked": {
     "message": "保管庫がロックされているため、何も変更されませんでした。ロックを解除してから、もう一度実行してください。"
+  },
+  "app_error_verify_line_too_long": {
+    "message": "この署名済みテキストには改行のない 4 KB を超える行があり、このアプリでは確認できません。署名自体は有効な可能性があります。GnuPG などのデスクトップ用 OpenPGP ツールで検証してください。"
   },
   "app_error_weak_password": {
     "message": "そのパスワードは短すぎます。8 文字以上にしてください。"
@@ -1712,11 +1727,17 @@
   "keygen_algorithm_hint_ecc": {
     "message": "最新の方式で高速、鍵も小さめです。ほとんどの用途におすすめです。"
   },
+  "keygen_algorithm_hint_pq": {
+    "message": "暗号化は将来の量子コンピューターにも耐えます（ML-KEM-768 + X25519）。署名は引き続き Ed25519 です。GnuPG をはじめ、ほとんどの OpenPGP ツールはまだこの鍵宛てに暗号化できません。"
+  },
   "keygen_algorithm_hint_rsa": {
     "message": "互換性は高いものの低速で、RSA の実装には既知のタイミングサイドチャネル (Marvin) があります。RSA が必要でなければ ECC を選んでください。"
   },
   "keygen_algorithm_label": {
     "message": "アルゴリズム"
+  },
+  "keygen_algorithm_pq": {
+    "message": "耐量子"
   },
   "keygen_comment_label": {
     "message": "コメント"
@@ -4191,6 +4212,25 @@
   "workspace_decrypting": {
     "message": "復号しています..."
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ を $signature$ で検証",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ は署名済みです",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "連絡先としてインポート"
   },
@@ -4283,6 +4323,38 @@
   "workspace_error_decrypt_failed_ssh": {
     "message": "復号に失敗しました。メッセージが破損しているか、お持ちのどの SSH 鍵に対しても暗号化されていません。"
   },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ はどのファイルに対しても検証できないため、どれに署名したものか判断できません。署名対象のファイルと署名だけを追加してください。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ はこの署名と一致しません。署名後に変更されたか、署名が別のファイルのものです。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ には署名が含まれていますが、署名ファイル（.asc または .sig）の名前ではないため、署名としては扱いません。署名であれば名前を変更してください。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "ここにある署名はどれも $name$ を対象としていません。その署名ファイル（.asc または .sig）も追加してください。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_error_engine_mismatch": {
     "message": "どの形式で暗号化すればよいか判断できませんでした。"
   },
@@ -4307,6 +4379,17 @@
   "workspace_error_select_decryption_key": {
     "message": "復号に使う鍵を選択してください。"
   },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ は大きすぎるため、ここでは署名できません（上限 $limit$）。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_error_signature_invalid": {
     "message": "署名の検証に失敗しました。このメッセージは改ざんされている可能性があります"
   },
@@ -4328,7 +4411,7 @@
     }
   },
   "workspace_error_verify_not_utf8": {
-    "message": "$name$ は UTF-8 テキストではないため、署名付きメッセージとして検証できません。",
+    "message": "$name$ は UTF-8 テキストではないため、署名付きメッセージとして検証できません。別ファイルの署名（.asc または .sig）がある場合は、それも追加してください。",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -4398,6 +4481,17 @@
   },
   "workspace_files_mixed_signers": {
     "message": "署名者が混在"
+  },
+  "workspace_files_signed_detached": {
+    "message": "署名したファイル: $count$。各ファイルと一緒に共有する別ファイルの署名: $names$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "names": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_files_signed_one": {
     "message": "$count$ 個のファイルに署名しました",
@@ -4815,6 +4909,17 @@
   "workspace_status_not_encrypted": {
     "message": "このメッセージは暗号化されていませんでした。このコピーは誰でも送ることができ、途中で読まれた可能性もあります。"
   },
+  "workspace_status_signed_detached": {
+    "message": "署名しました。$signature$ は別ファイルの署名です。変更されていない $name$ と一緒に共有してください。",
+    "placeholders": {
+      "signature": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_status_signer_unknown": {
     "message": "このメッセージは署名されていますが、署名者の公開鍵が鍵にも連絡先にもないため、署名を検証できませんでした。"
   },
@@ -4890,8 +4995,25 @@
       }
     }
   },
+  "workspace_verify_add_file": {
+    "message": "この署名の対象ファイルを追加"
+  },
+  "workspace_verify_one_pair": {
+    "message": "一度に検証できるのは1組です。$name$ を置き換えました。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "署名を検証"
+  },
+  "workspace_verify_slot_file": {
+    "message": "署名対象のファイル"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "署名"
   },
   "workspace_verifying": {
     "message": "検証しています..."

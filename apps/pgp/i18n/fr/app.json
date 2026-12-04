@@ -195,7 +195,7 @@
     "message": "Ce mot de passe n'a pas ouvert ce message. Vérifiez-le et réessayez - si vous êtes sûr qu'il est correct, le message est peut-être endommagé."
   },
   "app_error_ocb_unsupported": {
-    "message": "Ce message utilise un ancien format AEAD (OCB) que cette application ne peut pas lire. Demandez à l'expéditeur de le renvoyer chiffré normalement - n'importe quel mot de passe fonctionnera, c'est le format qui n'est pas pris en charge."
+    "message": "Ce message utilise l'ancien format AEAD (OCB) de GnuPG, que cette application ne peut pas lire ; aucun mot de passe ni aucune clé d'ici ne l'ouvrira. Ouvrez-le dans GnuPG, ou demandez à l'expéditeur de le chiffrer à nouveau pour une clé créée dans cette application."
   },
   "app_error_no_decryption_key": {
     "message": "Ce message est chiffré pour une clé que vous ne détenez pas. Importez cette clé privée, ou demandez à l'expéditeur de chiffrer pour l'une de vos clés."
@@ -310,5 +310,20 @@
   },
   "app_error_too_large_to_open": {
     "message": "Ce message est trop volumineux pour être ouvert ici. Votre mot de passe ou votre clé est peut-être correct : c'est la taille qui bloque. Ouvrez-le avec un outil OpenPGP de bureau, comme GnuPG."
+  },
+  "app_error_kdf_too_costly": {
+    "message": "Ceci est protégé par des réglages qui demandent plus de mémoire ou de temps que ce navigateur ne peut en consacrer sans risque ; votre mot de passe n'a donc pas été essayé. Protégez-le à nouveau avec des réglages plus légers dans l'outil qui l'a créé, ou ouvrez-le là-bas."
+  },
+  "app_error_sign_line_too_long": {
+    "message": "Une ligne de ce texte dépasse 4 Ko sans retour à la ligne, ce qui est trop long pour la signer ici. Ajoutez des retours à la ligne, ou signez-le avec un outil OpenPGP de bureau, comme GnuPG."
+  },
+  "app_error_verify_line_too_long": {
+    "message": "Ce texte signé contient une ligne de plus de 4 Ko sans retour à la ligne, que cette application ne peut pas vérifier. La signature est peut-être valide : vérifiez-la avec un outil OpenPGP de bureau, comme GnuPG."
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "Ce texte contient des sauts de ligne inhabituels (comme un saut de page ou un retour chariot isolé) qu'une signature en clair ne peut pas porter sans risque. Remplacez-les par des retours à la ligne normaux, puis signez à nouveau."
+  },
+  "app_error_detached_needs_file": {
+    "message": "Il s'agit d'une signature séparée, qui porte sur un autre fichier. Pour la vérifier, ajoutez le fichier et sa signature ensemble."
   }
 }

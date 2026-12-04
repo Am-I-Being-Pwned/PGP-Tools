@@ -107,7 +107,7 @@
     "message": "该密码无法打开此消息。请检查后重试；如果你确定密码正确，则消息可能已损坏。"
   },
   "app_error_ocb_unsupported": {
-    "message": "此消息使用了本应用无法读取的旧版 AEAD (OCB) 格式。请让发送者以常规方式重新加密并发送；他们选择任何密码都可以，不受支持的只是这种格式。"
+    "message": "此消息使用了 GnuPG 的旧版 AEAD (OCB) 格式，本应用无法读取；这里的任何密码或密钥都无法打开它。请在 GnuPG 中打开，或请发送者重新加密给在本应用中创建的密钥。"
   },
   "app_error_no_decryption_key": {
     "message": "此消息加密给了一个你没有的密钥。请导入该私钥，或让发送者加密给你的某个密钥。"
@@ -222,5 +222,20 @@
   },
   "app_error_too_large_to_open": {
     "message": "此消息太大，无法在此打开。你的密码或密钥可能是正确的，问题在于大小。请使用 GnuPG 等桌面 OpenPGP 工具打开它。"
+  },
+  "app_error_kdf_too_costly": {
+    "message": "此内容使用的保护设置需要的内存或时间超出了本浏览器可安全承受的范围，因此未尝试你的密码。请在创建它的工具中用更轻的设置重新保护，或在那里打开。"
+  },
+  "app_error_sign_line_too_long": {
+    "message": "此文本中有一行超过 4 KB 且没有换行，太长，无法在此签名。请添加换行，或使用 GnuPG 等桌面 OpenPGP 工具签名。"
+  },
+  "app_error_verify_line_too_long": {
+    "message": "此签名文本中有一行超过 4 KB 且没有换行，本应用无法检查。签名仍可能有效：请使用 GnuPG 等桌面 OpenPGP 工具验证。"
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "此文本包含明文签名无法安全承载的特殊换行（例如换页符或单独的回车符）。请将其替换为普通换行，然后重新签名。"
+  },
+  "app_error_detached_needs_file": {
+    "message": "这是分离式签名，对应一个单独的文件。要检查它，请将该文件和签名一起添加。"
   }
 }

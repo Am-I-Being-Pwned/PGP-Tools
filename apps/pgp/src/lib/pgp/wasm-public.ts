@@ -99,7 +99,7 @@ export async function encrypt(
   );
 }
 
-export interface SignatureInfo extends SignatureDetails {
+interface SignatureInfo extends SignatureDetails {
   signatureValid: boolean | null;
   signatureStatus: SignatureStatus;
   signerKeyId: string | null;
@@ -244,6 +244,37 @@ export async function signWithHandle(
 ): Promise<string> {
   const wasm = await loadWasm();
   return wasm.signWithHandle(text, keyHandle);
+}
+
+/** Armored detached signature over `data` (`gpg --detach-sign --armor`). */
+export async function signDetachedWithHandle(
+  data: Uint8Array,
+  keyHandle: number,
+): Promise<string> {
+  const wasm = await loadWasm();
+  return wasm.signDetachedWithHandle(data, keyHandle);
+}
+
+/** Whether `bytes` are a detached signature and nothing else (engine-parsed). */
+export async function isDetachedSignature(bytes: Uint8Array): Promise<boolean> {
+  const wasm = await loadWasm();
+  return wasm.isDetachedSignature(bytes);
+}
+
+/** Check a detached signature (armored or binary) over `data`. `text` is
+ *  always empty: the caller holds the file. */
+export async function verifyDetached(
+  data: Uint8Array,
+  signature: Uint8Array,
+  verificationPublicKeys: string[],
+): Promise<VerifyResultWasm> {
+  const wasm = await loadWasm();
+  const json = wasm.verifyDetached(
+    data,
+    signature,
+    JSON.stringify(verificationPublicKeys),
+  );
+  return JSON.parse(json) as VerifyResultWasm;
 }
 
 /** Fingerprint of the candidate the message is addressed to, or null;
@@ -422,15 +453,8 @@ export async function decryptStore(
 }
 
 // ── legacy (pre-v1) shared envelope ─────────────────────────────────
-// `decryptContacts` is the migration read path; `encryptContacts` is for
-// tests only. Production must not write this format -- use `encryptStore`.
-
-export async function encryptContacts(
-  plaintext: Uint8Array,
-): Promise<Uint8Array> {
-  const wasm = await loadWasm();
-  return wasm.encryptContacts(plaintext);
-}
+// `decryptContacts` is the migration read path. Production must not write
+// this format -- use `encryptStore`.
 
 export async function decryptContacts(
   ciphertext: Uint8Array,
