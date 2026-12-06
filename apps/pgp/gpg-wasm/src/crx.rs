@@ -13,7 +13,7 @@ use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine as _;
 use rsa::pkcs1::DecodeRsaPrivateKey;
 use rsa::pkcs8::{DecodePrivateKey, DecodePublicKey, EncodePrivateKey, EncodePublicKey};
-use rsa::{Pkcs1v15Sign, RsaPrivateKey, RsaPublicKey};
+use rsa::{Pkcs1v15Sign, PrivateKey, PublicKey};
 use rsa::sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
@@ -37,7 +37,8 @@ const CRX_PASSKEY_AAD_PREFIX: &str = "gpg-tools:crx-passkey:";
 /// HKDF info string for the PRF-derived AES key (distinct from the PGP one).
 const CRX_PRF_HKDF_INFO: &[u8] = b"gpg-tools-crx-prf-v1";
 
-// RSA keygen draws from the crate's ChaCha20 CSPRNG (`rng::VaultRng`), see `src/rng.rs`.
+// RSA keygen and signing blinding draw from the crate's ChaCha20 CSPRNG
+// (`rng::VaultRng`), see `src/rng.rs`.
 
 // Minimal protobuf writer/reader (length-delimited + varint only).
 
@@ -132,8 +133,8 @@ fn extension_id(crx_id: &[u8; 16]) -> String {
 }
 
 /// SubjectPublicKeyInfo DER for a private key's public half.
-fn spki_der(private_key: &RsaPrivateKey) -> Result<Vec<u8>, String> {
-    let public_key = RsaPublicKey::from(private_key);
+fn spki_der(private_key: &PrivateKey) -> Result<Vec<u8>, String> {
+    let public_key = PublicKey::from(private_key);
     Ok(public_key.to_public_key_der().str_err()?.as_bytes().to_vec())
 }
 
@@ -172,16 +173,17 @@ fn signing_payload(signed_data: &[u8], archive: &[u8]) -> Vec<u8> {
 }
 
 /// Pack a ZIP archive into a signed CRX3 file using `private_key`.
-fn assemble_crx(archive: &[u8], private_key: &RsaPrivateKey) -> Result<Vec<u8>, String> {
+fn assemble_crx(archive: &[u8], private_key: &PrivateKey) -> Result<Vec<u8>, String> {
     let spki = spki_der(private_key)?;
     let crx_id = crx_id_from_spki(&spki);
     let signed_data = encode_signed_data(&crx_id);
 
     let payload = signing_payload(&signed_data, archive);
     let digest = Sha256::digest(&payload);
-    // Deterministic (unblinded) PKCS#1 v1.5 -- no RNG needed to sign.
+    // PKCS#1 v1.5 output is deterministic; the RNG only blinds the
+    // private-key operation (side-channel hardening).
     let signature = private_key
-        .sign(Pkcs1v15Sign::new::<Sha256>(), &digest)
+        .sign_with_rng(&mut crate::rng::VaultRng, Pkcs1v15Sign::new::<Sha256>(), &digest)
         .str_err()?;
 
     let proof = encode_proof(&spki, &signature);
@@ -309,7 +311,7 @@ fn verify_crx_checked(crx: &[u8]) -> Result<VerifyOutcome, String> {
         let (Some(pk_der), Some(sig)) = (public_key, signature) else {
             continue;
         };
-        let Ok(pk) = RsaPublicKey::from_public_key_der(pk_der) else {
+        let Ok(pk) = PublicKey::from_public_key_der(pk_der) else {
             continue;
         };
         // The proving key must be the one that names the extension.
@@ -340,20 +342,20 @@ fn verify_crx_checked(crx: &[u8]) -> Result<VerifyOutcome, String> {
     })
 }
 
-fn generate_rsa2048() -> Result<RsaPrivateKey, String> {
+fn generate_rsa2048() -> Result<PrivateKey, String> {
     let mut rng = crate::rng::VaultRng;
-    RsaPrivateKey::new(&mut rng, 2048).str_err()
+    PrivateKey::new(&mut rng, 2048).str_err()
 }
 
 /// Parse an RSA private key from PEM, accepting PKCS#8 or PKCS#1.
-fn parse_rsa_private_pem(pem: &str) -> Result<RsaPrivateKey, String> {
-    RsaPrivateKey::from_pkcs8_pem(pem)
-        .or_else(|_| RsaPrivateKey::from_pkcs1_pem(pem))
+fn parse_rsa_private_pem(pem: &str) -> Result<PrivateKey, String> {
+    PrivateKey::from_pkcs8_pem(pem)
+        .or_else(|_| PrivateKey::from_pkcs1_pem(pem))
         .map_err(|_| "Not a valid RSA private key (expected PKCS#8 or PKCS#1 PEM)".to_string())
 }
 
 /// PKCS#8 DER for at-rest storage, in a zeroizing buffer.
-fn private_key_der(private_key: &RsaPrivateKey) -> Result<Zeroizing<Vec<u8>>, String> {
+fn private_key_der(private_key: &PrivateKey) -> Result<Zeroizing<Vec<u8>>, String> {
     Ok(Zeroizing::new(
         private_key.to_pkcs8_der().str_err()?.as_bytes().to_vec(),
     ))
@@ -399,7 +401,7 @@ fn encrypt_der_with_prf(
 }
 
 /// `{ extensionId, publicKeyDerB64, algorithm }`, packed ahead of the blob.
-fn protect_meta_json(private_key: &RsaPrivateKey, ext_id: &str) -> Result<String, String> {
+fn protect_meta_json(private_key: &PrivateKey, ext_id: &str) -> Result<String, String> {
     let spki = spki_der(private_key)?;
     Ok(serde_json::json!({
         "extensionId": ext_id,
@@ -415,9 +417,9 @@ thread_local! {
     static CRX_KEY_STORE: protected::HandleStore = protected::HandleStore::new();
 }
 
-fn crx_store_get(handle: u32) -> Result<RsaPrivateKey, String> {
+fn crx_store_get(handle: u32) -> Result<PrivateKey, String> {
     CRX_KEY_STORE
-        .with(|store| store.with(handle, |der| RsaPrivateKey::from_pkcs8_der(der).str_err()))
+        .with(|store| store.with(handle, |der| PrivateKey::from_pkcs8_der(der).str_err()))
         .ok_or("CRX key handle not found - key may have been locked")?
 }
 
@@ -428,7 +430,7 @@ fn crx_store_get(handle: u32) -> Result<RsaPrivateKey, String> {
 fn store_decrypted_der(der: Zeroizing<Vec<u8>>, expected_ext_id: &str) -> Result<u32, String> {
     CRX_KEY_STORE.with(|store| {
         store.insert_validated(der, |der| {
-            let key = RsaPrivateKey::from_pkcs8_der(der)
+            let key = PrivateKey::from_pkcs8_der(der)
                 .map_err(|_| "Decrypted data is not a valid RSA private key".to_string())?;
             let actual = extension_id(&crx_id_from_spki(&spki_der(&key)?));
             if actual != expected_ext_id {

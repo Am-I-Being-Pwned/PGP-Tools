@@ -61,21 +61,15 @@ aes-gcm = { version = "0.11", default-features = false, features = ["aes", "allo
 hkdf = "0.13"
 sha2 = { version = "0.11", default-features = false }
 zeroize = { version = "1", features = ["derive"] }
-# CRX (Chrome extension) signing. All already resolved transitively via
-# sequoia's crypto-rust backend -- declaring them direct adds no new build.
-# The CRX SHA-256 must implement rsa 0.9's digest-0.10 traits
-# (`Pkcs1v15Sign::new::<Sha256>` needs `AssociatedOid`), so `src/crx.rs`
-# takes it from `rsa::sha2` (the `sha2` feature: sha2 0.10 + `oid`, the copy
-# sequoia already builds) rather than the 0.11 `sha2` above.
-rsa = { version = "0.9", features = ["std", "pem", "sha2"] }
+# CRX (Chrome extension) signing. rsa 0.10: constant-time big-integer
+# arithmetic (fixes RUSTSEC-2023-0071, Marvin). Default features off so
+# randomness comes only from `rng::VaultRng` (no `getrandom` feature).
+# `rsa::sha2` is sha2 0.11 with `oid`, as `Pkcs1v15Sign::new::<Sha256>` needs.
+rsa = { version = "0.10", default-features = false, features = ["std", "encoding", "pkcs1v15"] }
 rand_core = "0.6"
-# NEW DIRECT DEPENDENCY: ChaCha20 CSPRNG for `src/rng.rs`. Already in
-# Cargo.lock at 0.3.1 via sequoia's `rand 0.8`, so this adds no crate to
-# the build graph -- it makes an existing transitive dep direct. Pinned to
-# the rand_core 0.6 line, matching `rand_core` and `rsa` above.
-# Deliberately NOT bumped to rand_core 0.10 / rand_chacha 0.10: `VaultRng`
-# is handed to rsa 0.9's keygen, which takes a rand_core 0.6 `RngCore +
-# CryptoRng`; a newer line would need an adapter shim. Revisit with rsa 0.10.
+# ChaCha20 CSPRNG for `src/rng.rs`, already in Cargo.lock via sequoia's
+# `rand 0.8`, so pinned to the rand_core 0.6 line with `rand_core` above.
+# `VaultRng` exposes it to rsa 0.10 through `rsa::rand_core` (0.10).
 rand_chacha = "0.3"
 base64 = "0.22"
 

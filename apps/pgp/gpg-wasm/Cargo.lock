@@ -1286,7 +1286,7 @@ dependencies = [
  "hkdf 0.13.0",
  "rand_chacha",
  "rand_core 0.6.4",
- "rsa 0.9.10",
+ "rsa 0.10.0",
  "sequoia-openpgp",
  "serde",
  "serde_json",

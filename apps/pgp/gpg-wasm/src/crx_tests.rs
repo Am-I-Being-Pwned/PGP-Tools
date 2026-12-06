@@ -300,7 +300,7 @@ fn reprotect_round_trips_and_recovers_the_same_key() {
     assert!(blob.len() > 16 + 12, "blob too short to hold salt+iv+ct");
 
     let der = decrypt_password_blob(&blob, &ext_id, password).unwrap();
-    let recovered = RsaPrivateKey::from_pkcs8_der(&der).unwrap();
+    let recovered = PrivateKey::from_pkcs8_der(&der).unwrap();
     let recovered_spki = spki_der(&recovered).unwrap();
     assert_eq!(recovered_spki, spki, "recovered public key must match");
     assert_eq!(
@@ -403,8 +403,8 @@ fn reprotect_identity_is_deterministic_but_randomness_is_fresh() {
 
     let der_a = decrypt_password_blob(&blob_a, &ext_id, password).unwrap();
     let der_b = decrypt_password_blob(&blob_b, &ext_id, password).unwrap();
-    let spki_a = spki_der(&RsaPrivateKey::from_pkcs8_der(&der_a).unwrap()).unwrap();
-    let spki_b = spki_der(&RsaPrivateKey::from_pkcs8_der(&der_b).unwrap()).unwrap();
+    let spki_a = spki_der(&PrivateKey::from_pkcs8_der(&der_a).unwrap()).unwrap();
+    let spki_b = spki_der(&PrivateKey::from_pkcs8_der(&der_b).unwrap()).unwrap();
     assert_eq!(spki_a, spki_b);
 }
 
@@ -586,4 +586,24 @@ fn a_blob_sealed_before_the_owned_param_change_still_unlocks() {
         extension_id(&crx_id_from_spki(&recovered_spki)),
         SEALED_EXT_ID
     );
+}
+
+/// Known answer from an independent implementation (OpenSSL): a throwaway
+/// 2048-bit key's SPKI and its PKCS#1 v1.5 SHA-256 signature over `KAT_MSG`.
+/// Pins hash, padding and key parsing across `rsa` upgrades. Signing was
+/// cross-checked byte for byte against OpenSSL when moving to rsa 0.10; the
+/// private key is not kept.
+const KAT_MSG: &[u8] = b"CRX3 known-answer test message";
+const KAT_SPKI_B64: &str = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAln8miK8pWmIjFi5l9em5QkpbrHul3p3d43YTIzQ1a8DKbnfDTlgVZgEDahHHkqzKljMuI/YIY7SdiCom5mMFmUapvTcXvOZBRkT5lEY5+7RQIYi4qS4voPA8caa8jNPQdf6TV1iA2QiRv7jPOrJiruwTe2J6vlYj2IFu0Ytpl1FC2ZXRGX8CE3xcUdyRmELfqMDOyY8ZEFG5UwvQLtkMcI7hm3SPNJtu/i69dTC/cyRxthG63g01f6OaRDhuJbuh3dABJjeYtcglmolXJA4iu5SgWpdAVvGg8lVPDlYYzwKo0jXYNRSagJ9BdeozTIA6a42nPY+bvODgwfw0/QvumwIDAQAB";
+const KAT_SIG_B64: &str = "karnAuIO7X6yGj7IR9tU7Lmlddj9K4sPVbvz600m/RRiFf85GTt3STuwQ7CL4OeiUDA7YDmgMKjycsQmuYTY/InPBwisTqiq8UkL7/Fq0mFF4Q+bW3I//JoiObCpsGEcP3ZBmdq1aeH+ioHYtqX5FWDxr2dZl6LqOBKXWPzW06RizpHfjN6HhL8Ezg2WS9LbsDocsonNdMlphOZvmNRIVDe6CVI9p5lGszV2+ms8r8qivcnGyPQfuvwL6HDdkVajzsfjF7FIpCjyqbd9hyhoTzJBoo0AYv9CHfW7fEmPHEuKCFLIsQEsOF64X6KTTTjk9JAhXU06C1SwSrrtZKltIw==";
+
+#[test]
+fn verifies_an_openssl_signature_and_rejects_a_flipped_bit() {
+    let spki = B64.decode(KAT_SPKI_B64).unwrap();
+    let mut sig = B64.decode(KAT_SIG_B64).unwrap();
+    let pk = PublicKey::from_public_key_der(&spki).unwrap();
+    let digest = Sha256::digest(KAT_MSG);
+    assert!(pk.verify(Pkcs1v15Sign::new::<Sha256>(), &digest, &sig).is_ok());
+    sig[100] ^= 1;
+    assert!(pk.verify(Pkcs1v15Sign::new::<Sha256>(), &digest, &sig).is_err());
 }
