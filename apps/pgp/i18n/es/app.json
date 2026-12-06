@@ -218,6 +218,9 @@
   "app_error_key_revoked": {
     "message": "Una de las claves implicadas en esta operación ha sido revocada por su propietario. Consiga su clave de reemplazo e impórtela."
   },
+  "app_error_key_unsupported": {
+    "message": "La clave de un destinatario solo tiene claves de cifrado que esta aplicación no puede usar, como RSA de más de 4096 bits. Pida al propietario una subclave de cifrado Curve25519 o RSA-4096 e impórtela."
+  },
   "app_error_corrupted": {
     "message": "Los datos están dañados o incompletos. Consiga una copia nueva y completa e inténtelo de nuevo."
   },

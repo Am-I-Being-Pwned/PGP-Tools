@@ -616,6 +616,10 @@
     "message": "A key involved in this operation has been revoked by its owner. Get their replacement key, then import it.",
     "description": "User-facing error: a recipient or signer key carries a revocation."
   },
+  "app_error_key_unsupported": {
+    "message": "A recipient's key uses only encryption keys this app can't use, such as RSA larger than 4096 bits. Ask the key's owner for a Curve25519 or RSA-4096 encryption subkey, then import it.",
+    "description": "User-facing error: a recipient key's only usable encryption subkeys are of a kind this app cannot encrypt to (e.g. RSA over 4096 bits)."
+  },
   "app_error_no_decryption_key": {
     "message": "This message is encrypted to a key you don't hold. Import that private key, or ask the sender to encrypt to one of your keys.",
     "description": "User-facing error: none of the user's private keys can decrypt this message (the recipient key ID is unknown)."

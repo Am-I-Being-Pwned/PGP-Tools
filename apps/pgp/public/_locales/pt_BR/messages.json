@@ -497,6 +497,9 @@
   "app_error_key_revoked": {
     "message": "Uma chave envolvida nesta operação foi revogada pelo dono. Obtenha a chave substituta e importe-a."
   },
+  "app_error_key_unsupported": {
+    "message": "A chave de um destinatário só tem chaves de criptografia que este app não consegue usar, como RSA acima de 4096 bits. Peça ao dono da chave uma subchave de criptografia Curve25519 ou RSA-4096 e importe-a."
+  },
   "app_error_no_decryption_key": {
     "message": "Esta mensagem foi criptografada para uma chave que você não possui. Importe essa chave privada ou peça ao remetente que criptografe para uma das suas chaves."
   },

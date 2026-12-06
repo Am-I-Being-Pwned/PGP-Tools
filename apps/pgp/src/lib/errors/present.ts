@@ -159,6 +159,12 @@ function fromEngineError(e: EngineError): PresentedError {
         detail: raw,
         remedy: checkKey(),
       };
+    case "key-unsupported":
+      return {
+        message: t("app_error_key_unsupported"),
+        detail: raw,
+        remedy: checkKey(),
+      };
     case "not-pgp-data":
       return { message: t("app_error_not_pgp_data"), detail: raw };
   }

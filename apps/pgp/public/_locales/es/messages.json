@@ -497,6 +497,9 @@
   "app_error_key_revoked": {
     "message": "Una de las claves implicadas en esta operación ha sido revocada por su propietario. Consiga su clave de reemplazo e impórtela."
   },
+  "app_error_key_unsupported": {
+    "message": "La clave de un destinatario solo tiene claves de cifrado que esta aplicación no puede usar, como RSA de más de 4096 bits. Pida al propietario una subclave de cifrado Curve25519 o RSA-4096 e impórtela."
+  },
   "app_error_no_decryption_key": {
     "message": "Este mensaje está cifrado para una clave que usted no tiene. Importe esa clave privada o pida al remitente que lo cifre para una de sus claves."
   },

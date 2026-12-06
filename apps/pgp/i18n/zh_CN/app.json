@@ -130,6 +130,9 @@
   "app_error_key_revoked": {
     "message": "此操作涉及的某个密钥已被其所有者吊销。请获取其替代密钥并导入。"
   },
+  "app_error_key_unsupported": {
+    "message": "某个收件人的密钥只包含本应用无法使用的加密密钥,例如超过 4096 位的 RSA。请向密钥所有者索取 Curve25519 或 RSA-4096 加密子密钥并导入。"
+  },
   "app_error_corrupted": {
     "message": "数据已损坏或被截断。请获取完整的新副本后重试。"
   },

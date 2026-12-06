@@ -114,6 +114,7 @@ export interface MessageArgs {
   "app_error_key_locked": undefined;
   "app_error_key_not_found": undefined;
   "app_error_key_revoked": undefined;
+  "app_error_key_unsupported": undefined;
   "app_error_no_decryption_key": undefined;
   "app_error_no_decryption_key_with_id": { key_id: string | number };
   "app_error_not_crx": undefined;
