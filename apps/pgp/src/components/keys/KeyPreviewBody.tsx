@@ -182,13 +182,7 @@ function InfoRow({
 }
 
 /** Small identity chip, e.g. "Contact" or "Passkey". */
-function Chip({
-  title,
-  children,
-}: {
-  title?: string;
-  children: string;
-}) {
+function Chip({ title, children }: { title?: string; children: string }) {
   return (
     <span
       title={title}
