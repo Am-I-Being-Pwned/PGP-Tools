@@ -497,6 +497,9 @@
   "app_error_key_revoked": {
     "message": "Une clé impliquée dans cette opération a été révoquée par son propriétaire. Procurez-vous sa clé de remplacement, puis importez-la."
   },
+  "app_error_key_unsupported": {
+    "message": "La clé d'un destinataire n'a que des clés de chiffrement que cette application ne peut pas utiliser, comme du RSA de plus de 4096 bits. Demandez à son propriétaire une sous-clé de chiffrement Curve25519 ou RSA-4096, puis importez-la."
+  },
   "app_error_no_decryption_key": {
     "message": "Ce message est chiffré pour une clé que vous ne détenez pas. Importez cette clé privée, ou demandez à l'expéditeur de chiffrer pour l'une de vos clés."
   },

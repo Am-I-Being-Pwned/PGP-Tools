@@ -214,20 +214,7 @@ fn usable_keys(vc: &openpgp::cert::ValidCert) -> (bool, bool) {
     if verified_revocation_reason(&vc.revocation_status()).is_some() {
         return (false, false);
     }
-    let has_enc = vc
-        .keys()
-        .alive()
-        .revoked(false)
-        .for_transport_encryption()
-        .next()
-        .is_some()
-        || vc
-            .keys()
-            .alive()
-            .revoked(false)
-            .for_storage_encryption()
-            .next()
-            .is_some();
+    let has_enc = !crate::encryption::encryption_candidates(vc).is_empty();
     let has_sig = vc
         .keys()
         .alive()

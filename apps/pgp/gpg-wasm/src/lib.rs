@@ -200,6 +200,9 @@ mod pq_tests;
 mod gnupg_compat_tests;
 
 #[cfg(test)]
+mod rsa_size_tests;
+
+#[cfg(test)]
 mod hardening_tests;
 
 #[cfg(test)]

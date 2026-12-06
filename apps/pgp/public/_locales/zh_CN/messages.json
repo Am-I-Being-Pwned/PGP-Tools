@@ -497,6 +497,9 @@
   "app_error_key_revoked": {
     "message": "此操作涉及的某个密钥已被其所有者吊销。请获取其替代密钥并导入。"
   },
+  "app_error_key_unsupported": {
+    "message": "某个收件人的密钥只包含本应用无法使用的加密密钥,例如超过 4096 位的 RSA。请向密钥所有者索取 Curve25519 或 RSA-4096 加密子密钥并导入。"
+  },
   "app_error_no_decryption_key": {
     "message": "此消息加密给了一个你没有的密钥。请导入该私钥，或让发送者加密给你的某个密钥。"
   },

@@ -497,6 +497,9 @@
   "app_error_key_revoked": {
     "message": "Ein an diesem Vorgang beteiligter Schlüssel wurde von seinem Besitzer widerrufen. Besorgen Sie sich den Ersatzschlüssel und importieren Sie ihn."
   },
+  "app_error_key_unsupported": {
+    "message": "Der Schlüssel eines Empfängers hat nur Verschlüsselungsschlüssel, die diese App nicht verwenden kann, etwa RSA mit mehr als 4096 Bit. Bitten Sie den Besitzer um einen Curve25519- oder RSA-4096-Unterschlüssel zur Verschlüsselung und importieren Sie ihn."
+  },
   "app_error_no_decryption_key": {
     "message": "Diese Nachricht ist für einen Schlüssel verschlüsselt, den Sie nicht besitzen. Importieren Sie diesen privaten Schlüssel oder bitten Sie den Absender, für einen Ihrer Schlüssel zu verschlüsseln."
   },

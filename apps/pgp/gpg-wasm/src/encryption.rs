@@ -4,6 +4,10 @@ use std::io::Write;
 
 use openpgp::parse::Parse;
 use openpgp::serialize::stream::{Armorer, Encryptor, LiteralWriter, Message, Signer};
+use openpgp::cert::amalgamation::key::ValidErasedKeyAmalgamation;
+use openpgp::crypto::mpi::PublicKey;
+use openpgp::packet::key::{KeyParts, KeyRole, PublicParts};
+use openpgp::packet::Key;
 use openpgp::types::SymmetricAlgorithm;
 use sequoia_openpgp as openpgp;
 use wasm_bindgen::prelude::*;
@@ -38,20 +42,7 @@ pub(crate) fn encrypt_impl(
             .with_policy(policy(), None)
             .map_err(|e| unsupported_primary_reason(cert).unwrap_or_else(|| e.to_string()))?;
         let before = recipient_keys.len();
-        let candidates: Vec<_> = vc
-            .keys()
-            .supported()
-            .alive()
-            .revoked(false)
-            .for_transport_encryption()
-            .chain(
-                vc.keys()
-                    .supported()
-                    .alive()
-                    .revoked(false)
-                    .for_storage_encryption(),
-            )
-            .collect();
+        let candidates = encryption_candidates(&vc);
         // Post-quantum subkeys win: one classical PKESK beside them would let
         // a harvest-now attacker recover the session key through it.
         let has_pq = candidates.iter().any(|k| is_post_quantum(k.key().pk_algo()));
@@ -113,6 +104,47 @@ pub(crate) fn encrypt_impl(
     Ok(sink)
 }
 
+/// Live encryption subkeys this build can encrypt to. The one definition:
+/// `encrypt_impl` and the key list's `usableForEncryption` must agree.
+pub(crate) fn encryption_candidates<'a>(
+    vc: &openpgp::cert::ValidCert<'a>,
+) -> Vec<ValidErasedKeyAmalgamation<'a, PublicParts>> {
+    let live = || vc.keys().supported().alive().revoked(false);
+    live()
+        .for_transport_encryption()
+        .chain(live().for_storage_encryption())
+        .filter(|k| rsa_refusal(k.key()).is_none())
+        .collect()
+}
+
+#[derive(PartialEq)]
+enum RsaRefusal {
+    TooLarge,
+    Malformed,
+}
+
+/// Sequoia's RustCrypto backend builds every RSA public key through
+/// `rsa::RsaPublicKey::new`, whose checks this mirrors (`check_public` in
+/// rsa 0.9). One refused subkey used to abort the whole message.
+const MAX_RSA_MODULUS_BITS: usize = 4096;
+
+fn rsa_refusal<P: KeyParts, R: KeyRole>(key: &Key<P, R>) -> Option<RsaRefusal> {
+    let PublicKey::RSA { e, n } = key.mpis() else { return None };
+    let (e, n) = (e.value(), n.value());
+    let exponent = (e.len() <= 8)
+        .then(|| e.iter().fold(0u64, |acc, &b| (acc << 8) | u64::from(b)))
+        .filter(|&x| (3..=(1 << 33) - 1).contains(&x) && x & 1 == 1);
+    let n_odd = n.last().is_some_and(|b| b & 1 == 1);
+    let e_below_n = e.len() < n.len() || (e.len() == n.len() && e < n);
+    if exponent.is_none() || !n_odd || !e_below_n {
+        Some(RsaRefusal::Malformed)
+    } else if key.mpis().bits().is_some_and(|bits| bits > MAX_RSA_MODULUS_BITS) {
+        Some(RsaRefusal::TooLarge)
+    } else {
+        None
+    }
+}
+
 /// User-facing reason a recipient contributed no encryption key, naming it
 /// by its (sanitized, attacker-controlled) first User ID, in actionable
 /// order: revoked, expired, no encryption subkey.
@@ -149,6 +181,23 @@ fn unusable_recipient_reason(
         .chain(vc.keys().for_storage_encryption())
         .next()
         .is_some();
+    let blocked_by_size = vc
+        .keys()
+        .alive()
+        .revoked(false)
+        .for_transport_encryption()
+        .chain(vc.keys().alive().revoked(false).for_storage_encryption())
+        .any(|k| rsa_refusal(k.key()) == Some(RsaRefusal::TooLarge));
+    if blocked_by_size {
+        return coded(
+            ErrorCode::KeyUnsupported,
+            &format!(
+                "Can't encrypt to {label}: its encryption keys are RSA larger than \
+                 {MAX_RSA_MODULUS_BITS} bits, which this app can't use. Ask them for a \
+                 Curve25519 or RSA-4096 encryption subkey."
+            ),
+        );
+    }
     if any_encryption_capable {
         // Live primary, but every encryption subkey is expired, revoked, or of
         // an algorithm this build can't encrypt with.

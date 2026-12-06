@@ -218,6 +218,9 @@
   "app_error_key_revoked": {
     "message": "Una chiave coinvolta in questa operazione è stata revocata dal proprietario. Procurati la chiave sostitutiva, poi importala."
   },
+  "app_error_key_unsupported": {
+    "message": "La chiave di un destinatario ha solo chiavi di cifratura che questa app non può usare, come RSA oltre 4096 bit. Chiedi al proprietario una sottochiave di cifratura Curve25519 o RSA-4096, poi importala."
+  },
   "app_error_corrupted": {
     "message": "I dati sono danneggiati o troncati. Procurati una copia nuova e completa e riprova."
   },
