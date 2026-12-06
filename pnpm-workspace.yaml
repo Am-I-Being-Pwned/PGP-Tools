@@ -5,18 +5,18 @@ packages:
 
 catalog:
   '@eslint/js': ^10.0.1
-  '@tailwindcss/postcss': ^4.3.3
+  '@tailwindcss/postcss': ^4.3.5
   '@tailwindcss/vite': 4.3.3
-  '@types/node': ^26.6.5
-  eslint: ^10.13.0
-  prettier: ^3.9.10
+  '@types/node': ^26.6.11
+  eslint: ^10.16.0
+  prettier: ^3.10.2
   tailwindcss: 4.3.3
   typescript: ^6.0.3
   zod: ^4.4.3
 
 catalogs:
   react19:
-    '@types/react': ^19.3.0
+    '@types/react': ^19.3.3
     '@types/react-dom': ^19.3.0
     react: ^19.3.1
     react-dom: ^19.3.1
@@ -28,6 +28,7 @@ onlyBuiltDependencies:
   - esbuild
 
 overrides:
+  '@joshwooding/vite-plugin-react-docgen-typescript>glob': ^14.0.6
   esbuild: ^0.28.2
   lightningcss: 1.30.1
 
