@@ -146,6 +146,7 @@ mod certs;
 mod decrypt;
 mod detached;
 mod encryption;
+mod gnupg_compat;
 mod key_store;
 mod limits;
 mod protect;
@@ -194,6 +195,9 @@ mod trust_tests;
 
 #[cfg(test)]
 mod pq_tests;
+
+#[cfg(test)]
+mod gnupg_compat_tests;
 
 #[cfg(test)]
 mod hardening_tests;
