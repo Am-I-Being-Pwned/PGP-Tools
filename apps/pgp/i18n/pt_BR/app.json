@@ -328,5 +328,8 @@
   },
   "app_error_detached_needs_file": {
     "message": "Esta é uma assinatura separada, que cobre outro arquivo. Para verificá-la, adicione o arquivo e a assinatura juntos."
+  },
+  "app_error_key_changed": {
+    "message": "Esta chave mudou enquanto estava sendo editada. Nada foi salvo; tente novamente."
   }
 }

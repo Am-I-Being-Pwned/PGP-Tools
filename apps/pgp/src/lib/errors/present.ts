@@ -51,6 +51,12 @@ function fromAppError(e: AppError): PresentedError {
           action: "import-key",
         },
       };
+    case "key-changed":
+      return {
+        message: t("app_error_key_changed"),
+        detail: e.message,
+        remedy: retry(),
+      };
     case "key-locked":
       return {
         message: t("app_error_key_locked"),

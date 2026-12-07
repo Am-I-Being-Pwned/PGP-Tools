@@ -43,6 +43,7 @@ import {
 } from "./KeyDetailsSections";
 import { KeyPreviewBody, type KeyPreviewChip } from "./KeyPreviewBody";
 import { holderDetailsTarget } from "./keys-routes";
+import { useSubkeyManagement } from "./SubkeyManagement";
 import { useRecipientToggles } from "./useRecipientToggles";
 
 export type KeyDetailsTarget =
@@ -94,9 +95,16 @@ export function KeyDetailsPage({
     targetProp.kind === "contact"
       ? contacts.find((c) => c.keyId === targetProp.contact.keyId)
       : undefined;
+  // Likewise your own key: a subkey edit rewrites its stored cert.
+  const liveOwn =
+    targetProp.kind === "own"
+      ? ownKeys.find((k) => k.keyId === targetProp.keyBlob.keyId)
+      : undefined;
   const target: KeyDetailsTarget = liveContact
     ? { kind: "contact", contact: liveContact }
-    : targetProp;
+    : liveOwn
+      ? { kind: "own", keyBlob: liveOwn }
+      : targetProp;
   const contactKeyId = target.kind === "contact" ? target.contact.keyId : null;
   const derivedClash = useMemo(
     () =>
@@ -243,6 +251,13 @@ export function KeyDetailsPage({
         ? pgpKeyFacts(info, details)
         : null;
 
+  // Only your own OpenPGP keys, and only once they're in the keyring.
+  const manageSubkeys = isOwn && !isSsh && !!liveOwn;
+  const subkeyControls = useSubkeyManagement(
+    record.keyId,
+    manageSubkeys ? (facts?.components?.rows ?? null) : null,
+  );
+
   const handleCopyPublicKey = () => {
     void copy(armored, { label: t("common_public_key") });
   };
@@ -359,7 +374,15 @@ export function KeyDetailsPage({
             }
             addedAt={addedAt}
             lastUsedAt={isOwn ? lastUsedAt : undefined}
-            rowAction={multiRecipient ? renderRecipientAction : undefined}
+            rowAction={
+              multiRecipient
+                ? renderRecipientAction
+                : manageSubkeys
+                  ? subkeyControls.rowAction
+                  : undefined
+            }
+            subkeysHeader={manageSubkeys ? subkeyControls.header : undefined}
+            subkeysFooter={manageSubkeys ? subkeyControls.footer : undefined}
             fingerprintFooter={
               onSetVerified && (
                 <VerifySection
@@ -385,6 +408,7 @@ export function KeyDetailsPage({
           </KeyPreviewBody>
         </div>
       </SlideOverPanel>
+      {manageSubkeys && subkeyControls.page}
       {holderTarget && (
         <KeyDetailsPage
           target={holderTarget}

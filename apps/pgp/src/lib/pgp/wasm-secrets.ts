@@ -284,6 +284,92 @@ export async function reprotectKeyWithPrf(
   );
 }
 
+// ── subkey edits (open + edit + re-seal in one call) ─────────────────
+
+/** Add an encryption subkey, change a subkey's expiry, or revoke one. */
+export type SubkeyEdit =
+  | {
+      op: "add";
+      algorithm: "mlkem768" | "p384" | "rsa4096";
+      /** Unix seconds; null never expires. */
+      expiresAt: number | null;
+      /** Fingerprint of a subkey to revoke as superseded. */
+      retire?: string;
+    }
+  | { op: "expiry"; fingerprint: string; expiresAt: number | null }
+  | {
+      op: "revoke";
+      fingerprint: string;
+      reason: "superseded" | "retired" | "compromised";
+    };
+
+export type SubkeyEditResult = MetaBlob<ProtectResultMeta & { keyId: string }>;
+const unpackSubkeyEditResult = unpackMetaBlob<SubkeyEditResult["meta"]>;
+
+/**
+ * @secret-handling
+ *   in:  password bytes
+ *   out: the re-sealed `[16 salt][12 iv][ct]` blob; public cert + keyId
+ *   contract: caller MUST `.fill(0)` `password` in a `finally`.
+ * KEY_STORE is NOT touched.
+ */
+export async function editKeyWithPassword(
+  ciphertext: Uint8Array,
+  iv: Uint8Array,
+  salt: Uint8Array,
+  keyId: string,
+  password: Uint8Array,
+  memoryKib: number,
+  iterations: number,
+  parallelism: number,
+  edit: SubkeyEdit,
+): Promise<SubkeyEditResult> {
+  const wasm = await loadWasm();
+  return unpackSubkeyEditResult(
+    wasm.editKeyWithPassword(
+      ciphertext,
+      iv,
+      salt,
+      keyId,
+      password,
+      memoryKib,
+      iterations,
+      parallelism,
+      JSON.stringify(edit),
+    ),
+  );
+}
+
+/**
+ * @secret-handling
+ *   in:  prfOutput bytes; both stored secrets are HKDF salts, not secret
+ *   out: the re-sealed `[12 iv][ct]` blob; public cert + keyId
+ *   contract: caller MUST `.fill(0)` `prfOutput`.
+ * KEY_STORE is NOT touched.
+ */
+export async function editKeyWithPrf(
+  ciphertext: Uint8Array,
+  iv: Uint8Array,
+  prfOutput: Uint8Array,
+  storedSecret: Uint8Array,
+  keyId: string,
+  newStoredSecret: Uint8Array,
+  edit: SubkeyEdit,
+): Promise<SubkeyEditResult> {
+  const wasm = await loadWasm();
+  return unpackSubkeyEditResult(
+    wasm.editKeyWithPrf(
+      ciphertext,
+      iv,
+      prfOutput,
+      storedSecret,
+      keyId,
+      newStoredSecret,
+      JSON.stringify(edit),
+    ),
+  );
+}
+
 // ── contacts session bootstrap (derives the in-WASM session key) ─────
 
 /**

@@ -18,6 +18,7 @@ import { formatDate, formatDateShort, formatRelative } from "~/lib/i18n/format";
 import { formatAlgorithm } from "~/lib/utils/formatting";
 import { fingerprintLines } from "./fingerprint-lines";
 import type { ComponentKeyRow, KeyFacts, KeyHealth } from "./key-facts";
+import { daysUntilExpiry } from "./subkey-rules";
 
 /**
  * The read-only body of a key, presentational over `KeyFacts`, so the
@@ -268,6 +269,7 @@ function SubkeyRow({
   action?: React.ReactNode;
 }) {
   const caps = capabilities(row);
+  const expiresInDays = row.isPrimary ? null : daysUntilExpiry(row);
   // An engine whose keys carry no dates (SSH) supplies neither, and the
   // whole clause is dropped rather than printed as the epoch.
   const dateParts: string[] = [];
@@ -287,22 +289,29 @@ function SubkeyRow({
   const dates = dateParts.map((p) => ` \u00b7 ${p}`).join("");
   return (
     <Block className="px-3.5 py-2.5">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs font-medium">{label}</span>
-        {row.status !== "active" && (
-          <span className={cn(PILL, STATUS_STYLES[row.status])}>
-            {statusText(row.status)}
-          </span>
-        )}
-        {caps.map((cap) => (
-          <span
-            key={cap}
-            className={cn(PILL, "bg-secondary text-muted-foreground")}
-          >
-            {cap}
-          </span>
-        ))}
-        {action && <span className="ml-auto">{action}</span>}
+      <div className="flex items-start gap-1.5">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          <span className="text-xs font-medium">{label}</span>
+          {row.status !== "active" && (
+            <span className={cn(PILL, STATUS_STYLES[row.status])}>
+              {statusText(row.status)}
+            </span>
+          )}
+          {expiresInDays !== null && (
+            <span className={cn(PILL, STATUS_STYLES.expired)}>
+              {tn("subkeys_expires_in_days", expiresInDays)}
+            </span>
+          )}
+          {caps.map((cap) => (
+            <span
+              key={cap}
+              className={cn(PILL, "bg-secondary text-muted-foreground")}
+            >
+              {cap}
+            </span>
+          ))}
+        </div>
+        {action && <span className="shrink-0">{action}</span>}
       </div>
       <p className="text-muted-foreground mt-1.5 font-mono text-[10px] leading-relaxed">
         {fingerprintLines(row.fingerprint).map((line) => (
@@ -376,6 +385,10 @@ export interface KeyPreviewBodyProps {
    *  import preview doesn't pass it; the details page uses it to hang an
    *  include/exclude toggle off each of a contact's keys. */
   rowAction?: (row: ComponentKeyRow) => React.ReactNode;
+  /** First and last blocks of the active-subkey stack: your own key's
+   *  post-quantum offer and its "Add subkey" row. */
+  subkeysHeader?: React.ReactNode;
+  subkeysFooter?: React.ReactNode;
 }
 
 export function KeyPreviewBody({
@@ -396,6 +409,8 @@ export function KeyPreviewBody({
   children,
   fingerprintFooter,
   rowAction,
+  subkeysHeader,
+  subkeysFooter,
 }: KeyPreviewBodyProps) {
   const [showInactive, setShowInactive] = useState(false);
   const [copiedFp, setCopiedFp] = useState(false);
@@ -661,12 +676,15 @@ export function KeyPreviewBody({
             </p>
           )}
           {subkeys.length === 0 && (
-            <p className="text-muted-foreground px-1 text-xs">
+            <p className="text-muted-foreground mb-1.5 px-1 text-xs">
               {t("keys_no_subkeys")}
             </p>
           )}
-          {activeSubkeys.length > 0 && (
+          {(activeSubkeys.length > 0 ||
+            subkeysHeader != null ||
+            subkeysFooter != null) && (
             <BlockStack>
+              {subkeysHeader}
               {activeSubkeys.map((row) => (
                 <SubkeyRow
                   key={row.fingerprint}
@@ -675,6 +693,7 @@ export function KeyPreviewBody({
                   action={rowAction?.(row)}
                 />
               ))}
+              {subkeysFooter}
             </BlockStack>
           )}
           {inactiveSubkeys.length > 0 && (

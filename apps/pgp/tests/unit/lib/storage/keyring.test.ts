@@ -16,6 +16,7 @@ import {
   getKeyring,
   normalizeKeyringPadding,
   removeKey,
+  replaceKeyMaterial,
   replaceKeyProtection,
   updateAlias,
   type ProtectedKeyBlob,
@@ -220,6 +221,42 @@ describe("replaceKeyProtection", () => {
         iv: "aXY=",
       }),
     ).rejects.toThrow(/not in the keyring/);
+  });
+});
+
+describe("replaceKeyMaterial", () => {
+  const edited = {
+    publicKeyArmored: "-----BEGIN PGP PUBLIC KEY BLOCK----- edited",
+    protection: { method: "password" as const, kdfSalt: "bmV3LXNhbHQ=" },
+    encryptedPrivateKey: "bmV3LWN0",
+    iv: "bmV3LWl2",
+  };
+
+  it("swaps the cert and the seal, keeping the rest", async () => {
+    await addKey(blob({ alias: "work", lastUsedAt: 42 }));
+    await replaceKeyMaterial("FPR1", "Y3Q=", edited);
+    const [stored] = await getKeyring();
+    expect(stored).toMatchObject({ ...edited, alias: "work", lastUsedAt: 42 });
+    expect(stored.userIds).toEqual(["Alice <a@b.test>"]);
+  });
+
+  it("refuses when the sealed key moved on since the edit began", async () => {
+    // Another writer (a re-seal under the master) got there first: writing
+    // would throw its change away.
+    await addKey(blob({ encryptedPrivateKey: "b3RoZXI=" }));
+    await expect(replaceKeyMaterial("FPR1", "Y3Q=", edited)).rejects.toThrow(
+      /changed while it was being edited/,
+    );
+    const [stored] = await getKeyring();
+    expect(stored.encryptedPrivateKey).toBe("b3RoZXI=");
+    expect(stored.publicKeyArmored).toContain("alice");
+  });
+
+  it("throws for a key that is not in the keyring", async () => {
+    await addKey(blob());
+    await expect(replaceKeyMaterial("NOPE", "Y3Q=", edited)).rejects.toThrow(
+      /not in the keyring/,
+    );
   });
 });
 

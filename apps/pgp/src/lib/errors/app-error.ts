@@ -1,6 +1,8 @@
 /** Classified by code so `presentError` never string-matches our own prose. */
 export type AppErrorCode =
   | "key-not-found"
+  /** The stored key moved on during an edit; nothing was written. */
+  | "key-changed"
   | "key-locked"
   | "vault-locked"
   | "weak-password"

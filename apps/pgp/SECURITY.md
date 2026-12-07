@@ -161,6 +161,17 @@ prompt would. `reprotect_key_with_prf` (the re-seal primitive)
 reads a live handle and **inserts nothing**; the re-sealed blob only
 ever enters KEY_STORE through a later unlock.
 
+Subkey edits (`subkeys.rs` `edit_key_with_password` / `edit_key_with_prf`:
+add an encryption subkey, change a subkey's expiry, revoke one) open the
+sealed blob, edit the cert and re-seal it under the same credential in one
+call, like generation: **they insert nothing**. The public cert and the
+new blob go back to JS; `replaceKeyMaterial` stores them only if the
+entry still holds the ciphertext the edit started from. If the key was
+unlocked, `runSubkeyEdit` then reopens the NEW blob through
+`unlockWith*` with the credential the user just gave, and the session
+swaps its handle for that one, so the edited key enters KEY_STORE
+through an unlock path like any other.
+
 CRX signing keys (§10) and imported SSH identities (§13) live in
 **separate** stores — `CRX_KEY_STORE` and `SSH_KEY_STORE` — and never
 touch `KEY_STORE`, so this invariant is unaffected: `insert_key` still

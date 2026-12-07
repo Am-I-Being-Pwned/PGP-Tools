@@ -195,6 +195,12 @@ describe("presentError: engine codes", () => {
       expectRemedy: "check-recipient",
     },
     {
+      code: "key-unsupported",
+      raw: "Can't encrypt to Alice: its encryption keys are RSA larger than 4096 bits, which this app can't use. Ask them for a Curve25519 or RSA-4096 encryption subkey.",
+      expectMessage: /encryption keys this app can't use/i,
+      expectRemedy: "check-recipient",
+    },
+    {
       code: "not-pgp-data",
       raw: "No OpenPGP certificate found",
       expectMessage: /doesn't look like PGP data/i,

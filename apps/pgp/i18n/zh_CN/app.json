@@ -240,5 +240,8 @@
   },
   "app_error_detached_needs_file": {
     "message": "这是分离式签名，对应一个单独的文件。要检查它，请将该文件和签名一起添加。"
+  },
+  "app_error_key_changed": {
+    "message": "此密钥在编辑期间发生了变化。未保存任何内容，请重试。"
   }
 }

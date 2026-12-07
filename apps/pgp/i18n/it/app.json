@@ -328,5 +328,8 @@
   },
   "app_error_detached_needs_file": {
     "message": "Questa è una firma separata, che copre un file a parte. Per verificarla, aggiungi insieme il file e la sua firma."
+  },
+  "app_error_key_changed": {
+    "message": "Questa chiave è cambiata durante la modifica. Non è stato salvato nulla; riprova."
   }
 }

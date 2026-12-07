@@ -328,5 +328,8 @@
   },
   "app_error_detached_needs_file": {
     "message": "Esta es una firma independiente, que cubre un archivo aparte. Para comprobarla, añada el archivo y su firma juntos."
+  },
+  "app_error_key_changed": {
+    "message": "Esta clave cambió mientras se editaba. No se guardó nada; inténtelo de nuevo."
   }
 }

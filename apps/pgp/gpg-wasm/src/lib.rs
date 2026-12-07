@@ -154,6 +154,7 @@ mod s2k;
 mod sanitize;
 mod sessions;
 mod sign;
+mod subkeys;
 
 pub(crate) use aead::*;
 pub use certs::*;
@@ -167,6 +168,7 @@ pub(crate) use s2k::*;
 pub(crate) use sanitize::*;
 pub use sessions::*;
 pub use sign::*;
+pub use subkeys::*;
 
 /// At-rest key-protection envelope shared by every key type (see module header).
 mod protected;
@@ -207,3 +209,6 @@ mod hardening_tests;
 
 #[cfg(test)]
 mod detached_tests;
+
+#[cfg(test)]
+mod subkeys_tests;

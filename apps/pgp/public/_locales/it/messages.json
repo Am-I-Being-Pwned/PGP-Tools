@@ -485,6 +485,9 @@
   "app_error_kdf_too_costly": {
     "message": "È protetto con impostazioni che richiedono più memoria o tempo di quanto questo browser possa usare in sicurezza, quindi la password non è stata provata. Proteggilo di nuovo con impostazioni più leggere nello strumento che l'ha creato, oppure aprilo lì."
   },
+  "app_error_key_changed": {
+    "message": "Questa chiave è cambiata durante la modifica. Non è stato salvato nulla; riprova."
+  },
   "app_error_key_expired": {
     "message": "Una chiave coinvolta in questa operazione è scaduta. Chiedi al proprietario una chiave aggiornata, poi importala."
   },
@@ -4115,6 +4118,218 @@
   },
   "shared_wrong_password": {
     "message": "Password errata."
+  },
+  "subkeys_actions_aria": {
+    "message": "Azioni sulla sottochiave",
+    "description": "Accessible name of the ••• menu button on one of your own key's subkey rows."
+  },
+  "subkeys_add_action": {
+    "message": "Aggiungi sottochiave",
+    "description": "Primary button on the Add encryption subkey page."
+  },
+  "subkeys_add_row": {
+    "message": "Aggiungi sottochiave",
+    "description": "Button at the end of your own key's subkey list."
+  },
+  "subkeys_add_title": {
+    "message": "Aggiungi sottochiave di cifratura",
+    "description": "Title of the page that adds an encryption subkey to your own key."
+  },
+  "subkeys_added_toast": {
+    "message": "Sottochiave aggiunta",
+    "description": "Toast after a subkey was added."
+  },
+  "subkeys_algo_hint_mlkem": {
+    "message": "Post-quantistico. Le app che non lo supportano ancora usano l'altra tua sottochiave di cifratura.",
+    "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_p384": {
+    "message": "Funziona con GnuPG 2.2 e successivi, OpenPGP.js e la maggior parte delle app attuali.",
+    "description": "Hint under the ECC P-384 algorithm option."
+  },
+  "subkeys_algo_hint_rsa": {
+    "message": "Solo per sistemi più vecchi. Lento e senza protezione post-quantistica.",
+    "description": "Hint under the RSA 4096 algorithm option."
+  },
+  "subkeys_algorithm_label": {
+    "message": "Algoritmo",
+    "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_expires_capped_hint": {
+    "message": "Una sottochiave smette di funzionare quando scade la chiave stessa ($date$), quindi non è possibile scegliere date successive.",
+    "description": "Hint under the calendar. $date$ is the primary key's expiry, a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_in_days_one": {
+    "message": "Scade tra $count$ giorno",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_in_days_other": {
+    "message": "Scade tra $count$ giorni",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_label": {
+    "message": "Scade",
+    "description": "Label above the subkey expiry choice."
+  },
+  "subkeys_expires_never": {
+    "message": "Mai",
+    "description": "Option: the subkey never expires on its own."
+  },
+  "subkeys_expires_never_hint": {
+    "message": "Smette comunque di funzionare quando scade la chiave stessa, il $date$. Prolungando la chiave si prolunga anche questa.",
+    "description": "Hint when Never is chosen but the primary key expires. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_on_date": {
+    "message": "In una data",
+    "description": "Option: the subkey expires on a date picked from the calendar."
+  },
+  "subkeys_expires_same_as_key": {
+    "message": "Come la chiave",
+    "description": "Button that sets the subkey's expiry to the primary key's expiry date."
+  },
+  "subkeys_expiry_action": {
+    "message": "Salva scadenza",
+    "description": "Primary button on the Change subkey expiry page."
+  },
+  "subkeys_expiry_title": {
+    "message": "Cambia la scadenza della sottochiave",
+    "description": "Title of the page that changes when one subkey expires."
+  },
+  "subkeys_expiry_toast": {
+    "message": "Scadenza della sottochiave cambiata",
+    "description": "Toast after a subkey's expiry was changed."
+  },
+  "subkeys_last_encryption_body": {
+    "message": "Dopo la revoca nessuno potrà più cifrare per questa chiave. Aggiungi prima una nuova sottochiave di cifratura, oppure sostituisci questa.",
+    "description": "Warning body when revoking the key's last working encryption subkey."
+  },
+  "subkeys_last_encryption_title": {
+    "message": "Questa è la tua unica sottochiave di cifratura",
+    "description": "Warning title when revoking the key's last working encryption subkey."
+  },
+  "subkeys_menu_expiry": {
+    "message": "Cambia scadenza…",
+    "description": "Subkey row menu item: opens the page to pick a new expiry date for this subkey."
+  },
+  "subkeys_menu_replace": {
+    "message": "Sostituisci con una nuova…",
+    "description": "Subkey row menu item: add a new encryption subkey and retire this one in the same step."
+  },
+  "subkeys_menu_revoke": {
+    "message": "Revoca…",
+    "description": "Subkey row menu item (destructive): permanently mark this subkey as unusable."
+  },
+  "subkeys_passkey_hint": {
+    "message": "Confermerai con la tua passkey.",
+    "description": "Shown on a subkey change for a passkey-protected key, above the confirm button."
+  },
+  "subkeys_password_label": {
+    "message": "Password della chiave",
+    "description": "Label above the password field that confirms a subkey change on a password-protected key."
+  },
+  "subkeys_pq_offer_action": {
+    "message": "Aggiungi sottochiave ML-KEM",
+    "description": "Button in the post-quantum offer: opens the Add subkey page."
+  },
+  "subkeys_pq_offer_body": {
+    "message": "Aggiunge una sottochiave ML-KEM-768 accanto a quella attuale. Le app che la supportano la usano; quelle più vecchie continuano a usare quella che hai.",
+    "description": "Body of the post-quantum offer on your own key."
+  },
+  "subkeys_pq_offer_dismiss": {
+    "message": "Non ora",
+    "description": "Button in the post-quantum offer: hides it for this key."
+  },
+  "subkeys_pq_offer_title": {
+    "message": "Aggiungi la cifratura post-quantistica",
+    "description": "Title of the offer shown on your own key when it has no ML-KEM (post-quantum) encryption subkey."
+  },
+  "subkeys_reason_compromised": {
+    "message": "Compromessa",
+    "description": "Revocation reason: someone else may have the secret key."
+  },
+  "subkeys_reason_hint_compromised": {
+    "message": "Nessuna delle firme che ha mai creato viene più considerata affidabile, perché qualcun altro potrebbe averle create.",
+    "description": "Hint for the Compromised revocation reason."
+  },
+  "subkeys_reason_hint_soft": {
+    "message": "Le firme create prima di oggi restano valide.",
+    "description": "Hint for the Replaced and Not used revocation reasons."
+  },
+  "subkeys_reason_label": {
+    "message": "Motivo",
+    "description": "Label above the revocation reason choice."
+  },
+  "subkeys_reason_retired": {
+    "message": "Non usata",
+    "description": "Revocation reason: the subkey is no longer used."
+  },
+  "subkeys_reason_superseded": {
+    "message": "Sostituita",
+    "description": "Revocation reason: the subkey was replaced by a newer one."
+  },
+  "subkeys_recommended": {
+    "message": "Consigliato",
+    "description": "Tag on the recommended algorithm."
+  },
+  "subkeys_replace_instead": {
+    "message": "Sostituisci invece",
+    "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
+  },
+  "subkeys_retire_hint": {
+    "message": "Contrassegna $algorithm$ …$id$ come sostituita. Potrai ancora decifrare i vecchi messaggi inviati a essa.",
+    "description": "Hint under the retire checkbox. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_retire_label": {
+    "message": "Ritira la sottochiave di cifratura attuale",
+    "description": "Checkbox on the Add subkey page: revoke the existing encryption subkey as replaced."
+  },
+  "subkeys_revoke_action": {
+    "message": "Revoca sottochiave",
+    "description": "Destructive button on the Revoke subkey page."
+  },
+  "subkeys_revoke_permanent": {
+    "message": "La revoca è definitiva. Chi ha già la tua chiave continua a cifrare per questa sottochiave finché non riceve la copia aggiornata. Potrai ancora decifrare i messaggi inviati a essa.",
+    "description": "Note on the Revoke subkey page."
+  },
+  "subkeys_revoke_title": {
+    "message": "Revoca sottochiave",
+    "description": "Title of the page that revokes one subkey."
+  },
+  "subkeys_revoked_toast": {
+    "message": "Sottochiave revocata",
+    "description": "Toast after a subkey was revoked."
+  },
+  "subkeys_share_update": {
+    "message": "Invia agli altri la tua chiave pubblica aggiornata.",
+    "description": "Second line of the toast after any subkey change."
   },
   "workspace_add_a_contact": {
     "message": "Aggiungi un contatto"

@@ -80,6 +80,8 @@ export interface PgpPreferences {
    *  their own salt/passkey/password keep their prompt
    *  (`lib/protection/vault-unlock.ts`). */
   unlockKeysOnOpen: boolean;
+  /** Own keys whose "Add post-quantum encryption" offer was dismissed. */
+  postQuantumOfferDismissed: string[];
 }
 
 /** Shipped defaults. Stored blobs are partial overlays on these, so newer
@@ -106,6 +108,7 @@ export const DEFAULT_PREFERENCES: PgpPreferences = {
   translationTargetLanguage: "en",
   defaultKeyId: null,
   unlockKeysOnOpen: false,
+  postQuantumOfferDismissed: [],
 };
 
 // -- bootstrap vs settings split --
@@ -162,6 +165,7 @@ const AUTO_LOCK_MINUTES: readonly number[] = [
 
 /** Generous over `RECENT_RECIPIENTS_CAP`: only a bound, not the policy. */
 const MAX_RECENT_RECIPIENTS = 50;
+export const MAX_DISMISSED_OFFERS = 200;
 
 /** An OpenPGP fingerprint/key id (hex) or OpenSSH `SHA256:` fingerprint. */
 function isKeyIdLike(v: unknown): v is string {
@@ -222,6 +226,13 @@ export function sanitizeSettings(
     o.recentRecipients.every(isKeyIdLike)
   ) {
     out.recentRecipients = [...o.recentRecipients];
+  }
+  if (
+    Array.isArray(o.postQuantumOfferDismissed) &&
+    o.postQuantumOfferDismissed.length <= MAX_DISMISSED_OFFERS &&
+    o.postQuantumOfferDismissed.every(isKeyIdLike)
+  ) {
+    out.postQuantumOfferDismissed = [...o.postQuantumOfferDismissed];
   }
   if (isLanguageTag(o.translationTargetLanguage)) {
     out.translationTargetLanguage = o.translationTargetLanguage;

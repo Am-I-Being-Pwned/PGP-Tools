@@ -1,0 +1,363 @@
+//! Subkey management on your own keys: add an encryption subkey, change a
+//! subkey's expiry, revoke one.
+//!
+//! Each export opens the sealed blob, applies one edit, and re-seals the
+//! result under the same credential in ONE call: the plaintext cert never
+//! reaches JS and never enters `KEY_STORE` (SECURITY.md §4). The new blob is
+//! bound to the same fingerprint, since the primary key never changes.
+
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use openpgp::cert::SubkeyRevocationBuilder;
+use openpgp::crypto::KeyPair;
+use openpgp::packet::key::{SecretParts, SubordinateRole};
+use openpgp::packet::signature::SignatureBuilder;
+use openpgp::packet::{Key, Packet};
+use openpgp::parse::Parse;
+use openpgp::types::{
+    HashAlgorithm, KeyFlags, PublicKeyAlgorithmSpecification, ReasonForRevocation,
+    RevocationStatus, SignatureType,
+};
+use openpgp::{Cert, Fingerprint};
+use sequoia_openpgp as openpgp;
+use serde::Deserialize;
+use wasm_bindgen::prelude::*;
+use zeroize::Zeroizing;
+
+use crate::{
+    armor_cert, extract_key_info, policy, protected, serialize_secret_cert, StrErr,
+    PASSKEY_AAD_PREFIX, PASSKEY_HKDF_INFO, PASSWORD_AAD_PREFIX,
+};
+
+#[derive(Deserialize, Debug)]
+#[serde(tag = "op", rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) enum SubkeyEdit {
+    /// A new transport + storage encryption subkey. `retire` revokes an
+    /// existing subkey as superseded in the same edit.
+    #[serde(rename_all = "camelCase")]
+    Add {
+        algorithm: NewSubkeyAlgorithm,
+        /// Unix seconds; `None` never expires.
+        expires_at: Option<u64>,
+        #[serde(default)]
+        retire: Option<String>,
+    },
+    #[serde(rename_all = "camelCase")]
+    Expiry {
+        fingerprint: String,
+        expires_at: Option<u64>,
+    },
+    #[serde(rename_all = "camelCase")]
+    Revoke {
+        fingerprint: String,
+        reason: RevokeReason,
+    },
+}
+
+#[derive(Deserialize, Debug, Clone, Copy)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum NewSubkeyAlgorithm {
+    Mlkem768,
+    P384,
+    Rsa4096,
+}
+
+#[derive(Deserialize, Debug, Clone, Copy)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum RevokeReason {
+    /// Soft: signatures made before the revocation stay valid.
+    Superseded,
+    /// Soft, as above.
+    Retired,
+    /// Hard: every signature the subkey ever made stops being trusted.
+    Compromised,
+}
+
+impl From<RevokeReason> for ReasonForRevocation {
+    fn from(r: RevokeReason) -> Self {
+        match r {
+            RevokeReason::Superseded => ReasonForRevocation::KeySuperseded,
+            RevokeReason::Retired => ReasonForRevocation::KeyRetired,
+            RevokeReason::Compromised => ReasonForRevocation::KeyCompromised,
+        }
+    }
+}
+
+fn primary_signer(cert: &Cert) -> Result<KeyPair, String> {
+    cert.primary_key()
+        .key()
+        .clone()
+        .parts_into_secret()
+        .and_then(|k| k.into_keypair())
+        .map_err(|_| "This key's primary secret key is not available, so its subkeys can't be changed".to_string())
+}
+
+/// A future expiry as a `SystemTime`; refuses the past so an edit can't
+/// silently expire a subkey.
+fn future_time(expires_at: Option<u64>, now: SystemTime) -> Result<Option<SystemTime>, String> {
+    let Some(secs) = expires_at else { return Ok(None) };
+    let t = UNIX_EPOCH + Duration::from_secs(secs);
+    if t <= now {
+        return Err("The expiry date must be in the future".to_string());
+    }
+    Ok(Some(t))
+}
+
+/// The one subkey (never the primary) with this full fingerprint.
+fn find_subkey(cert: &Cert, fingerprint: &str) -> Result<Key<openpgp::packet::key::PublicParts, SubordinateRole>, String> {
+    let fpr: Fingerprint = fingerprint.parse().map_err(|_| "Not a fingerprint".to_string())?;
+    cert.keys()
+        .subkeys()
+        .find(|ka| ka.key().fingerprint() == fpr)
+        .map(|ka| ka.key().clone())
+        .ok_or_else(|| "No such subkey on this key".to_string())
+}
+
+fn is_revoked(cert: &Cert, fpr: &Fingerprint) -> bool {
+    cert.keys().subkeys().any(|ka| {
+        ka.key().fingerprint() == *fpr
+            && matches!(ka.revocation_status(policy(), None), RevocationStatus::Revoked(_))
+    })
+}
+
+fn revoke_subkey(
+    cert: Cert,
+    signer: &mut KeyPair,
+    fingerprint: &str,
+    reason: RevokeReason,
+) -> Result<Cert, String> {
+    let subkey = find_subkey(&cert, fingerprint)?;
+    if is_revoked(&cert, &subkey.fingerprint()) {
+        return Err("This subkey is already revoked".to_string());
+    }
+    let sig = SubkeyRevocationBuilder::new()
+        .set_reason_for_revocation(reason.into(), b"")
+        .str_err()?
+        .build(signer, &cert, &subkey, HashAlgorithm::SHA512)
+        .str_err()?;
+    Ok(cert.insert_packets(sig).str_err()?.0)
+}
+
+fn add_encryption_subkey(
+    cert: Cert,
+    signer: &mut KeyPair,
+    algorithm: NewSubkeyAlgorithm,
+    expires_at: Option<SystemTime>,
+    now: SystemTime,
+) -> Result<Cert, String> {
+    // ML-KEM-768 is the only post-quantum algorithm RFC 9980 allows in a
+    // v4 key, and a v4 subkey can't be bound into a v6 cert.
+    if cert.primary_key().key().version() != 4 {
+        return Err("Subkeys can only be added to v4 keys".to_string());
+    }
+    let spec = match algorithm {
+        NewSubkeyAlgorithm::Mlkem768 => PublicKeyAlgorithmSpecification::mlkem768_x25519(),
+        NewSubkeyAlgorithm::P384 => PublicKeyAlgorithmSpecification::nistp384_for_encryption(),
+        NewSubkeyAlgorithm::Rsa4096 => PublicKeyAlgorithmSpecification::rsa(4096),
+    };
+    let mut subkey: Key<SecretParts, SubordinateRole> =
+        spec.generate_key(openpgp::Profile::RFC4880).str_err()?.role_into_subordinate();
+    subkey.set_creation_time(now).str_err()?;
+    let validity = expires_at
+        .map(|t| t.duration_since(now).map_err(|_| "The expiry date must be in the future".to_string()))
+        .transpose()?;
+    let binding = SignatureBuilder::new(SignatureType::SubkeyBinding)
+        .set_hash_algo(HashAlgorithm::SHA512)
+        .set_signature_creation_time(now)
+        .str_err()?
+        .set_key_flags(KeyFlags::empty().set_transport_encryption().set_storage_encryption())
+        .str_err()?
+        .set_key_validity_period(validity)
+        .str_err()?;
+    let binding = subkey.bind(signer, &cert, binding).str_err()?;
+    Ok(cert.insert_packets([Packet::from(subkey), binding.into()]).str_err()?.0)
+}
+
+fn set_subkey_expiry(
+    cert: Cert,
+    signer: &mut KeyPair,
+    fingerprint: &str,
+    expires_at: Option<SystemTime>,
+) -> Result<Cert, String> {
+    let target = find_subkey(&cert, fingerprint)?.fingerprint();
+    if is_revoked(&cert, &target) {
+        return Err("A revoked subkey can't be given a new expiry".to_string());
+    }
+    let sigs = {
+        let vc = cert.with_policy(policy(), None).str_err()?;
+        let ka = vc
+            .keys()
+            .subkeys()
+            .find(|ka| ka.key().fingerprint() == target)
+            .ok_or("This subkey isn't valid under the current policy")?;
+        // Sequoia signs at its own clock, in whole seconds: a second edit in
+        // the same second would tie with the first and either could win.
+        let latest = ka.binding_signature().signature_creation_time();
+        if latest.is_some_and(|t| t >= openpgp::types::Timestamp::now().into()) {
+            return Err("This subkey was just changed. Wait a moment and try again".to_string());
+        }
+        // A signing-capable subkey also signs its new back-signature.
+        let mut sub_signer = if ka.for_signing() || ka.for_certification() || ka.for_authentication() {
+            Some(
+                ka.key()
+                    .clone()
+                    .parts_into_secret()
+                    .and_then(|k| k.into_keypair())
+                    .map_err(|_| "This subkey's secret key is not available".to_string())?,
+            )
+        } else {
+            None
+        };
+        ka.set_expiration_time(
+            signer,
+            sub_signer.as_mut().map(|s| s as &mut dyn openpgp::crypto::Signer),
+            expires_at,
+        )
+        .str_err()?
+    };
+    Ok(cert.insert_packets(sigs).str_err()?.0)
+}
+
+/// Apply one edit as of `now`. Pure: no store, no seal.
+pub(crate) fn apply_subkey_edit(cert: Cert, edit: SubkeyEdit, now: SystemTime) -> Result<Cert, String> {
+    let mut signer = primary_signer(&cert)?;
+    match edit {
+        SubkeyEdit::Add { algorithm, expires_at, retire } => {
+            let expires = future_time(expires_at, now)?;
+            // Check the retiree first, so a bad fingerprint costs no keygen.
+            if let Some(fpr) = retire.as_deref() {
+                let sub = find_subkey(&cert, fpr)?;
+                if is_revoked(&cert, &sub.fingerprint()) {
+                    return Err("This subkey is already revoked".to_string());
+                }
+            }
+            let cert = add_encryption_subkey(cert, &mut signer, algorithm, expires, now)?;
+            match retire {
+                Some(fpr) => revoke_subkey(cert, &mut signer, &fpr, RevokeReason::Superseded),
+                None => Ok(cert),
+            }
+        }
+        SubkeyEdit::Expiry { fingerprint, expires_at } => {
+            let expires = future_time(expires_at, now)?;
+            set_subkey_expiry(cert, &mut signer, &fingerprint, expires)
+        }
+        SubkeyEdit::Revoke { fingerprint, reason } => revoke_subkey(cert, &mut signer, &fingerprint, reason),
+    }
+}
+
+/// Parse the opened plaintext, apply the edit, and return the edited cert.
+/// The plaintext buffer is wiped as soon as it is parsed.
+fn open_and_edit(plaintext: Zeroizing<Vec<u8>>, key_id: &str, edit_json: &str) -> Result<Cert, String> {
+    let edit: SubkeyEdit = serde_json::from_str(edit_json).str_err()?;
+    let parsed = Cert::from_bytes(&*plaintext).str_err();
+    drop(plaintext);
+    let cert = parsed?;
+    // The AAD already bound the blob to `key_id`; this keeps a future
+    // caller from re-sealing a different key under it.
+    if cert.fingerprint().to_hex() != key_id.to_uppercase() {
+        return Err("The sealed key does not match this keyring entry".to_string());
+    }
+    // `SystemTime::now()` panics on wasm32; Sequoia's clock reads JS time,
+    // whole seconds as packets store them.
+    apply_subkey_edit(cert, edit, openpgp::types::Timestamp::now().into())
+}
+
+fn edit_result(cert: &Cert, blob: &[u8]) -> Result<Vec<u8>, String> {
+    let meta = serde_json::json!({
+        "keyId": cert.fingerprint().to_hex(),
+        "publicKeyArmored": armor_cert(cert, false)?,
+        "keyInfo": extract_key_info(cert, true),
+    });
+    Ok(protected::pack_meta_blob(&meta.to_string(), blob))
+}
+
+/// Edit a password-sealed key and re-seal it under the same password with
+/// a fresh salt and IV.
+///
+/// Returns `[u32_le json_len][{"keyId","publicKeyArmored","keyInfo"}][16 salt][12 iv][ct]`.
+///
+/// @secret-handling
+///   in:  `password` (owned, zeroized here)
+///   out: ciphertext + public cert only
+#[wasm_bindgen(js_name = "editKeyWithPassword")]
+#[allow(clippy::too_many_arguments)] // flat wasm ABI, as unlockWithPassword
+pub fn edit_key_with_password(
+    ciphertext: &[u8],
+    iv: &[u8],
+    salt: &[u8],
+    key_id: &str,
+    password: Vec<u8>,
+    memory_kib: u32,
+    iterations: u32,
+    parallelism: u32,
+    edit_json: &str,
+) -> Result<Vec<u8>, String> {
+    let password = Zeroizing::new(password);
+    let plaintext = protected::open_with_password(
+        ciphertext,
+        iv,
+        salt,
+        key_id,
+        PASSWORD_AAD_PREFIX,
+        &password,
+        memory_kib,
+        iterations,
+        parallelism,
+    )?;
+    let cert = open_and_edit(plaintext, key_id, edit_json)?;
+    let sealed = serialize_secret_cert(&cert)?;
+    let blob = protected::seal_with_password(
+        &sealed,
+        &cert.fingerprint().to_hex(),
+        PASSWORD_AAD_PREFIX,
+        &password,
+        memory_kib,
+        iterations,
+        parallelism,
+    )?;
+    edit_result(&cert, &blob)
+}
+
+/// Edit a passkey-sealed key and re-seal it under the same PRF output with
+/// a fresh `new_stored_secret`, so the AES key changes too.
+///
+/// Returns `[u32_le json_len][{"keyId","publicKeyArmored","keyInfo"}][12 iv][ct]`.
+///
+/// @secret-handling
+///   in:  `prf_output` (owned, zeroized here); stored secrets are HKDF salts
+///   out: ciphertext + public cert only
+#[wasm_bindgen(js_name = "editKeyWithPrf")]
+pub fn edit_key_with_prf(
+    ciphertext: &[u8],
+    iv: &[u8],
+    prf_output: Vec<u8>,
+    stored_secret: Vec<u8>,
+    key_id: &str,
+    new_stored_secret: Vec<u8>,
+    edit_json: &str,
+) -> Result<Vec<u8>, String> {
+    let prf_output = Zeroizing::new(prf_output);
+    // HKDF salts, not secrets; wiped anyway, as unlock_with_prf does.
+    let stored_secret = Zeroizing::new(stored_secret);
+    let new_stored_secret = Zeroizing::new(new_stored_secret);
+    let plaintext = protected::open_with_prf(
+        ciphertext,
+        iv,
+        key_id,
+        PASSKEY_AAD_PREFIX,
+        PASSKEY_HKDF_INFO,
+        &prf_output,
+        &stored_secret,
+    )?;
+    let cert = open_and_edit(plaintext, key_id, edit_json)?;
+    let sealed = serialize_secret_cert(&cert)?;
+    let blob = protected::seal_with_prf(
+        &sealed,
+        &cert.fingerprint().to_hex(),
+        PASSKEY_AAD_PREFIX,
+        PASSKEY_HKDF_INFO,
+        &prf_output,
+        &new_stored_secret,
+    )?;
+    edit_result(&cert, &blob)
+}

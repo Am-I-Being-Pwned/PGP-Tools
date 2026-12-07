@@ -328,5 +328,8 @@
   },
   "app_error_detached_needs_file": {
     "message": "Il s'agit d'une signature séparée, qui porte sur un autre fichier. Pour la vérifier, ajoutez le fichier et sa signature ensemble."
+  },
+  "app_error_key_changed": {
+    "message": "Cette clé a changé pendant que vous la modifiiez. Rien n'a été enregistré ; réessayez."
   }
 }

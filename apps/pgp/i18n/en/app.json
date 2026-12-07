@@ -438,5 +438,9 @@
   "app_error_detached_needs_file": {
     "message": "This is a detached signature, which covers a separate file. To check it, add the file and its signature together.",
     "description": "User-facing error: the user tried to verify a detached signature (a signature over a separate file) on its own. They need to add the signed file and the signature together in Verify."
+  },
+  "app_error_key_changed": {
+    "message": "This key changed while it was being edited. Nothing was saved; try again.",
+    "description": "Error when a subkey edit finds the stored key was changed by something else meanwhile."
   }
 }

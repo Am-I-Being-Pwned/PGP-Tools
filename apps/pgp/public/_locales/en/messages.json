@@ -600,6 +600,10 @@
     "message": "This is protected with settings that need more memory or time than this browser can safely spend, so your password wasn't tried. Re-protect it with lighter settings in the tool that made it, or open it there.",
     "description": "User-facing error: a key or password-encrypted message uses Argon2 settings above this app's safety limit, so the password was never tried. Shown instead of a wrong-password error."
   },
+  "app_error_key_changed": {
+    "message": "This key changed while it was being edited. Nothing was saved; try again.",
+    "description": "Error when a subkey edit finds the stored key was changed by something else meanwhile."
+  },
   "app_error_key_expired": {
     "message": "A key involved in this operation has expired. Ask the key's owner for an updated key, then import it.",
     "description": "User-facing error: a recipient or signer key has passed its expiry date."
@@ -5049,6 +5053,218 @@
   "shared_wrong_password": {
     "message": "Wrong password.",
     "description": "Vault unlock screen error"
+  },
+  "subkeys_actions_aria": {
+    "message": "Subkey actions",
+    "description": "Accessible name of the ••• menu button on one of your own key's subkey rows."
+  },
+  "subkeys_add_action": {
+    "message": "Add subkey",
+    "description": "Primary button on the Add encryption subkey page."
+  },
+  "subkeys_add_row": {
+    "message": "Add subkey",
+    "description": "Button at the end of your own key's subkey list."
+  },
+  "subkeys_add_title": {
+    "message": "Add encryption subkey",
+    "description": "Title of the page that adds an encryption subkey to your own key."
+  },
+  "subkeys_added_toast": {
+    "message": "Subkey added",
+    "description": "Toast after a subkey was added."
+  },
+  "subkeys_algo_hint_mlkem": {
+    "message": "Post-quantum. Apps that don't support it yet use your other encryption subkey.",
+    "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_p384": {
+    "message": "Works with GnuPG 2.2 and later, OpenPGP.js, and most current apps.",
+    "description": "Hint under the ECC P-384 algorithm option."
+  },
+  "subkeys_algo_hint_rsa": {
+    "message": "Older systems only. Slow, with no post-quantum protection.",
+    "description": "Hint under the RSA 4096 algorithm option."
+  },
+  "subkeys_algorithm_label": {
+    "message": "Algorithm",
+    "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_expires_capped_hint": {
+    "message": "A subkey stops working when the key itself expires ($date$), so later dates can't be picked.",
+    "description": "Hint under the calendar. $date$ is the primary key's expiry, a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_in_days_one": {
+    "message": "Expires in $count$ day",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_in_days_other": {
+    "message": "Expires in $count$ days",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_label": {
+    "message": "Expires",
+    "description": "Label above the subkey expiry choice."
+  },
+  "subkeys_expires_never": {
+    "message": "Never",
+    "description": "Option: the subkey never expires on its own."
+  },
+  "subkeys_expires_never_hint": {
+    "message": "It still stops when the key itself expires, $date$. Extending the key extends this too.",
+    "description": "Hint when Never is chosen but the primary key expires. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_on_date": {
+    "message": "On a date",
+    "description": "Option: the subkey expires on a date picked from the calendar."
+  },
+  "subkeys_expires_same_as_key": {
+    "message": "Same as the key",
+    "description": "Button that sets the subkey's expiry to the primary key's expiry date."
+  },
+  "subkeys_expiry_action": {
+    "message": "Save expiry",
+    "description": "Primary button on the Change subkey expiry page."
+  },
+  "subkeys_expiry_title": {
+    "message": "Change subkey expiry",
+    "description": "Title of the page that changes when one subkey expires."
+  },
+  "subkeys_expiry_toast": {
+    "message": "Subkey expiry changed",
+    "description": "Toast after a subkey's expiry was changed."
+  },
+  "subkeys_last_encryption_body": {
+    "message": "After revoking it, nobody can encrypt to this key. Add a new encryption subkey first, or replace this one instead.",
+    "description": "Warning body when revoking the key's last working encryption subkey."
+  },
+  "subkeys_last_encryption_title": {
+    "message": "This is your only encryption subkey",
+    "description": "Warning title when revoking the key's last working encryption subkey."
+  },
+  "subkeys_menu_expiry": {
+    "message": "Change expiry…",
+    "description": "Subkey row menu item: opens the page to pick a new expiry date for this subkey."
+  },
+  "subkeys_menu_replace": {
+    "message": "Replace with a new one…",
+    "description": "Subkey row menu item: add a new encryption subkey and retire this one in the same step."
+  },
+  "subkeys_menu_revoke": {
+    "message": "Revoke…",
+    "description": "Subkey row menu item (destructive): permanently mark this subkey as unusable."
+  },
+  "subkeys_passkey_hint": {
+    "message": "You'll confirm with your passkey.",
+    "description": "Shown on a subkey change for a passkey-protected key, above the confirm button."
+  },
+  "subkeys_password_label": {
+    "message": "Key password",
+    "description": "Label above the password field that confirms a subkey change on a password-protected key."
+  },
+  "subkeys_pq_offer_action": {
+    "message": "Add ML-KEM subkey",
+    "description": "Button in the post-quantum offer: opens the Add subkey page."
+  },
+  "subkeys_pq_offer_body": {
+    "message": "Adds an ML-KEM-768 subkey beside your current one. Apps that support it use it; older apps keep using the one you have.",
+    "description": "Body of the post-quantum offer on your own key."
+  },
+  "subkeys_pq_offer_dismiss": {
+    "message": "Not now",
+    "description": "Button in the post-quantum offer: hides it for this key."
+  },
+  "subkeys_pq_offer_title": {
+    "message": "Add post-quantum encryption",
+    "description": "Title of the offer shown on your own key when it has no ML-KEM (post-quantum) encryption subkey."
+  },
+  "subkeys_reason_compromised": {
+    "message": "Compromised",
+    "description": "Revocation reason: someone else may have the secret key."
+  },
+  "subkeys_reason_hint_compromised": {
+    "message": "Every signature it ever made stops being trusted, since someone else may have made them.",
+    "description": "Hint for the Compromised revocation reason."
+  },
+  "subkeys_reason_hint_soft": {
+    "message": "Signatures it made before today stay valid.",
+    "description": "Hint for the Replaced and Not used revocation reasons."
+  },
+  "subkeys_reason_label": {
+    "message": "Why",
+    "description": "Label above the revocation reason choice."
+  },
+  "subkeys_reason_retired": {
+    "message": "Not used",
+    "description": "Revocation reason: the subkey is no longer used."
+  },
+  "subkeys_reason_superseded": {
+    "message": "Replaced",
+    "description": "Revocation reason: the subkey was replaced by a newer one."
+  },
+  "subkeys_recommended": {
+    "message": "Recommended",
+    "description": "Tag on the recommended algorithm."
+  },
+  "subkeys_replace_instead": {
+    "message": "Replace instead",
+    "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
+  },
+  "subkeys_retire_hint": {
+    "message": "Marks $algorithm$ …$id$ as replaced. You can still decrypt old messages sent to it.",
+    "description": "Hint under the retire checkbox. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_retire_label": {
+    "message": "Retire the current encryption subkey",
+    "description": "Checkbox on the Add subkey page: revoke the existing encryption subkey as replaced."
+  },
+  "subkeys_revoke_action": {
+    "message": "Revoke subkey",
+    "description": "Destructive button on the Revoke subkey page."
+  },
+  "subkeys_revoke_permanent": {
+    "message": "Revoking is permanent. People who already have your key keep encrypting to this subkey until they get the updated copy. You can still decrypt messages sent to it.",
+    "description": "Note on the Revoke subkey page."
+  },
+  "subkeys_revoke_title": {
+    "message": "Revoke subkey",
+    "description": "Title of the page that revokes one subkey."
+  },
+  "subkeys_revoked_toast": {
+    "message": "Subkey revoked",
+    "description": "Toast after a subkey was revoked."
+  },
+  "subkeys_share_update": {
+    "message": "Send people your updated public key.",
+    "description": "Second line of the toast after any subkey change."
   },
   "workspace_add_a_contact": {
     "message": "Add a contact",

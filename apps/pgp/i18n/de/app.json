@@ -266,5 +266,8 @@
   },
   "app_error_detached_needs_file": {
     "message": "Dies ist eine separate Signatur für eine eigene Datei. Um sie zu prüfen, fügen Sie die Datei und ihre Signatur zusammen hinzu."
+  },
+  "app_error_key_changed": {
+    "message": "Dieser Schlüssel wurde während der Bearbeitung geändert. Es wurde nichts gespeichert; versuchen Sie es erneut."
   }
 }

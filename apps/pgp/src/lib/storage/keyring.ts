@@ -186,6 +186,44 @@ export async function replaceKeyProtection(
   );
 }
 
+/** What a subkey edit replaces: the public cert and the re-sealed secret. */
+export type KeyMaterialParts = Pick<
+  ProtectedKeyBlob,
+  "publicKeyArmored" | "protection" | "encryptedPrivateKey" | "iv"
+>;
+
+/**
+ * Store an edited cert. `expectedCiphertext` is the sealed key the edit
+ * started from: if the entry moved on meanwhile (another edit, a re-seal),
+ * writing would drop that change, so this refuses instead.
+ */
+export async function replaceKeyMaterial(
+  keyId: string,
+  expectedCiphertext: string,
+  parts: KeyMaterialParts,
+): Promise<void> {
+  await keyringStore.update(
+    keyId,
+    (key) => {
+      if (key.encryptedPrivateKey !== expectedCiphertext) {
+        throw new AppError(
+          "key-changed",
+          "This key changed while it was being edited. Try again.",
+        );
+      }
+      key.publicKeyArmored = parts.publicKeyArmored;
+      key.protection = parts.protection;
+      key.encryptedPrivateKey = parts.encryptedPrivateKey;
+      key.iv = parts.iv;
+    },
+    {
+      onMissing: (id) => {
+        throw new AppError("key-not-found", `Key ${id} is not in the keyring`);
+      },
+    },
+  );
+}
+
 /** Backfill an imported key's revocation certificate. Overwriting is
  *  harmless: every minted revocation cert stays valid. */
 export async function updateRevocationCertificate(

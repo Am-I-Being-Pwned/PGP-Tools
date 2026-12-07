@@ -33,6 +33,7 @@ function fullPrefs(overrides: Partial<PgpPreferences> = {}): PgpPreferences {
     translationTargetLanguage: "en",
     defaultKeyId: null,
     unlockKeysOnOpen: false,
+    postQuantumOfferDismissed: [],
     ...overrides,
   };
 }

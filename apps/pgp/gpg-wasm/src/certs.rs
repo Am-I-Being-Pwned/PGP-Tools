@@ -399,6 +399,11 @@ pub fn parse_key_details(armored: &str) -> Result<String, String> {
 
     // A subkey can't outlive its cert: a revoked or expired primary kills every
     // subkey even if its own binding looks clean.
+    // The primary's own expiry, the latest a subkey can live (`None`: never).
+    let primary_expiry = cert
+        .with_policy(policy(), None)
+        .ok()
+        .and_then(|vc| vc.primary_key().key_expiration_time());
     let (cert_revoked_reason, cert_expiry_if_expired) = match cert.with_policy(policy(), None) {
         Ok(vc) => {
             let revoked = verified_revocation_reason(&vc.revocation_status());
@@ -443,7 +448,16 @@ pub fn parse_key_details(armored: &str) -> Result<String, String> {
                     flags.for_transport_encryption() || flags.for_storage_encryption();
                 detail.can_certify = flags.for_certification();
                 detail.can_authenticate = flags.for_authentication();
-                detail.expires_at = vka.key_expiration_time().map(system_time_to_millis);
+                // A subkey dies with its primary, so show the earlier date.
+                // Sequoia also reads a subkey with no expiry of its own as
+                // creation + the primary's period, past the primary's end.
+                let own_expiry = vka.key_expiration_time();
+                let effective = match (own_expiry, primary_expiry) {
+                    (Some(own), Some(p)) if !is_primary => Some(own.min(p)),
+                    (None, Some(p)) if !is_primary => Some(p),
+                    (own, _) => own,
+                };
+                detail.expires_at = effective.map(system_time_to_millis);
 
                 if let Some(reason) = verified_revocation_reason(&vka.revocation_status()) {
                     detail.status = "revoked".to_string();

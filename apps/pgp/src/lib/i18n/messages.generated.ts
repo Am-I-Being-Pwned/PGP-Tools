@@ -110,6 +110,7 @@ export interface MessageArgs {
   "app_error_crx_unsigned": undefined;
   "app_error_detached_needs_file": undefined;
   "app_error_kdf_too_costly": undefined;
+  "app_error_key_changed": undefined;
   "app_error_key_expired": undefined;
   "app_error_key_locked": undefined;
   "app_error_key_not_found": undefined;
@@ -811,6 +812,50 @@ export interface MessageArgs {
   "shared_unlock_with_vault_title": undefined;
   "shared_unlocking": undefined;
   "shared_wrong_password": undefined;
+  "subkeys_actions_aria": undefined;
+  "subkeys_add_action": undefined;
+  "subkeys_add_row": undefined;
+  "subkeys_add_title": undefined;
+  "subkeys_added_toast": undefined;
+  "subkeys_algo_hint_mlkem": undefined;
+  "subkeys_algo_hint_p384": undefined;
+  "subkeys_algo_hint_rsa": undefined;
+  "subkeys_algorithm_label": undefined;
+  "subkeys_expires_capped_hint": { date: string | number };
+  "subkeys_expires_label": undefined;
+  "subkeys_expires_never": undefined;
+  "subkeys_expires_never_hint": { date: string | number };
+  "subkeys_expires_on_date": undefined;
+  "subkeys_expires_same_as_key": undefined;
+  "subkeys_expiry_action": undefined;
+  "subkeys_expiry_title": undefined;
+  "subkeys_expiry_toast": undefined;
+  "subkeys_last_encryption_body": undefined;
+  "subkeys_last_encryption_title": undefined;
+  "subkeys_menu_expiry": undefined;
+  "subkeys_menu_replace": undefined;
+  "subkeys_menu_revoke": undefined;
+  "subkeys_passkey_hint": undefined;
+  "subkeys_password_label": undefined;
+  "subkeys_pq_offer_action": undefined;
+  "subkeys_pq_offer_body": undefined;
+  "subkeys_pq_offer_dismiss": undefined;
+  "subkeys_pq_offer_title": undefined;
+  "subkeys_reason_compromised": undefined;
+  "subkeys_reason_hint_compromised": undefined;
+  "subkeys_reason_hint_soft": undefined;
+  "subkeys_reason_label": undefined;
+  "subkeys_reason_retired": undefined;
+  "subkeys_reason_superseded": undefined;
+  "subkeys_recommended": undefined;
+  "subkeys_replace_instead": undefined;
+  "subkeys_retire_hint": { algorithm: string | number; id: string | number };
+  "subkeys_retire_label": undefined;
+  "subkeys_revoke_action": undefined;
+  "subkeys_revoke_permanent": undefined;
+  "subkeys_revoke_title": undefined;
+  "subkeys_revoked_toast": undefined;
+  "subkeys_share_update": undefined;
   "workspace_add_a_contact": undefined;
   "workspace_age_message_note": undefined;
   "workspace_also_signed_by": { names: string | number };
@@ -1058,6 +1103,7 @@ export interface PluralArgs {
   "settings_import_submit": undefined;
   "settings_import_unlock_intro": { encrypted: string | number };
   "shared_minutes": undefined;
+  "subkeys_expires_in_days": undefined;
   "workspace_char_count": undefined;
   "workspace_files_decrypted": { size: string | number };
   "workspace_files_encrypted": { size: string | number };
@@ -1303,6 +1349,11 @@ export const PLACEHOLDER_ORDER: Readonly<Partial<Record<string, readonly string[
   "shared_minutes_one": ["count"],
   "shared_minutes_other": ["count"],
   "shared_preset_applied": ["title"],
+  "subkeys_expires_capped_hint": ["date"],
+  "subkeys_expires_in_days_one": ["count"],
+  "subkeys_expires_in_days_other": ["count"],
+  "subkeys_expires_never_hint": ["date"],
+  "subkeys_retire_hint": ["algorithm","id"],
   "workspace_also_signed_by": ["names"],
   "workspace_char_count_one": ["count"],
   "workspace_char_count_other": ["count"],
