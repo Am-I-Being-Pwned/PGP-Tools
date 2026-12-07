@@ -355,5 +355,14 @@
   },
   "keygen_prf_unsupported_chrome": {
     "message": "Chrome プロファイルのパスキーは PRF に対応していない場合があります。Google パスワード マネージャーまたは外部のキーをお試しください。"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "耐量子"
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "ML-DSA-65 で署名し、ML-KEM-768 で受信します。どちらも量子コンピュータへの耐性を目的としています。メッセージがその強度を持つのは、すべての受信者の鍵が同様の場合だけです。公開鍵は約 30 KB です。"
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "新しい鍵形式です。GnuPG や多くのアプリはまだインポートできないため、それらの利用者はあなた宛てに暗号化したり署名を検証したりできません。あなたから相手への暗号化は従来どおり使えます。"
   }
 }

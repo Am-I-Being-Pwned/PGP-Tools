@@ -44,46 +44,72 @@ pub struct GenerateKeyOptions {
     pub expires_in: Option<u64>,
 }
 
+/// `Name (comment) <email>`, as GnuPG writes a user ID. An empty or
+/// whitespace-only email is absent.
+pub(crate) fn format_userid(name: &str, email: Option<&str>, comment: Option<&str>) -> String {
+    let mut userid = name.to_string();
+    if let Some(comment) = comment {
+        userid = format!("{} ({})", userid, comment);
+    }
+    if let Some(email) = email.map(str::trim).filter(|e| !e.is_empty()) {
+        userid = format!("{} <{}>", userid, email);
+    }
+    userid
+}
+
 /// Build a new cert + its armored revocation cert from `GenerateKeyOptions` JSON.
 pub(crate) fn build_cert_from_options(
     options_json: &str,
 ) -> Result<(openpgp::Cert, String), String> {
     let opts: GenerateKeyOptions = serde_json::from_str(options_json).str_err()?;
 
-    let mut userid = opts.name.clone();
-    if let Some(ref comment) = opts.comment {
-        userid = format!("{} ({})", userid, comment);
-    }
-    if let Some(email) = opts
-        .email
-        .as_deref()
-        .map(str::trim)
-        .filter(|e| !e.is_empty())
-    {
-        userid = format!("{} <{}>", userid, email);
-    }
-
-    let mut builder = CertBuilder::new()
-        .add_userid(userid)
-        .add_signing_subkey()
-        .add_transport_encryption_subkey()
-        .add_storage_encryption_subkey();
-
-    // Default: P-384, the classical curve that holds up best in the 2026
-    // guidance, for signing and for senders without post-quantum support
-    // (GnuPG, OpenPGP.js), plus an ML-KEM-768+X25519 subkey that `encrypt`
-    // prefers. Both stay v4: ML-KEM-1024 and ML-DSA require v6 keys, which
-    // GnuPG can't import. "pq" (the old ML-KEM-only option) maps here too.
-    let rsa = opts.key_type.as_deref() == Some("rsa");
-    builder = builder.set_cipher_suite(if rsa { CipherSuite::RSA4k } else { CipherSuite::P384 });
+    let userid = format_userid(&opts.name, opts.email.as_deref(), opts.comment.as_deref());
 
     let validity = opts.expires_in.filter(|&s| s > 0).map(Duration::from_secs);
-    if let Some(validity) = validity {
-        builder = builder.set_validity_period(validity);
-    }
+    let (cert, revocation) = match opts.key_type.as_deref() {
+        // Post-quantum: a v6 key, ML-DSA-65+Ed25519 for certifying and
+        // signing, one ML-KEM-768+X25519 subkey for encryption. GnuPG
+        // can't import v6, so it's opt-in.
+        Some("pqc") => {
+            let mut builder = CertBuilder::new()
+                .set_profile(openpgp::Profile::RFC9580)
+                .str_err()?
+                .set_cipher_suite(CipherSuite::MLDSA65_Ed25519)
+                .add_userid(userid)
+                .add_signing_subkey()
+                .add_subkey(
+                    KeyFlags::empty().set_transport_encryption().set_storage_encryption(),
+                    None,
+                    None,
+                );
+            if let Some(validity) = validity {
+                builder = builder.set_validity_period(validity);
+            }
+            builder.generate().str_err()?
+        }
+        key_type => {
+            let mut builder = CertBuilder::new()
+                .add_userid(userid)
+                .add_signing_subkey()
+                .add_transport_encryption_subkey()
+                .add_storage_encryption_subkey();
 
-    let (cert, revocation) = builder.generate().str_err()?;
-    let cert = if rsa { cert } else { add_post_quantum_subkey(cert, validity)? };
+            // Default: P-384, the classical curve that holds up best in the
+            // 2026 guidance, for signing and for senders without post-quantum
+            // support (GnuPG, OpenPGP.js), plus an ML-KEM-768+X25519 subkey
+            // that `encrypt` prefers. Both stay v4 for GnuPG. "pq" (the old
+            // ML-KEM-only option) maps here too.
+            let rsa = key_type == Some("rsa");
+            builder = builder
+                .set_cipher_suite(if rsa { CipherSuite::RSA4k } else { CipherSuite::P384 });
+            if let Some(validity) = validity {
+                builder = builder.set_validity_period(validity);
+            }
+            let (cert, revocation) = builder.generate().str_err()?;
+            let cert = if rsa { cert } else { add_post_quantum_subkey(cert, validity)? };
+            (cert, revocation)
+        }
+    };
 
     let rev_packet: openpgp::Packet = revocation.into();
     let mut rev_buf = Vec::with_capacity(rev_packet.serialized_len() + 256);
@@ -323,3 +349,141 @@ pub(crate) const PASSKEY_AAD_PREFIX: &str = "gpg-tools:passkey:";
 /// HKDF info for the PRF-derived OpenPGP key. Distinct from crx.rs's: one
 /// PRF output must never derive the same key for two key types.
 pub(crate) const PASSKEY_HKDF_INFO: &[u8] = b"gpg-tools-prf-v1";
+
+// ---- Change protection ----
+// Open a sealed key under its current credential and seal it under a new
+// one in ONE call: the plaintext never reaches JS or `KEY_STORE`. The new
+// credential is a password OR a PRF output (exactly one non-empty), with
+// a fresh stored secret for a PRF.
+
+/// Re-seal opened plaintext under the new credential ->
+/// `[u32_le json_len][{"keyId"}][blob]`, blob as the matching protect export.
+#[allow(clippy::too_many_arguments)]
+fn reseal_plaintext(
+    plaintext: Zeroizing<Vec<u8>>,
+    key_id: &str,
+    new_password: &[u8],
+    new_prf_output: &[u8],
+    new_stored_secret: &[u8],
+    memory_kib: u32,
+    iterations: u32,
+    parallelism: u32,
+) -> Result<Vec<u8>, String> {
+    let parsed = openpgp::Cert::from_bytes(&*plaintext).str_err();
+    drop(plaintext);
+    let cert = parsed?;
+    if cert.fingerprint().to_hex() != key_id.to_uppercase() {
+        return Err("The sealed key does not match this keyring entry".to_string());
+    }
+    if cert.keys().secret().next().is_none() {
+        return Err("Decrypted data is not a private key".to_string());
+    }
+    let blob = match (new_password.is_empty(), new_prf_output.is_empty()) {
+        (false, true) => {
+            encrypt_cert_with_password(&cert, new_password, memory_kib, iterations, parallelism)?
+        }
+        (true, false) => {
+            if new_stored_secret.is_empty() {
+                return Err("A new passkey seal needs a fresh stored secret".to_string());
+            }
+            encrypt_cert_with_prf(&cert, new_prf_output, new_stored_secret)?
+        }
+        _ => return Err("Give exactly one new password or passkey".to_string()),
+    };
+    let meta = serde_json::json!({ "keyId": cert.fingerprint().to_hex() });
+    Ok(protected::pack_meta_blob(&meta.to_string(), &blob))
+}
+
+/// Change a password-sealed key's protection (new password, or passkey).
+///
+/// @secret-handling
+///   in:  `password`, `new_password`, `new_prf_output` (owned, zeroized here)
+///   out: ciphertext + public fingerprint only
+#[wasm_bindgen(js_name = "rekeyFromPassword")]
+#[allow(clippy::too_many_arguments)] // flat wasm ABI
+pub fn rekey_from_password(
+    ciphertext: &[u8],
+    iv: &[u8],
+    salt: &[u8],
+    key_id: &str,
+    password: Vec<u8>,
+    new_password: Vec<u8>,
+    new_prf_output: Vec<u8>,
+    new_stored_secret: Vec<u8>,
+    memory_kib: u32,
+    iterations: u32,
+    parallelism: u32,
+) -> Result<Vec<u8>, String> {
+    let password = Zeroizing::new(password);
+    let new_password = Zeroizing::new(new_password);
+    let new_prf_output = Zeroizing::new(new_prf_output);
+    let new_stored_secret = Zeroizing::new(new_stored_secret);
+    let plaintext = protected::open_with_password(
+        ciphertext,
+        iv,
+        salt,
+        key_id,
+        PASSWORD_AAD_PREFIX,
+        &password,
+        memory_kib,
+        iterations,
+        parallelism,
+    )?;
+    reseal_plaintext(
+        plaintext,
+        key_id,
+        &new_password,
+        &new_prf_output,
+        &new_stored_secret,
+        memory_kib,
+        iterations,
+        parallelism,
+    )
+}
+
+/// Change a passkey-sealed key's protection (password, or another passkey).
+///
+/// @secret-handling
+///   in:  `prf_output`, `new_password`, `new_prf_output` (owned, zeroized
+///        here); stored secrets are HKDF salts
+///   out: ciphertext + public fingerprint only
+#[wasm_bindgen(js_name = "rekeyFromPrf")]
+#[allow(clippy::too_many_arguments)] // flat wasm ABI
+pub fn rekey_from_prf(
+    ciphertext: &[u8],
+    iv: &[u8],
+    prf_output: Vec<u8>,
+    stored_secret: Vec<u8>,
+    key_id: &str,
+    new_password: Vec<u8>,
+    new_prf_output: Vec<u8>,
+    new_stored_secret: Vec<u8>,
+    memory_kib: u32,
+    iterations: u32,
+    parallelism: u32,
+) -> Result<Vec<u8>, String> {
+    let prf_output = Zeroizing::new(prf_output);
+    let stored_secret = Zeroizing::new(stored_secret);
+    let new_password = Zeroizing::new(new_password);
+    let new_prf_output = Zeroizing::new(new_prf_output);
+    let new_stored_secret = Zeroizing::new(new_stored_secret);
+    let plaintext = protected::open_with_prf(
+        ciphertext,
+        iv,
+        key_id,
+        PASSKEY_AAD_PREFIX,
+        PASSKEY_HKDF_INFO,
+        &prf_output,
+        &stored_secret,
+    )?;
+    reseal_plaintext(
+        plaintext,
+        key_id,
+        &new_password,
+        &new_prf_output,
+        &new_stored_secret,
+        memory_kib,
+        iterations,
+        parallelism,
+    )
+}

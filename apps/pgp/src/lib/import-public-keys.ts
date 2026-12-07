@@ -1,3 +1,4 @@
+import { keyIdMatches } from "~/lib/keys/key-id";
 import { t } from "./i18n";
 import { formatDate } from "./i18n/format";
 import type { KeyInfo } from "./pgp/types";
@@ -106,7 +107,7 @@ export async function applyRevocation(
   const issuers = await revocationIssuers(text);
   if (!issuers) return null;
   const match = stored.find((s) =>
-    issuers.some((i) => s.keyId.toUpperCase().endsWith(i.toUpperCase())),
+    issuers.some((i) => keyIdMatches(s.keyId, i)),
   );
   if (!match) return "unknown";
   return mergeIntoStored(match, text);

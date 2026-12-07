@@ -355,5 +355,14 @@
   },
   "keygen_export_summary_private_keys_other": {
     "message": "le tue $count$ chiavi private sbloccate"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "Post-quantistica"
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "Firma con ML-DSA-65 e riceve con ML-KEM-768, entrambi pensati per resistere ai computer quantistici. Un messaggio è così robusto solo se lo è la chiave di ogni destinatario. Le chiavi pubbliche sono di circa 30 KB."
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "Un formato di chiave più recente: GnuPG e la maggior parte delle app non possono ancora importarlo, quindi i loro utenti non possono cifrarti messaggi né verificare le tue firme. Cifrare a loro funziona ancora."
   }
 }

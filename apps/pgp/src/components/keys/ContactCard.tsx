@@ -20,6 +20,7 @@ import { t, tn } from "~/lib/i18n";
 import { formatDate, formatDateShort } from "~/lib/i18n/format";
 import type { IdentityConflict } from "~/lib/identity/binding";
 import { clashPillLabel, clashSentence } from "~/lib/identity/clash-copy";
+import { shortKeyId } from "~/lib/keys/key-id";
 import {
   activeRecipients,
   contactRecipients,
@@ -178,7 +179,7 @@ export function ContactCard({
           {showKeyLine && (
             <p className="text-muted-foreground font-mono text-[11px] break-all">
               {/* A base64 SSH hash's tail identifies nothing: in full. */}
-              {isSsh ? contact.keyId : contact.keyId.slice(-16)}
+              {isSsh ? contact.keyId : shortKeyId(contact.keyId)}
               {algorithm ? ` - ${algorithm}` : ""}
             </p>
           )}

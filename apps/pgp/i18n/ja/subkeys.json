@@ -298,5 +298,61 @@
   "subkeys_expires_change": {
     "message": "変更",
     "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "耐量子。耐量子鍵に推奨される暗号化です。",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_mldsa": {
+    "message": "耐量子。署名は約 3 KB です。",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "従来方式で小さいですが、耐量子ではありません。",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_menu_delete": {
+    "message": "削除…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
+  },
+  "subkeys_delete_title": {
+    "message": "サブキーを削除",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_action": {
+    "message": "削除",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "サブキーを削除しました",
+    "description": "Toast after revoked or expired subkeys were removed."
+  },
+  "subkeys_delete_pick_label": {
+    "message": "失効済み・期限切れのサブキー",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "すべて選択",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "選択解除",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "$algorithm$ …$id$ を削除",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "元に戻せません",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "秘密鍵が消去されるため、これらに宛てた古いメッセージは復号できなくなります。鍵を共有した後は、これらで作成した署名をあなたの鍵で検証できなくなります。",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_share_first": {
+    "message": "先に更新した公開鍵を共有して、これらのサブキーが失効したことを相手に知らせてください。",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
   }
 }

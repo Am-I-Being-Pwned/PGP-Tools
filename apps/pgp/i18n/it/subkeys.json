@@ -298,5 +298,61 @@
   "subkeys_expires_change": {
     "message": "Cambia",
     "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "Post-quantistica. La cifratura consigliata per una chiave post-quantistica.",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_mldsa": {
+    "message": "Post-quantistica. Le firme sono di circa 3 KB.",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "Classico e più compatto, ma non post-quantistico.",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_menu_delete": {
+    "message": "Elimina…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
+  },
+  "subkeys_delete_title": {
+    "message": "Elimina sottochiavi",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_action": {
+    "message": "Elimina",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "Sottochiavi eliminate",
+    "description": "Toast after revoked or expired subkeys were removed."
+  },
+  "subkeys_delete_pick_label": {
+    "message": "Sottochiavi revocate e scadute",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "Seleziona tutto",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "Deseleziona tutto",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "Elimina $algorithm$ …$id$",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "Non si può annullare",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "Le loro chiavi segrete vengono cancellate, quindi i vecchi messaggi inviati a esse non potranno più essere decifrati. Le firme che hanno fatto non potranno essere verificate con la tua chiave una volta condivisa.",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_share_first": {
+    "message": "Condividi prima la tua chiave pubblica aggiornata, così gli altri sapranno che queste sottochiavi sono revocate.",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
   }
 }

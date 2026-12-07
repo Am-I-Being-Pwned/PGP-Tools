@@ -23,6 +23,12 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "签名需要你自己的 OpenPGP 密钥，SSH 密钥不能签名。"
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "你的密钥已吊销，无法签名。请在“密钥”中创建新密钥。"
+  },
+  "workspace_sign_key_revoked": {
+    "message": "你的密钥已吊销。"
+  },
   "workspace_cleared_toast": {
     "message": "已清空工作区"
   },

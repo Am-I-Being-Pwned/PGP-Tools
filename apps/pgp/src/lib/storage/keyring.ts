@@ -32,6 +32,9 @@ export interface ProtectedKeyBlob extends KindDiscriminated {
   revocationCertificate?: string;
   /** Non-blocking parse warning (e.g. SHA-1 binding); key stays usable. */
   securityWarning?: string;
+  /** OpenPGP only: the whole key is revoked. It still decrypts, but never
+   *  signs and is never encrypted to (self included). */
+  revoked?: boolean;
   /** How the private half is sealed (`protection/protected-blob.ts`). */
   protection: KeyProtection;
   encryptedPrivateKey: string; // base64 ciphertext
@@ -166,14 +169,24 @@ export async function updateAlias(keyId: string, alias: string): Promise<void> {
 
 /** Swap a key's at-rest sealing. Other fields are read fresh under the
  *  lock so a stale snapshot can't clobber them. Throws when the key is
- *  missing: the caller reports success, so a silent no-op would lie. */
+ *  missing: the caller reports success, so a silent no-op would lie.
+ *  `expectedCiphertext` is the sealed key the re-seal was opened from: if
+ *  an edit replaced it meanwhile, writing would bring the old cert back
+ *  under the edited public half, so this refuses instead. */
 export async function replaceKeyProtection(
   keyId: string,
+  expectedCiphertext: string,
   parts: Pick<ProtectedKeyBlob, "protection" | "encryptedPrivateKey" | "iv">,
 ): Promise<void> {
   await keyringStore.update(
     keyId,
     (key) => {
+      if (key.encryptedPrivateKey !== expectedCiphertext) {
+        throw new AppError(
+          "key-changed",
+          "This key changed while it was being re-sealed.",
+        );
+      }
       key.protection = parts.protection;
       key.encryptedPrivateKey = parts.encryptedPrivateKey;
       key.iv = parts.iv;
@@ -186,11 +199,13 @@ export async function replaceKeyProtection(
   );
 }
 
-/** What a subkey edit replaces: the public cert and the re-sealed secret. */
+/** What an edit replaces: the public cert and the re-sealed secret, and
+ *  the user IDs when the edit changed them. */
 export type KeyMaterialParts = Pick<
   ProtectedKeyBlob,
   "publicKeyArmored" | "protection" | "encryptedPrivateKey" | "iv"
->;
+> &
+  Partial<Pick<ProtectedKeyBlob, "userIds" | "revoked">>;
 
 /**
  * Store an edited cert. `expectedCiphertext` is the sealed key the edit
@@ -212,6 +227,11 @@ export async function replaceKeyMaterial(
         );
       }
       key.publicKeyArmored = parts.publicKeyArmored;
+      // The engine's list, primary first: names and conflict checks follow.
+      if (parts.userIds && parts.userIds.length > 0)
+        key.userIds = parts.userIds;
+      // Only ever set: no edit un-revokes a key.
+      if (parts.revoked) key.revoked = true;
       key.protection = parts.protection;
       key.encryptedPrivateKey = parts.encryptedPrivateKey;
       key.iv = parts.iv;

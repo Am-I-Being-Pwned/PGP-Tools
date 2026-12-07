@@ -23,6 +23,12 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "для подписи нужен собственный ключ OpenPGP - SSH-ключи не могут подписывать."
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "ваш ключ отозван и не может подписывать. Создайте новый в разделе «Ключи»."
+  },
+  "workspace_sign_key_revoked": {
+    "message": "Ваш ключ отозван."
+  },
   "workspace_cleared_toast": {
     "message": "Рабочая область очищена"
   },

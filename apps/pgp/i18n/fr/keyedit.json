@@ -1,0 +1,154 @@
+{
+  "keyedit_identities_label": {
+    "message": "Noms et adresses e-mail",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_primary_badge": {
+    "message": "Principal",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "Actions pour $name$",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID)."
+  },
+  "keyedit_menu_primary": {
+    "message": "Définir comme principal",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "Retirer…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_add_uid_row": {
+    "message": "Ajouter un nom ou un e-mail",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "Ajouter un nom ou un e-mail",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_action": {
+    "message": "Ajouter",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "Nom et e-mail ajoutés",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "En faire le principal",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "Les applications affichent d'abord ce nom et cet e-mail.",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "Vos contacts le verront une fois votre clé publique mise à jour reçue.",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "Définir comme principal",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "Définir comme principal",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "Nom et e-mail principaux modifiés",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "Les applications afficheront d'abord ce nom et cet e-mail une fois votre clé publique mise à jour reçue.",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "Retirer un nom ou un e-mail",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "Retirer",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "Nom et e-mail retirés",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "Il est marqué comme n'étant plus utilisé, ce que vos contacts verront une fois votre clé publique mise à jour reçue. Il ne pourra pas être rajouté.",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "Révoquer cette clé",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "Dire à tous de ne plus l'utiliser",
+    "description": "Hint under 'Revoke this key'."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "Révoquer la clé",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "Révoquer la clé",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "Clé révoquée",
+    "description": "Toast after the key was revoked."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "Action irréversible",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "Une fois votre clé publique mise à jour reçue, personne ne pourra plus chiffrer pour elle ni se fier à ses nouvelles signatures. Vous pourrez toujours déchiffrer les anciens messages ici. Vous avez créé une nouvelle clé ? Choisissez Remplacée.",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_protection_row": {
+    "message": "Changer la protection",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_now_password": {
+    "message": "Protégée par un mot de passe",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "Protégée par une clé d'accès",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_title": {
+    "message": "Changer la protection",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_action": {
+    "message": "Changer",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_protection_toast": {
+    "message": "Protection modifiée",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_protection_current_label": {
+    "message": "Actuelle",
+    "description": "Label above the current password (or passkey note)."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "Mot de passe actuel de la clé",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "Vous confirmerez d'abord avec votre clé d'accès actuelle.",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_new_label": {
+    "message": "Nouvelle",
+    "description": "Label above the new protection choice."
+  },
+  "keyedit_protection_hint": {
+    "message": "Seule la copie sur cet appareil change. Votre clé publique reste la même : rien à partager.",
+    "description": "Hint at the bottom of the change protection page."
+  }
+}

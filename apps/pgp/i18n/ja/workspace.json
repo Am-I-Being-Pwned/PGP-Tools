@@ -23,6 +23,12 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "署名には自分の OpenPGP 鍵が必要です。SSH 鍵では署名できません。"
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "鍵が失効しているため署名できません。「鍵」で新しい鍵を作成してください。"
+  },
+  "workspace_sign_key_revoked": {
+    "message": "鍵は失効しています。"
+  },
   "workspace_cleared_toast": {
     "message": "ワークスペースを消去しました"
   },

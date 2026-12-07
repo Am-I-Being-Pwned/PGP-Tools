@@ -6,6 +6,8 @@ import type { ProtectedKeyBlob } from "./storage/keyring";
 interface OwnKey {
   keyId: string;
   publicKeyArmored: string;
+  /** A revoked key is never encrypted to, self included. */
+  revoked?: boolean;
   /** Absent means `"pgp"`. */
   kind?: StoredKeyKind;
 }
@@ -169,10 +171,9 @@ export function buildEncryptRecipients(options: {
   }
 
   // Encrypt-to-self must stay inside the chosen engine.
-  const eligibleOwnKeys =
-    engine === null
-      ? ownKeys
-      : ownKeys.filter((k) => storedKeyKind(k) === engine);
+  const eligibleOwnKeys = ownKeys.filter(
+    (k) => !k.revoked && (engine === null || storedKeyKind(k) === engine),
+  );
 
   const deduped: SelectedRecipient[] = [];
   for (const recipient of recipients) {

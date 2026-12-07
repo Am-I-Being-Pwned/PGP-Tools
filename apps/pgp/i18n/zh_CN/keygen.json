@@ -355,5 +355,14 @@
   },
   "keygen_export_summary_private_keys_other": {
     "message": "你已解锁的 $count$ 个私钥"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "抗量子"
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "使用 ML-DSA-65 签名、ML-KEM-768 接收，两者都旨在抵御量子计算机。只有当每个收件人的密钥都同样安全时，消息才有这种强度。公钥约 30 KB。"
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "较新的密钥格式：GnuPG 和大多数应用暂时无法导入，因此它们的用户无法给你加密消息，也无法验证你的签名。你给他们加密仍然可以正常使用。"
   }
 }

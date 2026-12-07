@@ -1727,17 +1727,183 @@
   "import_worker_unreachable": {
     "message": "拡張機能のバックグラウンド ワーカーに接続できませんでした。"
   },
+  "keyedit_add_uid_action": {
+    "message": "追加",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "更新した公開鍵を相手が受け取ると表示されます。",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "メインにする",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "アプリはこの名前とメールを最初に表示します。",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_row": {
+    "message": "名前またはメールを追加",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "名前またはメールを追加",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "名前とメールを追加しました",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_identities_label": {
+    "message": "名前とメール",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_menu_primary": {
+    "message": "メインにする",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "削除…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_primary_badge": {
+    "message": "メイン",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "メインにする",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "更新した公開鍵を相手が受け取ると、アプリはこの名前とメールを最初に表示します。",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "メインにする",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "メインの名前とメールを変更しました",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_protection_action": {
+    "message": "変更",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_protection_current_label": {
+    "message": "現在",
+    "description": "Label above the current password (or passkey note)."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "先に現在のパスキーで確認します。",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "現在の鍵のパスワード",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_hint": {
+    "message": "変わるのはこのデバイス上のコピーだけです。公開鍵は変わらないため、共有する必要はありません。",
+    "description": "Hint at the bottom of the change protection page."
+  },
+  "keyedit_protection_new_label": {
+    "message": "新規",
+    "description": "Label above the new protection choice."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "パスキーで保護",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_password": {
+    "message": "パスワードで保護",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_row": {
+    "message": "保護を変更",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_title": {
+    "message": "保護を変更",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_toast": {
+    "message": "保護を変更しました",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "鍵を失効",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "この鍵を失効",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "使用をやめるよう全員に知らせる",
+    "description": "Hint under 'Revoke this key'."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "鍵を失効",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "鍵を失効しました",
+    "description": "Toast after the key was revoked."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "更新した公開鍵を受け取った相手は、この鍵宛てに暗号化できなくなり、この鍵の新しい署名も信頼しなくなります。古いメッセージはここで引き続き復号できます。新しい鍵を作成した場合は「置き換え」を選んでください。",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "元に戻せません",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "削除",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "使用終了としてマークされ、更新した公開鍵を受け取った相手にはそれが表示されます。後から再追加することはできません。",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "名前またはメールを削除",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "名前とメールを削除しました",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "$name$ の操作",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "keygen_advanced_options": {
     "message": "詳細オプション"
   },
   "keygen_algorithm_hint_ecc": {
     "message": "おすすめです。GnuPG などの OpenPGP アプリで使え、ML-KEM-768 も追加するので、対応アプリからのメッセージは量子コンピューターにも耐えられます。"
   },
+  "keygen_algorithm_hint_pqc": {
+    "message": "ML-DSA-65 で署名し、ML-KEM-768 で受信します。どちらも量子コンピュータへの耐性を目的としています。メッセージがその強度を持つのは、すべての受信者の鍵が同様の場合だけです。公開鍵は約 30 KB です。"
+  },
   "keygen_algorithm_hint_rsa": {
     "message": "古いシステム向けです。低速で耐量子保護がなく、RSA の実装には既知のタイミングサイドチャネル (Marvin) があります。RSA が必要でなければ ECC を選んでください。"
   },
   "keygen_algorithm_label": {
     "message": "アルゴリズム"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "耐量子"
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "新しい鍵形式です。GnuPG や多くのアプリはまだインポートできないため、それらの利用者はあなた宛てに暗号化したり署名を検証したりできません。あなたから相手への暗号化は従来どおり使えます。"
   },
   "keygen_comment_label": {
     "message": "コメント"
@@ -4142,13 +4308,25 @@
     "message": "副鍵を追加しました",
     "description": "Toast after a subkey was added."
   },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "従来方式で小さいですが、耐量子ではありません。",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
   "subkeys_algo_hint_ed25519": {
     "message": "高速でコンパクト。GnuPG 2.1 以降、OpenPGP.js、ほとんどの現行アプリで使えます。",
     "description": "Hint under the Ed25519 algorithm option for a signing subkey."
   },
+  "subkeys_algo_hint_mldsa": {
+    "message": "耐量子。署名は約 3 KB です。",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
   "subkeys_algo_hint_mlkem": {
     "message": "耐量子。まだ対応していないアプリは、もう一方の暗号化用副鍵を使います。",
     "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "耐量子。耐量子鍵に推奨される暗号化です。",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
   },
   "subkeys_algo_hint_p384": {
     "message": "GnuPG 2.2 以降、OpenPGP.js、およびほとんどの最新アプリで使えます。",
@@ -4161,6 +4339,54 @@
   "subkeys_algorithm_label": {
     "message": "アルゴリズム",
     "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_delete_action": {
+    "message": "削除",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "$algorithm$ …$id$ を削除",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_delete_pick_label": {
+    "message": "失効済み・期限切れのサブキー",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "すべて選択",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "選択解除",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_share_first": {
+    "message": "先に更新した公開鍵を共有して、これらのサブキーが失効したことを相手に知らせてください。",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
+  },
+  "subkeys_delete_title": {
+    "message": "サブキーを削除",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "秘密鍵が消去されるため、これらに宛てた古いメッセージは復号できなくなります。鍵を共有した後は、これらで作成した署名をあなたの鍵で検証できなくなります。",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "元に戻せません",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "サブキーを削除しました",
+    "description": "Toast after revoked or expired subkeys were removed."
   },
   "subkeys_expires_5y": {
     "message": "5 年",
@@ -4299,6 +4525,10 @@
   "subkeys_last_signing_title": {
     "message": "これが唯一の署名用副鍵です",
     "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_menu_delete": {
+    "message": "削除…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
   },
   "subkeys_menu_expiry": {
     "message": "有効期限を変更…",
@@ -5158,6 +5388,9 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "署名には自分の OpenPGP 鍵が必要です。SSH 鍵では署名できません。"
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "鍵が失効しているため署名できません。「鍵」で新しい鍵を作成してください。"
+  },
   "workspace_sign_for_web_store": {
     "message": "Web Store 用に署名"
   },
@@ -5174,6 +5407,9 @@
   },
   "workspace_sign_hidden_chars_remove": {
     "message": "削除する"
+  },
+  "workspace_sign_key_revoked": {
+    "message": "鍵は失効しています。"
   },
   "workspace_sign_kind_crx": {
     "message": "Chrome 拡張機能 (.crx)"

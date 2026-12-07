@@ -341,10 +341,51 @@ export interface MessageArgs {
   "import_unknown_name": undefined;
   "import_unreadable": undefined;
   "import_worker_unreachable": undefined;
+  "keyedit_add_uid_action": undefined;
+  "keyedit_add_uid_hint": undefined;
+  "keyedit_add_uid_primary": undefined;
+  "keyedit_add_uid_primary_hint": undefined;
+  "keyedit_add_uid_row": undefined;
+  "keyedit_add_uid_title": undefined;
+  "keyedit_add_uid_toast": undefined;
+  "keyedit_identities_label": undefined;
+  "keyedit_menu_primary": undefined;
+  "keyedit_menu_revoke_uid": undefined;
+  "keyedit_primary_badge": undefined;
+  "keyedit_primary_uid_action": undefined;
+  "keyedit_primary_uid_hint": undefined;
+  "keyedit_primary_uid_title": undefined;
+  "keyedit_primary_uid_toast": undefined;
+  "keyedit_protection_action": undefined;
+  "keyedit_protection_current_label": undefined;
+  "keyedit_protection_current_passkey": undefined;
+  "keyedit_protection_current_placeholder": undefined;
+  "keyedit_protection_hint": undefined;
+  "keyedit_protection_new_label": undefined;
+  "keyedit_protection_now_passkey": undefined;
+  "keyedit_protection_now_password": undefined;
+  "keyedit_protection_row": undefined;
+  "keyedit_protection_title": undefined;
+  "keyedit_protection_toast": undefined;
+  "keyedit_revoke_key_action": undefined;
+  "keyedit_revoke_key_row": undefined;
+  "keyedit_revoke_key_row_hint": undefined;
+  "keyedit_revoke_key_title": undefined;
+  "keyedit_revoke_key_toast": undefined;
+  "keyedit_revoke_key_warning_body": undefined;
+  "keyedit_revoke_key_warning_title": undefined;
+  "keyedit_revoke_uid_action": undefined;
+  "keyedit_revoke_uid_hint": undefined;
+  "keyedit_revoke_uid_title": undefined;
+  "keyedit_revoke_uid_toast": undefined;
+  "keyedit_uid_actions_aria": { name: string | number };
   "keygen_advanced_options": undefined;
   "keygen_algorithm_hint_ecc": undefined;
+  "keygen_algorithm_hint_pqc": undefined;
   "keygen_algorithm_hint_rsa": undefined;
   "keygen_algorithm_label": undefined;
+  "keygen_algorithm_pqc": undefined;
+  "keygen_algorithm_pqc_warning": undefined;
   "keygen_comment_label": undefined;
   "keygen_comment_placeholder": undefined;
   "keygen_confirm_passphrase_placeholder": undefined;
@@ -818,11 +859,24 @@ export interface MessageArgs {
   "subkeys_add_row": undefined;
   "subkeys_add_title": undefined;
   "subkeys_added_toast": undefined;
+  "subkeys_algo_hint_classical_v6": undefined;
   "subkeys_algo_hint_ed25519": undefined;
+  "subkeys_algo_hint_mldsa": undefined;
   "subkeys_algo_hint_mlkem": undefined;
+  "subkeys_algo_hint_mlkem_v6": undefined;
   "subkeys_algo_hint_p384": undefined;
   "subkeys_algo_hint_rsa": undefined;
   "subkeys_algorithm_label": undefined;
+  "subkeys_delete_action": undefined;
+  "subkeys_delete_pick_aria": { algorithm: string | number; id: string | number };
+  "subkeys_delete_pick_label": undefined;
+  "subkeys_delete_select_all": undefined;
+  "subkeys_delete_select_none": undefined;
+  "subkeys_delete_share_first": undefined;
+  "subkeys_delete_title": undefined;
+  "subkeys_delete_warning_body": undefined;
+  "subkeys_delete_warning_title": undefined;
+  "subkeys_deleted_toast": undefined;
   "subkeys_expires_5y": undefined;
   "subkeys_expires_after": undefined;
   "subkeys_expires_capped_hint": { date: string | number };
@@ -848,6 +902,7 @@ export interface MessageArgs {
   "subkeys_last_encryption_title": undefined;
   "subkeys_last_signing_body": undefined;
   "subkeys_last_signing_title": undefined;
+  "subkeys_menu_delete": undefined;
   "subkeys_menu_expiry": undefined;
   "subkeys_menu_replace": undefined;
   "subkeys_menu_revoke": undefined;
@@ -1015,10 +1070,12 @@ export interface MessageArgs {
   "workspace_show_translation": { language: string | number };
   "workspace_sign_blocked_age": undefined;
   "workspace_sign_blocked_no_pgp_key": undefined;
+  "workspace_sign_blocked_revoked": undefined;
   "workspace_sign_for_web_store": undefined;
   "workspace_sign_hidden_chars": { chars: string | number };
   "workspace_sign_hidden_chars_anyway": undefined;
   "workspace_sign_hidden_chars_remove": undefined;
+  "workspace_sign_key_revoked": undefined;
   "workspace_sign_kind_crx": undefined;
   "workspace_sign_kind_pgp": undefined;
   "workspace_sign_with": undefined;
@@ -1242,6 +1299,7 @@ export const PLACEHOLDER_ORDER: Readonly<Partial<Record<string, readonly string[
   "import_status_replaces": ["name"],
   "import_updated_contacts_one": ["count"],
   "import_updated_contacts_other": ["count"],
+  "keyedit_uid_actions_aria": ["name"],
   "keygen_expires_on": ["date"],
   "keygen_export_contacts_included_one": ["count"],
   "keygen_export_contacts_included_other": ["count"],
@@ -1379,6 +1437,7 @@ export const PLACEHOLDER_ORDER: Readonly<Partial<Record<string, readonly string[
   "shared_minutes_one": ["count"],
   "shared_minutes_other": ["count"],
   "shared_preset_applied": ["title"],
+  "subkeys_delete_pick_aria": ["algorithm","id"],
   "subkeys_expires_capped_hint": ["date"],
   "subkeys_expires_in_days_one": ["count"],
   "subkeys_expires_in_days_other": ["count"],

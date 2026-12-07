@@ -155,6 +155,7 @@ mod sanitize;
 mod sessions;
 mod sign;
 mod subkeys;
+mod key_edits;
 
 pub(crate) use aead::*;
 pub use certs::*;
@@ -188,6 +189,8 @@ mod rng;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod key_edits_tests;
 
 #[cfg(test)]
 mod kat_tests;
@@ -212,3 +215,6 @@ mod detached_tests;
 
 #[cfg(test)]
 mod subkeys_tests;
+
+#[cfg(test)]
+mod pqc_tests;

@@ -355,5 +355,14 @@
   },
   "keygen_prf_unsupported_chrome": {
     "message": "Passkeys im Chrome-Profil unterstützen PRF möglicherweise nicht - versuchen Sie den Google Passwortmanager oder einen externen Sicherheitsschlüssel."
+  },
+  "keygen_algorithm_pqc": {
+    "message": "Post-Quanten"
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "Signiert mit ML-DSA-65 und empfängt mit ML-KEM-768, beides gegen Quantencomputer entwickelt. Eine Nachricht ist nur so stark, wenn der Schlüssel jedes Empfängers es ist. Öffentliche Schlüssel sind etwa 30 KB groß."
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "Ein neueres Schlüsselformat: GnuPG und die meisten Apps können es noch nicht importieren, deren Nutzer können also nicht an Sie verschlüsseln oder Ihre Signaturen prüfen. An sie verschlüsseln funktioniert weiterhin."
   }
 }

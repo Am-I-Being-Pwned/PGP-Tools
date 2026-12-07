@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, TriangleAlertIcon } from "lucide-react";
 
 import {
   Block,
@@ -17,7 +17,7 @@ import {
 import { t } from "~/lib/i18n";
 import type { ExpiryOption } from "~/lib/keys/expiry";
 
-export type KeyAlgorithm = "ecc" | "rsa";
+export type KeyAlgorithm = "ecc" | "rsa" | "pqc";
 
 export interface KeyIdentity {
   name: string;
@@ -72,6 +72,7 @@ interface KeyIdentityFieldsProps {
 const ALGORITHM_HINT = {
   ecc: "keygen_algorithm_hint_ecc",
   rsa: "keygen_algorithm_hint_rsa",
+  pqc: "keygen_algorithm_hint_pqc",
 } as const satisfies Record<KeyAlgorithm, string>;
 
 export function KeyIdentityFields({
@@ -141,11 +142,18 @@ export function KeyIdentityFields({
                 { value: "ecc", label: "ECC (P-384)" },
                 // i18n-ignore
                 { value: "rsa", label: "RSA" },
+                { value: "pqc", label: t("keygen_algorithm_pqc") },
               ]}
             />
             <p className="text-muted-foreground/60 px-1 text-[10px]">
               {t(ALGORITHM_HINT[algorithm])}
             </p>
+            {algorithm === "pqc" && (
+              <p className="text-warn flex gap-1.5 px-1 text-[11px]">
+                <TriangleAlertIcon className="mt-px size-3 shrink-0" />
+                {t("keygen_algorithm_pqc_warning")}
+              </p>
+            )}
           </div>
 
           {algorithm === "rsa" && (

@@ -154,14 +154,16 @@ export function WorkspaceView({
     myKeys,
   );
   const encryptEngine = selectionEngine(selectedRecipientKeys);
-  const signKeyChoices = myKeys.filter(isPgpRecord);
+  const signKeyChoices = myKeys.filter((k) => isPgpRecord(k) && !k.revoked);
   const signerInHeader =
     s.mode === "sign" && !v.showCrxSign && signKeyChoices.length > 0;
   const signBlockedReason =
     encryptEngine === "ssh"
       ? t("workspace_sign_blocked_age")
       : signKeyChoices.length === 0
-        ? t("workspace_sign_blocked_no_pgp_key")
+        ? myKeys.some((k) => isPgpRecord(k) && k.revoked)
+          ? t("workspace_sign_blocked_revoked")
+          : t("workspace_sign_blocked_no_pgp_key")
         : undefined;
   const signer =
     signKeyChoices.find((k) => k.keyId === ws.selectedKeyId) ??
@@ -400,7 +402,8 @@ export function WorkspaceView({
                   contacts={contacts.filter(
                     (c) => c.usableForEncryption !== false,
                   )}
-                  myKeys={myKeys}
+                  // A revoked key of yours can't be encrypted to either.
+                  myKeys={myKeys.filter((k) => !k.revoked)}
                   selectedKeyIds={s.recipientIds}
                   recentKeyIds={recentRecipients}
                   onChange={(ids) => dispatch({ type: "recipients", ids })}

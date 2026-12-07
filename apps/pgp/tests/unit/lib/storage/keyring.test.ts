@@ -185,7 +185,7 @@ describe("replaceKeyProtection", () => {
   it("swaps only the three sealing fields and keeps the rest", async () => {
     await addKey(blob({ alias: "work", lastUsedAt: 42 }));
 
-    await replaceKeyProtection("FPR1", {
+    await replaceKeyProtection("FPR1", blob().encryptedPrivateKey, {
       protection: {
         method: "passkey",
         credentialId: "master-cred",
@@ -211,11 +211,26 @@ describe("replaceKeyProtection", () => {
     expect(stored.userIds).toEqual(["Alice <a@b.test>"]);
   });
 
+  it("refuses when the key was edited since the re-seal opened it", async () => {
+    // Else the pre-edit secret cert would come back under the edited
+    // public half, and a later edit would silently undo the first.
+    await addKey(blob());
+    await expect(
+      replaceKeyProtection("FPR1", "c3RhbGUtY3Q=", {
+        protection: { method: "password", kdfSalt: "c2FsdA==" },
+        encryptedPrivateKey: "bmV3LWN0",
+        iv: "bmV3LWl2",
+      }),
+    ).rejects.toThrow(/changed/);
+    const [stored] = await getKeyring();
+    expect(stored.encryptedPrivateKey).toBe(blob().encryptedPrivateKey);
+  });
+
   it("throws for a key that is not in the keyring", async () => {
     // A silent no-op would report a migration that never happened.
     await addKey(blob());
     await expect(
-      replaceKeyProtection("NOPE", {
+      replaceKeyProtection("NOPE", "Y3Q=", {
         protection: { method: "password", kdfSalt: "c2FsdA==" },
         encryptedPrivateKey: "Y3Q=",
         iv: "aXY=",

@@ -2117,6 +2117,163 @@
     "message": "Couldn't reach the extension's background worker.",
     "description": "Error on the import source step when a lookup request to the extension's background service worker gets no reply."
   },
+  "keyedit_add_uid_action": {
+    "message": "Add",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "People see it once they have your updated public key.",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "Make it the main one",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "Apps show this name and email first.",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_row": {
+    "message": "Add name or email",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "Add name or email",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "Name and email added",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_identities_label": {
+    "message": "Names and emails",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_menu_primary": {
+    "message": "Make main",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "Remove…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_primary_badge": {
+    "message": "Main",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "Make main",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "Apps show this name and email first once people have your updated public key.",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "Make main",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "Main name and email changed",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_protection_action": {
+    "message": "Change",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_protection_current_label": {
+    "message": "Current",
+    "description": "Label above the current password (or passkey note)."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "You'll confirm with your current passkey first.",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "Current key password",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_hint": {
+    "message": "Only this device's copy changes. Your public key stays the same, so there's nothing to share.",
+    "description": "Hint at the bottom of the change protection page."
+  },
+  "keyedit_protection_new_label": {
+    "message": "New",
+    "description": "Label above the new protection choice."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "Protected by a passkey",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_password": {
+    "message": "Protected by a password",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_row": {
+    "message": "Change protection",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_title": {
+    "message": "Change protection",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_toast": {
+    "message": "Protection changed",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "Revoke key",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "Revoke this key",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "Tell everyone to stop using it",
+    "description": "Hint under 'Revoke this key'."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "Revoke key",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "Key revoked",
+    "description": "Toast after the key was revoked."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "Once people have your updated public key, they can't encrypt to it, and won't trust new signatures from it. You can still decrypt old messages here. Made a new key? Pick Replaced.",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "This can't be undone",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "Remove",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "It's marked as no longer used, and people see that once they get your updated public key. It can't be added back later.",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "Remove name or email",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "Name and email removed",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "Actions for $name$",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "keygen_advanced_options": {
     "message": "Advanced options",
     "description": "Toggle that reveals algorithm, key size and expiry settings."
@@ -2125,6 +2282,10 @@
     "message": "Recommended. Works with GnuPG and other OpenPGP apps, and adds ML-KEM-768 so messages from apps that support it also resist quantum computers.",
     "description": "Tiny hint under the algorithm switch when the default, ECC (P-384), is selected. GnuPG, OpenPGP and ML-KEM-768 are names; keep them as is."
   },
+  "keygen_algorithm_hint_pqc": {
+    "message": "Signs with ML-DSA-65 and receives with ML-KEM-768, both built to resist quantum computers. A message is only that strong if every recipient's key is. Public keys are about 30 KB.",
+    "description": "Tiny hint under the algorithm switch when Post-quantum is selected. ML-DSA-65 and ML-KEM-768 are names; keep them as is."
+  },
   "keygen_algorithm_hint_rsa": {
     "message": "For older systems only: slower, no post-quantum protection, and its RSA code has a known timing side channel (Marvin). Prefer ECC unless you need RSA.",
     "description": "Tiny hint under the algorithm switch when RSA is selected. Marvin is the name of a published RSA timing attack; keep it as is."
@@ -2132,6 +2293,14 @@
   "keygen_algorithm_label": {
     "message": "Algorithm",
     "description": "Field label above the key algorithm switch (ECC / RSA)."
+  },
+  "keygen_algorithm_pqc": {
+    "message": "Post-quantum",
+    "description": "Algorithm switch option: a post-quantum (v6) key. Keep it short; it shares a row with 'ECC (P-384)' and 'RSA'."
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "A newer key format: GnuPG and most apps can't import it yet, so their users can't encrypt to you or check your signatures. Encrypting to them still works.",
+    "description": "Warning under the algorithm switch when Post-quantum is selected. GnuPG and Sequoia are names; keep them as is."
   },
   "keygen_comment_label": {
     "message": "Comment",
@@ -5078,13 +5247,25 @@
     "message": "Subkey added",
     "description": "Toast after a subkey was added."
   },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "Classical and smaller, but not post-quantum.",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
   "subkeys_algo_hint_ed25519": {
     "message": "Fast and compact. Works with GnuPG 2.1 and later, OpenPGP.js, and most current apps.",
     "description": "Hint under the Ed25519 algorithm option for a signing subkey."
   },
+  "subkeys_algo_hint_mldsa": {
+    "message": "Post-quantum. Signatures are about 3 KB.",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
   "subkeys_algo_hint_mlkem": {
     "message": "Post-quantum. Apps that don't support it yet use your other encryption subkey.",
     "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "Post-quantum. The recommended encryption for a post-quantum key.",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
   },
   "subkeys_algo_hint_p384": {
     "message": "Works with GnuPG 2.2 and later, OpenPGP.js, and most current apps.",
@@ -5097,6 +5278,54 @@
   "subkeys_algorithm_label": {
     "message": "Algorithm",
     "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_delete_action": {
+    "message": "Delete",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "Delete $algorithm$ …$id$",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_delete_pick_label": {
+    "message": "Revoked and expired subkeys",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "Select all",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "Select none",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_share_first": {
+    "message": "Share your updated public key first, so people learn these subkeys are revoked.",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
+  },
+  "subkeys_delete_title": {
+    "message": "Delete subkeys",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "Their secret keys are erased, so old messages sent to them can no longer be decrypted. Signatures they made can't be checked against your key once you share it.",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "This can't be undone",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "Subkeys deleted",
+    "description": "Toast after revoked or expired subkeys were removed."
   },
   "subkeys_expires_5y": {
     "message": "5 years",
@@ -5235,6 +5464,10 @@
   "subkeys_last_signing_title": {
     "message": "This is your only signing subkey",
     "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_menu_delete": {
+    "message": "Delete…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
   },
   "subkeys_menu_expiry": {
     "message": "Change expiry…",
@@ -6237,6 +6470,10 @@
     "message": "signing needs an OpenPGP key of your own - SSH keys can't sign.",
     "description": "Reason shown on the dimmed Sign toggle when the user has no OpenPGP private key. Starts lowercase in English."
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "your key is revoked, so it can't sign. Make a new one in Keys.",
+    "description": "Reason shown on the dimmed Sign toggle when every OpenPGP key the user has is revoked. 'Keys' is the Keys tab. Starts lowercase in English."
+  },
   "workspace_sign_for_web_store": {
     "message": "Sign for Web Store",
     "description": "Main button label when signing a zipped extension as a Chrome .crx package. 'Web Store' = the Chrome Web Store."
@@ -6257,6 +6494,10 @@
   "workspace_sign_hidden_chars_remove": {
     "message": "Remove them",
     "description": "Button on the hidden-characters note: delete the invisible characters from the message box (a lone carriage return becomes a line break). Short."
+  },
+  "workspace_sign_key_revoked": {
+    "message": "Your key is revoked.",
+    "description": "Shown under 'Sign with' instead of 'No keys yet' when every OpenPGP key the user has is revoked; followed by the 'Create one' link."
   },
   "workspace_sign_kind_crx": {
     "message": "Chrome extension (.crx)",

@@ -1,6 +1,7 @@
 import { resolveSelectedRecipients } from "~/lib/encrypt-recipients";
 import { AppError } from "~/lib/errors/app-error";
 import { t } from "~/lib/i18n";
+import { keyIdMatches, shortKeyId } from "~/lib/keys/key-id";
 import { OutputCapReached } from "~/lib/pgp/wasm-public";
 import { contactRecipients } from "~/lib/storage/contact-recipients";
 import type { PublicContactKey } from "~/lib/storage/contacts";
@@ -120,13 +121,12 @@ export function pgpSignerId(c: RunContext): string | null {
 
 function findSigner(c: RunContext, signerKeyId: string | null) {
   if (!signerKeyId) return null;
-  const hex = signerKeyId.toUpperCase();
   // Any of a contact's keys, not only the first.
   return (
     c.contacts.find((ct) =>
-      contactRecipients(ct).some((r) => r.keyId.toUpperCase().endsWith(hex)),
+      contactRecipients(ct).some((r) => keyIdMatches(r.keyId, signerKeyId)),
     ) ??
-    c.myKeys.find((k) => k.keyId.toUpperCase().endsWith(hex)) ??
+    c.myKeys.find((k) => keyIdMatches(k.keyId, signerKeyId)) ??
     null
   );
 }
@@ -134,7 +134,7 @@ function findSigner(c: RunContext, signerKeyId: string | null) {
 function signerName(c: RunContext, keyId: string): string {
   const signer = findSigner(c, keyId);
   const userId = signer ? displayUserId(signer) : undefined;
-  return userId ? parseUserId(userId).name : keyId.slice(-16);
+  return userId ? parseUserId(userId).name : shortKeyId(keyId);
 }
 
 function placeholderSigner(
@@ -290,7 +290,7 @@ export function selectedRecipientKeys(c: RunContext) {
 export function recipientNames(c: RunContext): string[] {
   return selectedRecipientKeys(c).map((k) => {
     const uid = k.userIds[0];
-    return uid ? formatKeyDisplayName(uid).name : k.keyId.slice(-8);
+    return uid ? formatKeyDisplayName(uid).name : shortKeyId(k.keyId).slice(-8);
   });
 }
 

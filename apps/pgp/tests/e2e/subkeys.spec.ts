@@ -260,3 +260,119 @@ test("add a signing subkey, then replace it", async ({ panel }) => {
     panel.getByRole("button", { name: "1 revoked subkey" }),
   ).toHaveAttribute("aria-expanded", "true");
 });
+
+test("a post-quantum key signs with ML-DSA and can replace its signer", async ({
+  panel,
+}) => {
+  await onboardWithPassword(panel, PASSWORD, "Post-quantum");
+  await openOnlyKeyDetails(panel);
+  // v6: one ML-DSA signing subkey and one ML-KEM encryption subkey.
+  await expect(
+    panel.getByRole("heading", { name: "Subkeys (2)" }),
+  ).toBeVisible();
+  await expect(subkeyRow(panel, "ML-DSA-65+Ed25519")).toBeVisible();
+  await expect(subkeyRow(panel, MLKEM)).toBeVisible();
+
+  await subkeyRow(panel, "ML-DSA-65+Ed25519")
+    .getByRole("button", { name: "Subkey actions" })
+    .click();
+  await panel
+    .getByRole("menuitem", { name: "Replace with a new one…" })
+    .click();
+  const replace = panel.getByRole("region", { name: "Replace subkey" });
+  await expect(replace.getByRole("radio", { name: /ML-DSA-65/ })).toBeChecked();
+  await confirmWithPassword(panel, "Replace subkey", "Replace subkey");
+  await expect(panel.getByText("Subkey replaced").first()).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(
+    panel.getByRole("button", { name: "1 revoked subkey" }),
+  ).toHaveAttribute("aria-expanded", "true");
+
+  // A v6 key's add page offers only v6-appropriate algorithms.
+  await panel.getByRole("button", { name: "Add subkey" }).click();
+  const add = panel.getByRole("region", { name: "Add subkey" });
+  await add.getByRole("radio", { name: "Signing" }).click();
+  await expect(add.getByRole("radio", { name: /ML-DSA-65/ })).toBeChecked();
+  await expect(add.getByRole("radio", { name: /RSA/ })).toHaveCount(0);
+  await add.getByRole("button", { name: "Cancel" }).click();
+  await expect(add).toBeHidden();
+  await panel
+    .getByRole("region", { name: /^Key details for/ })
+    .getByRole("button", { name: "Back" })
+    .click();
+
+  // Still unlocked after the edit, and encrypts and decrypts end to end.
+  const armored = await encryptToSelfInWorkspace(panel, "post-quantum hello");
+  await decryptInWorkspace(panel, armored, "post-quantum hello");
+});
+
+test("delete a revoked subkey, once its revocation is shared", async ({
+  panel,
+}) => {
+  await onboardWithPassword(panel, PASSWORD);
+  await openOnlyKeyDetails(panel);
+
+  // Replace ML-KEM: the old one is revoked, and the change unshared.
+  await subkeyRow(panel, MLKEM)
+    .getByRole("button", { name: "Subkey actions" })
+    .click();
+  await panel
+    .getByRole("menuitem", { name: "Replace with a new one…" })
+    .click();
+  await confirmWithPassword(panel, "Replace subkey", "Replace subkey");
+  await expect(panel.getByText("Subkey replaced").first()).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(
+    panel.getByRole("heading", { name: "Subkeys (5)" }),
+  ).toBeVisible();
+
+  // The revoked row offers only Delete.
+  const revokedRow = panel
+    .getByRole("region", { name: /^Key details for/ })
+    .locator("div")
+    .filter({ has: panel.getByRole("button", { name: "Subkey actions" }) })
+    .filter({ hasText: /Revoked/ })
+    .last();
+  await revokedRow.getByRole("button", { name: "Subkey actions" }).click();
+  await expect(panel.getByRole("menuitem")).toHaveText(["Delete…"]);
+  await panel.getByRole("menuitem", { name: "Delete…" }).click();
+
+  const page = panel.getByRole("region", { name: "Delete subkeys" });
+  await expect(page.getByRole("checkbox")).toHaveCount(1);
+  await expect(page.getByRole("checkbox")).toBeChecked();
+  // Not yet: nobody has the revocation.
+  await expect(
+    page.getByText("Share your updated public key first"),
+  ).toBeVisible();
+  await page.getByPlaceholder("Key password").fill(PASSWORD);
+  await expect(
+    page.getByRole("button", { name: "Delete", exact: true }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page).toBeHidden();
+
+  // Share it, then delete.
+  await panel.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await panel.getByRole("button", { name: "Copy public key" }).first().click();
+  await expect(panel.getByText("Share update")).toHaveCount(0);
+
+  await revokedRow.getByRole("button", { name: "Subkey actions" }).click();
+  await panel.getByRole("menuitem", { name: "Delete…" }).click();
+  await expect(
+    page.getByText("Share your updated public key first"),
+  ).toHaveCount(0);
+  await confirmWithPassword(panel, "Delete subkeys", "Delete");
+  await expect(panel.getByText("Subkeys deleted").first()).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(
+    panel.getByRole("heading", { name: "Subkeys (4)" }),
+  ).toBeVisible();
+  await expect(
+    panel.getByRole("button", { name: /revoked subkey/ }),
+  ).toHaveCount(0);
+  // Deleting isn't a change anyone needs: no new share reminder.
+  await expect(panel.getByText("Share update")).toHaveCount(0);
+});

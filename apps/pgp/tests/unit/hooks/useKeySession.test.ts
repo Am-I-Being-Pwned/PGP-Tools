@@ -95,6 +95,35 @@ describe("createKeySessionStore: an unlock cannot survive a lock", () => {
     expect(store.size()).toBe(0);
   });
 
+  it("an edit's reopened handle is dropped if a lock came during the edit", async () => {
+    const { store, deps } = makeStore();
+    await store.unlock("KEY1", "pgp", () => Promise.resolve(1));
+    // Captured when the edit starts...
+    const adopt = store.adopter("KEY1");
+    // ...the panel locks while it re-seals...
+    store.lockAll();
+    vi.clearAllMocks();
+    // ...and the handle opened from the new blob never goes live.
+    await expect(adopt(2)).resolves.toBe(false);
+    expect(deps.dropHandle).toHaveBeenCalledExactlyOnceWith({
+      handle: 2,
+      kind: "pgp",
+    });
+    expect(store.getHandle("KEY1")).toBeNull();
+  });
+
+  it("an edit with no lock swaps the old handle for the new one", async () => {
+    const { store, deps } = makeStore();
+    await store.unlock("KEY1", "pgp", () => Promise.resolve(1));
+    const adopt = store.adopter("KEY1");
+    await expect(adopt(2)).resolves.toBe(true);
+    expect(deps.dropHandle).toHaveBeenCalledExactlyOnceWith({
+      handle: 1,
+      kind: "pgp",
+    });
+    expect(store.getHandle("KEY1")).toBe(2);
+  });
+
   it("does not invalidate an unlock that started AFTER the lock", async () => {
     const { store, deps } = makeStore();
 

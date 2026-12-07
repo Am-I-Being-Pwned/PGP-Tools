@@ -286,13 +286,14 @@ export async function reprotectKeyWithPrf(
 
 // ── subkey edits (open + edit + re-seal in one call) ─────────────────
 
-/** Add an encryption or signing subkey, change a subkey's expiry, revoke
- *  one, or change the whole key's expiry. */
+/** Edits to your own key: subkeys (add, expiry, revoke, delete), the
+ *  key's expiry, its user IDs, or revoking it outright. */
 export type SubkeyEdit =
   | {
       op: "add";
-      /** ML-KEM encrypts only, Ed25519 signs only; the rest do either. */
-      algorithm: "mlkem768" | "p384" | "rsa4096" | "ed25519";
+      /** ML-KEM encrypts only; Ed25519 and ML-DSA sign only (ML-DSA in a
+       *  v6 key only); the rest do either. */
+      algorithm: "mlkem768" | "mldsa65" | "p384" | "rsa4096" | "ed25519";
       /** Absent: "encrypt". */
       purpose?: "encrypt" | "sign";
       /** Unix seconds; null never expires. */
@@ -304,6 +305,23 @@ export type SubkeyEdit =
   | {
       op: "revoke";
       fingerprint: string;
+      reason: "superseded" | "retired" | "compromised";
+    }
+  /** Remove revoked or expired subkeys, secret halves included. */
+  | { op: "delete"; fingerprints: string[] }
+  /** A new user ID; `primary` makes it the one apps show. */
+  | {
+      op: "addUserId";
+      name: string;
+      email?: string;
+      comment?: string;
+      primary?: boolean;
+    }
+  /** User IDs are named by their exact text, as `keyInfo.userIds` has it. */
+  | { op: "primaryUserId"; userId: string }
+  | { op: "revokeUserId"; userId: string }
+  | {
+      op: "revokeKey";
       reason: "superseded" | "retired" | "compromised";
     }
   | {
@@ -911,4 +929,85 @@ export async function encryptKeyForExportWithHandle(
 export async function getKeyArmored(handle: number): Promise<string> {
   const wasm = await loadWasm();
   return wasm.getKeyArmored(handle);
+}
+
+// ── change protection (open under one credential, seal under another) ──
+
+/**
+ * The new credential for {@link rekeyFromPassword} / {@link rekeyFromPrf}:
+ * a password, or a PRF output with its fresh stored secret.
+ */
+export type RekeyTarget =
+  | { password: Uint8Array }
+  | { prfOutput: Uint8Array; storedSecret: Uint8Array };
+
+const EMPTY = new Uint8Array(0);
+
+function targetArgs(target: RekeyTarget): [Uint8Array, Uint8Array, Uint8Array] {
+  return "password" in target
+    ? [target.password, EMPTY, EMPTY]
+    : [EMPTY, target.prfOutput, target.storedSecret];
+}
+
+/**
+ * @secret-handling
+ *   in:  the current password and the new credential's bytes
+ *   out: the re-sealed blob (`[16 salt][12 iv][ct]` for a password,
+ *        `[12 iv][ct]` for a PRF) + the sealed-under fingerprint
+ *   contract: caller MUST `.fill(0)` every secret it passed.
+ * KEY_STORE is NOT touched.
+ */
+export async function rekeyFromPassword(
+  ciphertext: Uint8Array,
+  iv: Uint8Array,
+  salt: Uint8Array,
+  keyId: string,
+  password: Uint8Array,
+  target: RekeyTarget,
+  memoryKib: number,
+  iterations: number,
+  parallelism: number,
+): Promise<ResealResult> {
+  const wasm = await loadWasm();
+  return unpackResealResult(
+    wasm.rekeyFromPassword(
+      ciphertext,
+      iv,
+      salt,
+      keyId,
+      password,
+      ...targetArgs(target),
+      memoryKib,
+      iterations,
+      parallelism,
+    ),
+  );
+}
+
+/** As {@link rekeyFromPassword}, for a passkey-sealed key. */
+export async function rekeyFromPrf(
+  ciphertext: Uint8Array,
+  iv: Uint8Array,
+  prfOutput: Uint8Array,
+  storedSecret: Uint8Array,
+  keyId: string,
+  target: RekeyTarget,
+  memoryKib: number,
+  iterations: number,
+  parallelism: number,
+): Promise<ResealResult> {
+  const wasm = await loadWasm();
+  return unpackResealResult(
+    wasm.rekeyFromPrf(
+      ciphertext,
+      iv,
+      prfOutput,
+      storedSecret,
+      keyId,
+      ...targetArgs(target),
+      memoryKib,
+      iterations,
+      parallelism,
+    ),
+  );
 }

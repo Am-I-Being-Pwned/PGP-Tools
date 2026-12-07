@@ -1,0 +1,154 @@
+{
+  "keyedit_identities_label": {
+    "message": "Nomes e e-mails",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_primary_badge": {
+    "message": "Principal",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "Ações para $name$",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID)."
+  },
+  "keyedit_menu_primary": {
+    "message": "Tornar principal",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "Remover…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_add_uid_row": {
+    "message": "Adicionar nome ou e-mail",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "Adicionar nome ou e-mail",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_action": {
+    "message": "Adicionar",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "Nome e e-mail adicionados",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "Tornar o principal",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "Os apps mostram este nome e e-mail primeiro.",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "As pessoas verão quando tiverem sua chave pública atualizada.",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "Tornar principal",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "Tornar principal",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "Nome e e-mail principais alterados",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "Os apps mostrarão este nome e e-mail primeiro quando as pessoas tiverem sua chave pública atualizada.",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "Remover nome ou e-mail",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "Remover",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "Nome e e-mail removidos",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "Ele é marcado como não mais usado, e as pessoas verão isso quando tiverem sua chave pública atualizada. Não poderá ser adicionado de novo.",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "Revogar esta chave",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "Avisar a todos para pararem de usá-la",
+    "description": "Hint under 'Revoke this key'."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "Revogar chave",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "Revogar chave",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "Chave revogada",
+    "description": "Toast after the key was revoked."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "Não dá para desfazer",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "Quando as pessoas tiverem sua chave pública atualizada, não poderão criptografar para ela nem confiarão em novas assinaturas dela. Você ainda pode descriptografar mensagens antigas aqui. Criou uma chave nova? Escolha Substituída.",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_protection_row": {
+    "message": "Alterar proteção",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_now_password": {
+    "message": "Protegida por senha",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "Protegida por chave de acesso",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_title": {
+    "message": "Alterar proteção",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_action": {
+    "message": "Alterar",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_protection_toast": {
+    "message": "Proteção alterada",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_protection_current_label": {
+    "message": "Atual",
+    "description": "Label above the current password (or passkey note)."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "Senha atual da chave",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "Você vai confirmar primeiro com sua chave de acesso atual.",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_new_label": {
+    "message": "Nova",
+    "description": "Label above the new protection choice."
+  },
+  "keyedit_protection_hint": {
+    "message": "Só a cópia deste dispositivo muda. Sua chave pública continua a mesma, então não há nada para compartilhar.",
+    "description": "Hint at the bottom of the change protection page."
+  }
+}

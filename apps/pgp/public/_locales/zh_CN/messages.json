@@ -1727,17 +1727,183 @@
   "import_worker_unreachable": {
     "message": "无法连接到扩展程序的后台工作进程。"
   },
+  "keyedit_add_uid_action": {
+    "message": "添加",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "别人拿到你更新后的公钥后就能看到。",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "设为主要",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "应用会优先显示此名称和邮箱。",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_row": {
+    "message": "添加名称或邮箱",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "添加名称或邮箱",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "已添加名称和邮箱",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_identities_label": {
+    "message": "名称和邮箱",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_menu_primary": {
+    "message": "设为主要",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "移除…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_primary_badge": {
+    "message": "主要",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "设为主要",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "别人拿到你更新后的公钥后，应用会优先显示此名称和邮箱。",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "设为主要",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "主要名称和邮箱已更改",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_protection_action": {
+    "message": "更改",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_protection_current_label": {
+    "message": "当前",
+    "description": "Label above the current password (or passkey note)."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "你需要先用当前的通行密钥确认。",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "当前密钥密码",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_hint": {
+    "message": "只有此设备上的副本会改变。你的公钥保持不变，无需分享。",
+    "description": "Hint at the bottom of the change protection page."
+  },
+  "keyedit_protection_new_label": {
+    "message": "新",
+    "description": "Label above the new protection choice."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "受通行密钥保护",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_password": {
+    "message": "受密码保护",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_row": {
+    "message": "更改保护方式",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_title": {
+    "message": "更改保护方式",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_toast": {
+    "message": "保护方式已更改",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "吊销密钥",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "吊销此密钥",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "通知所有人停止使用",
+    "description": "Hint under 'Revoke this key'."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "吊销密钥",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "密钥已吊销",
+    "description": "Toast after the key was revoked."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "别人拿到你更新后的公钥后，将无法再加密给它，也不会信任它的新签名。你仍可在这里解密旧消息。创建了新密钥？请选择“已替换”。",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "此操作无法撤销",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "移除",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "它会被标记为不再使用，别人拿到你更新后的公钥后会看到。之后无法再添加回来。",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "移除名称或邮箱",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "已移除名称和邮箱",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "$name$ 的操作",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "keygen_advanced_options": {
     "message": "高级选项"
   },
   "keygen_algorithm_hint_ecc": {
     "message": "推荐。可与 GnuPG 和其他 OpenPGP 应用配合使用，并额外加入 ML-KEM-768，让来自支持它的应用的消息也能抵御量子计算机。"
   },
+  "keygen_algorithm_hint_pqc": {
+    "message": "使用 ML-DSA-65 签名、ML-KEM-768 接收，两者都旨在抵御量子计算机。只有当每个收件人的密钥都同样安全时，消息才有这种强度。公钥约 30 KB。"
+  },
   "keygen_algorithm_hint_rsa": {
     "message": "仅适用于旧系统：速度较慢，没有抗量子保护，而且其 RSA 代码存在已知的时序侧信道（Marvin）。除非需要 RSA，否则请选择 ECC。"
   },
   "keygen_algorithm_label": {
     "message": "算法"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "抗量子"
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "较新的密钥格式：GnuPG 和大多数应用暂时无法导入，因此它们的用户无法给你加密消息，也无法验证你的签名。你给他们加密仍然可以正常使用。"
   },
   "keygen_comment_label": {
     "message": "备注"
@@ -4142,13 +4308,25 @@
     "message": "已添加子密钥",
     "description": "Toast after a subkey was added."
   },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "传统算法，体积更小，但不抗量子。",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
   "subkeys_algo_hint_ed25519": {
     "message": "快速且紧凑。适用于 GnuPG 2.1 及以上、OpenPGP.js 和大多数现有应用。",
     "description": "Hint under the Ed25519 algorithm option for a signing subkey."
   },
+  "subkeys_algo_hint_mldsa": {
+    "message": "抗量子。签名约 3 KB。",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
   "subkeys_algo_hint_mlkem": {
     "message": "抗量子。尚不支持它的应用会使用你的另一个加密子密钥。",
     "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "抗量子。抗量子密钥推荐使用的加密方式。",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
   },
   "subkeys_algo_hint_p384": {
     "message": "适用于 GnuPG 2.2 及更高版本、OpenPGP.js 以及大多数现有应用。",
@@ -4161,6 +4339,54 @@
   "subkeys_algorithm_label": {
     "message": "算法",
     "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_delete_action": {
+    "message": "删除",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "删除 $algorithm$ …$id$",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_delete_pick_label": {
+    "message": "已吊销和已过期的子密钥",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "全选",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "全不选",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_share_first": {
+    "message": "请先分享更新后的公钥，让别人知道这些子密钥已被吊销。",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
+  },
+  "subkeys_delete_title": {
+    "message": "删除子密钥",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "它们的私钥会被清除，发给它们的旧消息将无法再解密。分享密钥后，它们生成的签名将无法用你的密钥验证。",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "此操作无法撤销",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "子密钥已删除",
+    "description": "Toast after revoked or expired subkeys were removed."
   },
   "subkeys_expires_5y": {
     "message": "5 年",
@@ -4299,6 +4525,10 @@
   "subkeys_last_signing_title": {
     "message": "这是你唯一的签名子密钥",
     "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_menu_delete": {
+    "message": "删除…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
   },
   "subkeys_menu_expiry": {
     "message": "更改过期时间…",
@@ -5158,6 +5388,9 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "签名需要你自己的 OpenPGP 密钥，SSH 密钥不能签名。"
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "你的密钥已吊销，无法签名。请在“密钥”中创建新密钥。"
+  },
   "workspace_sign_for_web_store": {
     "message": "为应用商店签名"
   },
@@ -5174,6 +5407,9 @@
   },
   "workspace_sign_hidden_chars_remove": {
     "message": "删除它们"
+  },
+  "workspace_sign_key_revoked": {
+    "message": "你的密钥已吊销。"
   },
   "workspace_sign_kind_crx": {
     "message": "Chrome 扩展程序 (.crx)"

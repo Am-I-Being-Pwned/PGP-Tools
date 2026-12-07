@@ -5,6 +5,7 @@
  * held contacts and the rest of the import, and the Review asks first.
  */
 
+import { shortKeyId } from "~/lib/keys/key-id";
 import {
   CONFUSABLE,
   DOT_LOOKALIKES,
@@ -500,7 +501,7 @@ export function contactClash(
 
 /** 16-hex OpenPGP id, or an SSH fingerprint whole (case-sensitive). */
 export function displayKeyId(keyId: string): string {
-  return keyId.startsWith("SHA256:") ? keyId : keyId.slice(-16).toUpperCase();
+  return keyId.startsWith("SHA256:") ? keyId : shortKeyId(keyId).toUpperCase();
 }
 
 const SSH_ID_SHOWN = 12;

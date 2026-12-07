@@ -34,7 +34,11 @@ interface KeySessionOptions {
    *  same ceremony. */
   masterReseal: {
     master: MasterPasskey;
-    replaceProtection: (keyId: string, parts: SealedParts) => Promise<void>;
+    replaceProtection: (
+      keyId: string,
+      expectedCiphertext: string,
+      parts: SealedParts,
+    ) => Promise<void>;
   } | null;
 }
 
@@ -90,6 +94,16 @@ export interface KeySessionStore {
   unlockMany: (
     entries: UnlockEntry[] | (() => Promise<UnlockEntry[]>),
   ) => Promise<number>;
+  /**
+   * For an edit that will reopen an unlocked key from its new blob: the
+   * generation is captured NOW, when the edit starts, so a lock during the
+   * edit (Argon2, WebAuthn) drops the new handle instead of reopening the
+   * key behind the lock screen. Resolves like `unlock`.
+   */
+  adopter: (
+    keyId: string,
+    kind?: StoredKeyKind,
+  ) => (handle: number) => Promise<boolean>;
   lock: (keyId: string) => void;
   lockAll: () => void;
   getHandle: (keyId: string) => number | null;
@@ -164,8 +178,8 @@ export function createKeySessionStore(
     keyId: string,
     kind: StoredKeyKind,
     open: () => Promise<number>,
+    startedAt = generation,
   ): Promise<boolean> => {
-    const startedAt = generation;
     const handle = await open();
 
     // INVARIANT 1.
@@ -214,7 +228,12 @@ export function createKeySessionStore(
   };
 
   return {
-    unlock,
+    unlock: (keyId, kind, open) => unlock(keyId, kind, open),
+    adopter: (keyId, kind) => {
+      const startedAt = generation;
+      return (handle) =>
+        unlock(keyId, kind ?? "pgp", () => Promise.resolve(handle), startedAt);
+    },
     unlockMany,
     lock,
     lockAll,
@@ -390,6 +409,7 @@ export function useKeySession(opts: KeySessionOptions) {
               ? async (handle) =>
                   reseal.replaceProtection(
                     blob.keyId,
+                    blob.encryptedPrivateKey,
                     await resealUnderMaster(
                       blob,
                       handle,
@@ -450,6 +470,17 @@ export function useKeySession(opts: KeySessionOptions) {
     [unlockedKeyIds],
   );
 
+  // Call when the edit starts, not when it ends: see `adopter`.
+  const adoptAfterEdit = useCallback(
+    (keyId: string): ((handle: number) => Promise<void>) => {
+      const adopt = store.adopter(keyId);
+      return async (handle) => {
+        await adopt(handle);
+      };
+    },
+    [store],
+  );
+
   // An already-open handle still goes through the funnel for INVARIANT 2.
   const cacheKeyHandle = useCallback(
     async (keyId: string, handle: number, kind: StoredKeyKind = "pgp") => {
@@ -471,6 +502,7 @@ export function useKeySession(opts: KeySessionOptions) {
       isUnlocked,
       unlockedKeyIds,
       cacheKeyHandle,
+      adoptAfterEdit,
     }),
     [
       unlockWithPassword,
@@ -484,6 +516,7 @@ export function useKeySession(opts: KeySessionOptions) {
       isUnlocked,
       unlockedKeyIds,
       cacheKeyHandle,
+      adoptAfterEdit,
     ],
   );
 }

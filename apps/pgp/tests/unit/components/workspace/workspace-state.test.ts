@@ -293,6 +293,21 @@ describe("derived", () => {
     ).toBe("SSH1");
   });
 
+  it("never signs with a revoked key, but still decrypts with it", () => {
+    const revoked = { ...key("PGP2"), revoked: true } as ProtectedKeyBlob;
+    const mine = [key("PGP1"), revoked];
+    expect(
+      resolveKeyId({ mode: "sign", keyPick: "PGP2", age: false }, mine, "PGP2"),
+    ).toBe("PGP1");
+    expect(
+      resolveKeyId(
+        { mode: "decrypt", keyPick: "PGP2", age: false },
+        mine,
+        "PGP2",
+      ),
+    ).toBe("PGP2");
+  });
+
   it("age input is the text or a .age file", () => {
     const s = reduce(initialWorkspaceState, {
       type: "dropped",

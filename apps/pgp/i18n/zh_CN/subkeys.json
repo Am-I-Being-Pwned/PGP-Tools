@@ -298,5 +298,61 @@
   "subkeys_expires_change": {
     "message": "更改",
     "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "抗量子。抗量子密钥推荐使用的加密方式。",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_mldsa": {
+    "message": "抗量子。签名约 3 KB。",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "传统算法，体积更小，但不抗量子。",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_menu_delete": {
+    "message": "删除…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
+  },
+  "subkeys_delete_title": {
+    "message": "删除子密钥",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_action": {
+    "message": "删除",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "子密钥已删除",
+    "description": "Toast after revoked or expired subkeys were removed."
+  },
+  "subkeys_delete_pick_label": {
+    "message": "已吊销和已过期的子密钥",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "全选",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "全不选",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "删除 $algorithm$ …$id$",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "此操作无法撤销",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "它们的私钥会被清除，发给它们的旧消息将无法再解密。分享密钥后，它们生成的签名将无法用你的密钥验证。",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_share_first": {
+    "message": "请先分享更新后的公钥，让别人知道这些子密钥已被吊销。",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
   }
 }

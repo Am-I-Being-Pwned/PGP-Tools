@@ -364,7 +364,11 @@ export function KeyDetailsPage({
             avatarFingerprint={record.keyId}
             subtitle={alias ? realName : undefined}
             email={email}
-            akaEmails={akaEmails}
+            // Your own key lists every identity, editable, below the card.
+            akaEmails={
+              manageSubkeys && subkeyControls.identities ? [] : akaEmails
+            }
+            identities={manageSubkeys ? subkeyControls.identities : undefined}
             chips={chips}
             facts={facts}
             // The armor is parsed in an effect, so there genuinely is a
@@ -412,6 +416,7 @@ export function KeyDetailsPage({
               certificate to publish and nobody to publish it to -- so
               the section is absent for an SSH key rather than offering
               a button that cannot work. */}
+            {manageSubkeys && subkeyControls.keyActions}
             {isOwn && !isSsh && (
               <RevocationSection
                 keyId={target.keyBlob.keyId}

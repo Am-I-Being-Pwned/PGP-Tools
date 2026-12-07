@@ -1369,17 +1369,183 @@
   "import_worker_unreachable": {
     "message": "एक्सटेंशन के बैकग्राउंड वर्कर से संपर्क नहीं हो सका।"
   },
+  "keyedit_add_uid_action": {
+    "message": "जोड़ें",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "आपकी अपडेट की गई सार्वजनिक कुंजी मिलने पर लोग इसे देखेंगे।",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "इसे मुख्य बनाएँ",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "ऐप यह नाम और ईमेल पहले दिखाते हैं।",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_row": {
+    "message": "नाम या ईमेल जोड़ें",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "नाम या ईमेल जोड़ें",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "नाम और ईमेल जोड़ा गया",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_identities_label": {
+    "message": "नाम और ईमेल",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_menu_primary": {
+    "message": "मुख्य बनाएँ",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "हटाएँ…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_primary_badge": {
+    "message": "मुख्य",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "मुख्य बनाएँ",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "लोगों को आपकी अपडेट की गई सार्वजनिक कुंजी मिलने पर ऐप यह नाम और ईमेल पहले दिखाएँगे।",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "मुख्य बनाएँ",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "मुख्य नाम और ईमेल बदला गया",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_protection_action": {
+    "message": "बदलें",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_protection_current_label": {
+    "message": "मौजूदा",
+    "description": "Label above the current password (or passkey note)."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "आप पहले अपनी मौजूदा पासकी से पुष्टि करेंगे।",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "मौजूदा कुंजी पासवर्ड",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_hint": {
+    "message": "केवल इस डिवाइस की प्रति बदलती है। आपकी सार्वजनिक कुंजी वही रहती है, इसलिए साझा करने को कुछ नहीं है।",
+    "description": "Hint at the bottom of the change protection page."
+  },
+  "keyedit_protection_new_label": {
+    "message": "नई",
+    "description": "Label above the new protection choice."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "पासकी से सुरक्षित",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_password": {
+    "message": "पासवर्ड से सुरक्षित",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_row": {
+    "message": "सुरक्षा बदलें",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_title": {
+    "message": "सुरक्षा बदलें",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_toast": {
+    "message": "सुरक्षा बदली गई",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "कुंजी रद्द करें",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "इस कुंजी को रद्द करें",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "सभी को इसका उपयोग बंद करने के लिए कहें",
+    "description": "Hint under 'Revoke this key'."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "कुंजी रद्द करें",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "कुंजी रद्द की गई",
+    "description": "Toast after the key was revoked."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "लोगों को आपकी अपडेट की गई सार्वजनिक कुंजी मिलने के बाद वे इसके लिए एन्क्रिप्ट नहीं कर सकेंगे और इसके नए हस्ताक्षरों पर भरोसा नहीं करेंगे। आप पुराने संदेश यहाँ अब भी डिक्रिप्ट कर सकते हैं। नई कुंजी बनाई? बदली गई चुनें।",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "इसे पूर्ववत नहीं किया जा सकता",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "हटाएँ",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "इसे अब उपयोग में नहीं के रूप में चिह्नित किया जाता है, और अपडेट की गई सार्वजनिक कुंजी मिलने पर लोग यह देखेंगे। इसे बाद में फिर से नहीं जोड़ा जा सकता।",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "नाम या ईमेल हटाएँ",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "नाम और ईमेल हटाया गया",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "$name$ के लिए कार्रवाइयाँ",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "keygen_advanced_options": {
     "message": "उन्नत विकल्प"
   },
   "keygen_algorithm_hint_ecc": {
     "message": "अनुशंसित। GnuPG और दूसरे OpenPGP ऐप्स के साथ काम करती है, और ML-KEM-768 जोड़ती है ताकि इसे सपोर्ट करने वाले ऐप्स के संदेश क्वांटम कंप्यूटरों से भी सुरक्षित रहें।"
   },
+  "keygen_algorithm_hint_pqc": {
+    "message": "ML-DSA-65 से हस्ताक्षर और ML-KEM-768 से प्राप्ति, दोनों क्वांटम कंप्यूटरों के सामने टिकने के लिए बने हैं। कोई संदेश तभी इतना मज़बूत है जब हर प्राप्तकर्ता की कुंजी हो। सार्वजनिक कुंजियाँ लगभग 30 KB की होती हैं।"
+  },
   "keygen_algorithm_hint_rsa": {
     "message": "सिर्फ़ पुराने सिस्टम के लिए: धीमा, पोस्ट-क्वांटम सुरक्षा नहीं, और इसके RSA कोड में एक ज्ञात टाइमिंग साइड चैनल (Marvin) है। RSA ज़रूरी न हो तो ECC चुनें।"
   },
   "keygen_algorithm_label": {
     "message": "एल्गोरिदम"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "पोस्ट-क्वांटम"
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "नया कुंजी प्रारूप: GnuPG और ज़्यादातर ऐप इसे अभी आयात नहीं कर सकते, इसलिए उनके उपयोगकर्ता आपको एन्क्रिप्ट करके नहीं भेज सकते और न आपके हस्ताक्षर जाँच सकते हैं। उन्हें एन्क्रिप्ट करके भेजना पहले की तरह काम करता है।"
   },
   "keygen_comment_label": {
     "message": "टिप्पणी"
@@ -3603,13 +3769,25 @@
     "message": "उपकुंजी जोड़ी गई",
     "description": "Toast after a subkey was added."
   },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "पारंपरिक और छोटा, पर पोस्ट-क्वांटम नहीं।",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
   "subkeys_algo_hint_ed25519": {
     "message": "तेज़ और छोटी। GnuPG 2.1 और बाद के संस्करण, OpenPGP.js और अधिकांश मौजूदा ऐप्स के साथ काम करती है।",
     "description": "Hint under the Ed25519 algorithm option for a signing subkey."
   },
+  "subkeys_algo_hint_mldsa": {
+    "message": "पोस्ट-क्वांटम। हस्ताक्षर लगभग 3 KB के होते हैं।",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
   "subkeys_algo_hint_mlkem": {
     "message": "पोस्ट-क्वांटम। जो ऐप्स इसे अभी सपोर्ट नहीं करते, वे आपकी दूसरी एन्क्रिप्शन उपकुंजी का इस्तेमाल करते हैं।",
     "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "पोस्ट-क्वांटम। पोस्ट-क्वांटम कुंजी के लिए अनुशंसित एन्क्रिप्शन।",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
   },
   "subkeys_algo_hint_p384": {
     "message": "GnuPG 2.2 और नए वर्शन, OpenPGP.js और ज़्यादातर मौजूदा ऐप्स के साथ काम करती है।",
@@ -3622,6 +3800,54 @@
   "subkeys_algorithm_label": {
     "message": "एल्गोरिदम",
     "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_delete_action": {
+    "message": "हटाएँ",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "$algorithm$ …$id$ हटाएँ",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_delete_pick_label": {
+    "message": "रद्द और समाप्त उपकुंजियाँ",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "सभी चुनें",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "कोई नहीं चुनें",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_share_first": {
+    "message": "पहले अपनी अपडेट की गई सार्वजनिक कुंजी साझा करें, ताकि लोगों को पता चले कि ये उपकुंजियाँ रद्द हैं।",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
+  },
+  "subkeys_delete_title": {
+    "message": "उपकुंजियाँ हटाएँ",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "इनकी गुप्त कुंजियाँ मिटा दी जाती हैं, इसलिए इन्हें भेजे गए पुराने संदेश फिर डिक्रिप्ट नहीं हो सकेंगे। आपकी कुंजी साझा करने के बाद इनके बनाए हस्ताक्षर उससे जाँचे नहीं जा सकेंगे।",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "इसे पूर्ववत नहीं किया जा सकता",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "उपकुंजियाँ हटा दी गईं",
+    "description": "Toast after revoked or expired subkeys were removed."
   },
   "subkeys_expires_5y": {
     "message": "5 साल",
@@ -3760,6 +3986,10 @@
   "subkeys_last_signing_title": {
     "message": "यह आपकी एकमात्र हस्ताक्षर उपकुंजी है",
     "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_menu_delete": {
+    "message": "हटाएँ…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
   },
   "subkeys_menu_expiry": {
     "message": "समाप्ति बदलें…",
@@ -4446,8 +4676,14 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "हस्ताक्षर के लिए आपकी अपनी OpenPGP कुंजी चाहिए - SSH कुंजियां हस्ताक्षर नहीं कर सकतीं।"
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "आपकी कुंजी रद्द की गई है, इसलिए यह हस्ताक्षर नहीं कर सकती। कुंजियाँ में नई बनाएँ।"
+  },
   "workspace_sign_for_web_store": {
     "message": "Web Store के लिए हस्ताक्षर करें"
+  },
+  "workspace_sign_key_revoked": {
+    "message": "आपकी कुंजी रद्द की गई है।"
   },
   "workspace_sign_kind_crx": {
     "message": "Chrome एक्सटेंशन (.crx)"

@@ -19,6 +19,12 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "हस्ताक्षर के लिए आपकी अपनी OpenPGP कुंजी चाहिए - SSH कुंजियां हस्ताक्षर नहीं कर सकतीं।"
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "आपकी कुंजी रद्द की गई है, इसलिए यह हस्ताक्षर नहीं कर सकती। कुंजियाँ में नई बनाएँ।"
+  },
+  "workspace_sign_key_revoked": {
+    "message": "आपकी कुंजी रद्द की गई है।"
+  },
   "workspace_cleared_toast": { "message": "वर्कस्पेस साफ़ किया गया" },
   "workspace_text_cleared_toast": { "message": "टेक्स्ट साफ़ किया गया" },
   "workspace_clear_input_output": { "message": "इनपुट और आउटपुट साफ़ करें" },

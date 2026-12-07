@@ -1727,17 +1727,183 @@
   "import_worker_unreachable": {
     "message": "Der Hintergrund-Worker der Erweiterung war nicht erreichbar."
   },
+  "keyedit_add_uid_action": {
+    "message": "Hinzufügen",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "Andere sehen es, sobald sie Ihren aktualisierten öffentlichen Schlüssel haben.",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "Als Haupteintrag festlegen",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "Apps zeigen diesen Namen und diese E-Mail zuerst.",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_row": {
+    "message": "Name oder E-Mail hinzufügen",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "Name oder E-Mail hinzufügen",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "Name und E-Mail hinzugefügt",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_identities_label": {
+    "message": "Namen und E-Mails",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_menu_primary": {
+    "message": "Als Haupt festlegen",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "Entfernen…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_primary_badge": {
+    "message": "Haupt",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "Als Haupt festlegen",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "Apps zeigen diesen Namen und diese E-Mail zuerst, sobald andere Ihren aktualisierten öffentlichen Schlüssel haben.",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "Als Haupt festlegen",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "Hauptname und -E-Mail geändert",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_protection_action": {
+    "message": "Ändern",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_protection_current_label": {
+    "message": "Aktuell",
+    "description": "Label above the current password (or passkey note)."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "Sie bestätigen zuerst mit Ihrem aktuellen Passkey.",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "Aktuelles Schlüsselpasswort",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_hint": {
+    "message": "Nur die Kopie auf diesem Gerät ändert sich. Ihr öffentlicher Schlüssel bleibt gleich, es gibt also nichts zu teilen.",
+    "description": "Hint at the bottom of the change protection page."
+  },
+  "keyedit_protection_new_label": {
+    "message": "Neu",
+    "description": "Label above the new protection choice."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "Durch einen Passkey geschützt",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_password": {
+    "message": "Durch ein Passwort geschützt",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_row": {
+    "message": "Schutz ändern",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_title": {
+    "message": "Schutz ändern",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_toast": {
+    "message": "Schutz geändert",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "Schlüssel widerrufen",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "Diesen Schlüssel widerrufen",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "Allen sagen, dass er nicht mehr verwendet werden soll",
+    "description": "Hint under 'Revoke this key'."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "Schlüssel widerrufen",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "Schlüssel widerrufen",
+    "description": "Toast after the key was revoked."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "Sobald andere Ihren aktualisierten öffentlichen Schlüssel haben, können sie nicht mehr an ihn verschlüsseln und vertrauen neuen Signaturen nicht mehr. Alte Nachrichten können Sie hier weiterhin entschlüsseln. Neuen Schlüssel erstellt? Wählen Sie „Ersetzt“.",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "Das lässt sich nicht rückgängig machen",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "Entfernen",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "Er wird als nicht mehr verwendet markiert; andere sehen das, sobald sie Ihren aktualisierten öffentlichen Schlüssel haben. Er lässt sich später nicht wieder hinzufügen.",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "Name oder E-Mail entfernen",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "Name und E-Mail entfernt",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "Aktionen für $name$",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "keygen_advanced_options": {
     "message": "Erweiterte Optionen"
   },
   "keygen_algorithm_hint_ecc": {
     "message": "Empfohlen. Funktioniert mit GnuPG und anderen OpenPGP-Apps und ergänzt ML-KEM-768, damit Nachrichten aus Apps, die es unterstützen, auch Quantencomputern standhalten."
   },
+  "keygen_algorithm_hint_pqc": {
+    "message": "Signiert mit ML-DSA-65 und empfängt mit ML-KEM-768, beides gegen Quantencomputer entwickelt. Eine Nachricht ist nur so stark, wenn der Schlüssel jedes Empfängers es ist. Öffentliche Schlüssel sind etwa 30 KB groß."
+  },
   "keygen_algorithm_hint_rsa": {
     "message": "Nur für ältere Systeme: langsamer, ohne Post-Quanten-Schutz, und der RSA-Code hat einen bekannten Timing-Seitenkanal (Marvin). Nehmen Sie ECC, wenn Sie RSA nicht brauchen."
   },
   "keygen_algorithm_label": {
     "message": "Algorithmus"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "Post-Quanten"
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "Ein neueres Schlüsselformat: GnuPG und die meisten Apps können es noch nicht importieren, deren Nutzer können also nicht an Sie verschlüsseln oder Ihre Signaturen prüfen. An sie verschlüsseln funktioniert weiterhin."
   },
   "keygen_comment_label": {
     "message": "Kommentar"
@@ -4142,13 +4308,25 @@
     "message": "Unterschlüssel hinzugefügt",
     "description": "Toast after a subkey was added."
   },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "Klassisch und kleiner, aber nicht Post-Quanten-sicher.",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
   "subkeys_algo_hint_ed25519": {
     "message": "Schnell und kompakt. Funktioniert mit GnuPG ab 2.1, OpenPGP.js und den meisten aktuellen Apps.",
     "description": "Hint under the Ed25519 algorithm option for a signing subkey."
   },
+  "subkeys_algo_hint_mldsa": {
+    "message": "Post-Quanten. Signaturen sind etwa 3 KB groß.",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
   "subkeys_algo_hint_mlkem": {
     "message": "Post-Quanten-sicher. Apps, die ihn noch nicht unterstützen, verwenden Ihren anderen Verschlüsselungs-Unterschlüssel.",
     "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "Post-Quanten. Die empfohlene Verschlüsselung für einen Post-Quanten-Schlüssel.",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
   },
   "subkeys_algo_hint_p384": {
     "message": "Funktioniert mit GnuPG 2.2 und neuer, OpenPGP.js und den meisten aktuellen Apps.",
@@ -4161,6 +4339,54 @@
   "subkeys_algorithm_label": {
     "message": "Algorithmus",
     "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_delete_action": {
+    "message": "Löschen",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "$algorithm$ …$id$ löschen",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_delete_pick_label": {
+    "message": "Widerrufene und abgelaufene Unterschlüssel",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "Alle auswählen",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "Keine auswählen",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_share_first": {
+    "message": "Teilen Sie zuerst Ihren aktualisierten öffentlichen Schlüssel, damit andere erfahren, dass diese Unterschlüssel widerrufen sind.",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
+  },
+  "subkeys_delete_title": {
+    "message": "Unterschlüssel löschen",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "Ihre geheimen Schlüssel werden gelöscht, daher lassen sich alte Nachrichten an sie nicht mehr entschlüsseln. Mit ihnen erstellte Signaturen lassen sich nicht mehr mit Ihrem Schlüssel prüfen, sobald Sie ihn teilen.",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "Das lässt sich nicht rückgängig machen",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "Unterschlüssel gelöscht",
+    "description": "Toast after revoked or expired subkeys were removed."
   },
   "subkeys_expires_5y": {
     "message": "5 Jahre",
@@ -4299,6 +4525,10 @@
   "subkeys_last_signing_title": {
     "message": "Das ist dein einziger Signatur-Unterschlüssel",
     "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_menu_delete": {
+    "message": "Löschen…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
   },
   "subkeys_menu_expiry": {
     "message": "Ablaufdatum ändern…",
@@ -5158,6 +5388,9 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "Zum Signieren brauchen Sie einen eigenen OpenPGP-Schlüssel - SSH-Schlüssel können nicht signieren."
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "Ihr Schlüssel ist widerrufen und kann nicht signieren. Erstellen Sie unter „Schlüssel“ einen neuen."
+  },
   "workspace_sign_for_web_store": {
     "message": "Für den Web Store signieren"
   },
@@ -5174,6 +5407,9 @@
   },
   "workspace_sign_hidden_chars_remove": {
     "message": "Entfernen"
+  },
+  "workspace_sign_key_revoked": {
+    "message": "Ihr Schlüssel ist widerrufen."
   },
   "workspace_sign_kind_crx": {
     "message": "Chrome-Erweiterung (.crx)"

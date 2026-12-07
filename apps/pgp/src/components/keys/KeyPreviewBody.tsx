@@ -421,6 +421,9 @@ export interface KeyPreviewBodyProps {
   /** Fingerprints an edit just changed. The primary's lights up the
    *  Expires row; a subkey that went inactive opens the inactive list. */
   highlight?: ReadonlySet<string>;
+  /** Your own key's names and addresses, editable; replaces "also known
+   *  as" under the identity card. */
+  identities?: React.ReactNode;
 }
 
 export function KeyPreviewBody({
@@ -446,6 +449,7 @@ export function KeyPreviewBody({
   expiryAction,
   expiryBannerAction,
   highlight,
+  identities,
 }: KeyPreviewBodyProps) {
   const [showInactive, setShowInactive] = useState(false);
   const [copiedFp, setCopiedFp] = useState(false);
@@ -618,6 +622,8 @@ export function KeyPreviewBody({
           </Block>
         )}
       </BlockStack>
+
+      {identities}
 
       {error && <p className="text-destructive px-1 text-xs">{error}</p>}
       {!error && loading && (

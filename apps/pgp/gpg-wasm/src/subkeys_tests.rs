@@ -231,7 +231,7 @@ fn add_with_bad_retire_target_fails() {
 }
 
 #[test]
-fn add_to_a_v6_cert_is_refused() {
+fn add_to_a_classical_v6_cert_makes_a_v6_subkey() {
     let (cert, _) = CertBuilder::new()
         .set_profile(openpgp::Profile::RFC9580)
         .unwrap()
@@ -240,10 +240,11 @@ fn add_to_a_v6_cert_is_refused() {
         .generate()
         .unwrap();
     assert_eq!(cert.primary_key().key().version(), 6);
-    let before = subkey_fprs(&cert).len();
-    let err = apply(&cert, r#"{"op":"add","algorithm":"mlkem768"}"#).unwrap_err();
-    assert!(err.contains("v4"), "{err}");
-    assert_eq!(subkey_fprs(&cert).len(), before);
+    let out = apply(&cert, r#"{"op":"add","algorithm":"mlkem768"}"#).unwrap();
+    let fpr = added_subkey(&cert, &out);
+    let ka = out.keys().subkeys().find(|ka| ka.key().fingerprint() == fpr).unwrap();
+    assert_eq!(ka.key().version(), 6);
+    assert_eq!(ka.key().pk_algo(), PublicKeyAlgorithm::MLKEM768_X25519);
 }
 
 // ── missing primary secret ──────────────────────────────────────────
@@ -749,4 +750,257 @@ fn add_refuses_an_algorithm_for_the_wrong_purpose() {
     assert!(err.contains("can't sign"), "{err}");
     let err = apply(&cert, r#"{"op":"add","algorithm":"ed25519"}"#).unwrap_err();
     assert!(err.contains("can't encrypt"), "{err}");
+}
+
+// ── post-quantum (v6) keys ───────────────────────────────────────────
+
+fn pqc_cert() -> Cert {
+    build_cert_from_options(r#"{"name":"PQ","email":"pq@example.com","type":"pqc"}"#).unwrap().0
+}
+
+#[test]
+fn pqc_generation_is_v6_mldsa_with_one_mlkem_subkey() {
+    let cert = build_cert_from_options(
+        r#"{"name":"PQ","email":"pq@example.com","type":"pqc","expiresIn":31536000}"#,
+    )
+    .unwrap()
+    .0;
+    let vc = cert.with_policy(policy(), None).unwrap();
+    assert_eq!(vc.primary_key().key().version(), 6);
+    assert_eq!(vc.primary_key().key().pk_algo(), PublicKeyAlgorithm::MLDSA65_Ed25519);
+    assert!(vc.primary_key().key_expiration_time().is_some());
+
+    let signers: Vec<_> = vc.keys().subkeys().for_signing().collect();
+    assert_eq!(signers.len(), 1);
+    assert_eq!(signers[0].key().pk_algo(), PublicKeyAlgorithm::MLDSA65_Ed25519);
+    let enc: Vec<_> = vc.keys().subkeys().for_transport_encryption().collect();
+    assert_eq!(enc.len(), 1);
+    assert_eq!(enc[0].key().pk_algo(), PublicKeyAlgorithm::MLKEM768_X25519);
+    assert!(enc[0].key_flags().unwrap().for_storage_encryption());
+    assert!(cert.keys().all(|ka| ka.key().version() == 6));
+}
+
+#[test]
+fn v6_add_signing_subkeys_are_v6_and_backsigned() {
+    let cert = pqc_cert();
+    for (alg, pk) in [
+        ("mldsa65", PublicKeyAlgorithm::MLDSA65_Ed25519),
+        ("ed25519", PublicKeyAlgorithm::Ed25519),
+        ("p384", PublicKeyAlgorithm::ECDSA),
+    ] {
+        let json = format!(r#"{{"op":"add","purpose":"sign","algorithm":"{alg}","expiresAt":null}}"#);
+        let out = apply(&cert, &json).unwrap();
+        let fpr = added_subkey(&cert, &out);
+        let vc = out.with_policy(policy(), None).unwrap();
+        let ka = vc
+            .keys()
+            .subkeys()
+            .alive()
+            .revoked(false)
+            .for_signing()
+            .find(|ka| ka.key().fingerprint() == fpr)
+            .unwrap_or_else(|| panic!("{alg}: not a valid signing subkey"));
+        assert_eq!(ka.key().pk_algo(), pk, "{alg}");
+        assert_eq!(ka.key().version(), 6, "{alg}");
+        assert!(ka.binding_signature().embedded_signatures().next().is_some(), "{alg}: back-signature");
+    }
+}
+
+#[test]
+fn v6_replace_mlkem_and_mldsa() {
+    let cert = pqc_cert();
+    let old_pq = mlkem_fpr(&cert);
+    let json = format!(r#"{{"op":"add","algorithm":"mlkem768","retire":"{}"}}"#, hex(&old_pq));
+    let out = apply(&cert, &json).unwrap();
+    let new_pq = added_subkey(&cert, &out);
+    assert_eq!(mlkem_fpr(&out), new_pq);
+    assert_eq!(revocation_at(&out, &old_pq, None), Some(ReasonForRevocation::KeySuperseded));
+
+    let old_sig = signing_fpr(&cert);
+    let json = format!(r#"{{"op":"add","purpose":"sign","algorithm":"mldsa65","retire":"{}"}}"#, hex(&old_sig));
+    let out = apply(&cert, &json).unwrap();
+    let new_sig = added_subkey(&cert, &out);
+    assert_eq!(signing_fpr(&out), new_sig);
+    assert_eq!(revocation_at(&out, &old_sig, None), Some(ReasonForRevocation::KeySuperseded));
+}
+
+#[test]
+fn mldsa_is_refused_on_v4_and_for_encryption() {
+    let err = apply(&default_cert(), r#"{"op":"add","purpose":"sign","algorithm":"mldsa65"}"#).unwrap_err();
+    assert!(err.contains("v6"), "{err}");
+    let err = apply(&pqc_cert(), r#"{"op":"add","algorithm":"mldsa65"}"#).unwrap_err();
+    assert!(err.contains("can't encrypt"), "{err}");
+}
+
+#[test]
+fn v6_password_round_trip_signs_with_the_new_mldsa_subkey() {
+    let cert = pqc_cert();
+    let key_id = cert.fingerprint().to_hex();
+    let pw = b"pq edit".to_vec();
+    let sealed = encrypt_cert_with_password(&cert, &pw, MEM, ITER, PAR).unwrap();
+    let (salt, rest) = sealed.split_at(16);
+    let (iv, ct) = rest.split_at(12);
+    let old_sig = signing_fpr(&cert);
+    let json = format!(r#"{{"op":"add","purpose":"sign","algorithm":"mldsa65","retire":"{}"}}"#, hex(&old_sig));
+
+    let packed = edit_key_with_password(ct, iv, salt, &key_id, pw.clone(), MEM, ITER, PAR, &json).unwrap();
+    let (public, blob) = check_meta(&packed, &cert);
+    let new_sig = added_subkey(&cert, &public);
+
+    let h = unlock_with_password(&blob[28..], &blob[16..28], &blob[..16], &key_id, pw, MEM, ITER, PAR).unwrap();
+    let signed = sign_with_handle("signed by the new subkey", h).unwrap();
+    let keys = serde_json::to_string(&[armor_cert(&public, false).unwrap()]).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&verify_message(&signed, &keys, None).unwrap()).unwrap();
+    assert_eq!(v["signatureValid"], true);
+    // Parsing detects the armor.
+    let armored = format!("-----BEGIN PGP SIGNATURE-----{}", signed.split("-----BEGIN PGP SIGNATURE-----").nth(1).unwrap());
+    let sig = openpgp::Packet::from_bytes(armored.as_bytes()).unwrap();
+    let openpgp::Packet::Signature(sig) = sig else { panic!("not a signature") };
+    assert!(sig.issuer_fingerprints().any(|f| *f == new_sig), "signed by the new ML-DSA subkey");
+}
+
+#[test]
+fn v6_key_expiry_moves_subkeys() {
+    let cert = pqc_cert();
+    let until = unix(now() + 400 * DAY);
+    // Same-second guard: the generated signatures are at `now`.
+    std::thread::sleep(Duration::from_millis(1100));
+    let out = apply(&cert, &format!(r#"{{"op":"keyExpiry","expiresAt":{until},"withSubkeys":true}}"#)).unwrap();
+    let vc = out.with_policy(policy(), None).unwrap();
+    assert_eq!(vc.primary_key().key_expiration_time().map(unix), Some(until));
+}
+
+// ── delete ───────────────────────────────────────────────────────────
+
+fn delete_json(fprs: &[&Fingerprint]) -> String {
+    let list: Vec<String> = fprs.iter().map(|f| format!("\"{}\"", hex(f))).collect();
+    format!(r#"{{"op":"delete","fingerprints":[{}]}}"#, list.join(","))
+}
+
+/// A key made three days ago with an encryption subkey that expired after
+/// one day, beside a live one.
+fn cert_with_expired_subkey() -> (Cert, Fingerprint, Fingerprint) {
+    use openpgp::types::KeyFlags;
+    let enc = KeyFlags::empty().set_transport_encryption().set_storage_encryption();
+    let (cert, _) = CertBuilder::new()
+        .add_userid("Exp <exp@example.com>")
+        .set_cipher_suite(CipherSuite::P384)
+        .set_creation_time(SystemTime::now() - 3 * DAY)
+        .add_subkey(enc.clone(), Some(DAY), None)
+        .add_subkey(enc, None, None)
+        .generate()
+        .unwrap();
+    let mut dead = None;
+    let mut live = None;
+    let vc = cert.with_policy(policy(), None).unwrap();
+    for ka in vc.keys().subkeys() {
+        if ka.key_expiration_time().is_some() { dead = Some(ka.key().fingerprint()) } else { live = Some(ka.key().fingerprint()) }
+    }
+    (cert.clone(), dead.unwrap(), live.unwrap())
+}
+
+#[test]
+fn delete_removes_a_revoked_subkey_and_its_secret() {
+    let cert = default_cert();
+    let old = mlkem_fpr(&cert);
+    let json = format!(r#"{{"op":"add","algorithm":"mlkem768","retire":"{}"}}"#, hex(&old));
+    let rotated = apply(&cert, &json).unwrap();
+    let before = subkey_fprs(&rotated).len();
+
+    let out = apply(&rotated, &delete_json(&[&old])).unwrap();
+    assert_eq!(subkey_fprs(&out).len(), before - 1);
+    assert!(!subkey_fprs(&out).contains(&old));
+    // Nothing of it survives serialization, secret or public.
+    let bytes = openpgp::serialize::SerializeInto::to_vec(&out.as_tsk()).unwrap();
+    let reparsed = Cert::from_bytes(&bytes).unwrap();
+    assert!(!subkey_fprs(&reparsed).contains(&old));
+    // The rest still works: the new ML-KEM subkey is untouched.
+    assert_eq!(mlkem_fpr(&out), added_subkey(&cert, &rotated));
+}
+
+#[test]
+fn delete_removes_a_subkey_past_its_own_expiry() {
+    let (cert, dead, live) = cert_with_expired_subkey();
+    let out = apply(&cert, &delete_json(&[&dead])).unwrap();
+    assert_eq!(subkey_fprs(&out), vec![live.clone()]);
+    let err = apply(&cert, &delete_json(&[&live])).unwrap_err();
+    assert!(err.contains("revoked or expired"), "{err}");
+}
+
+#[test]
+fn delete_refuses_live_subkeys_and_is_all_or_nothing() {
+    let cert = default_cert();
+    let live = mlkem_fpr(&cert);
+    let err = apply(&cert, &delete_json(&[&live])).unwrap_err();
+    assert!(err.contains("revoked or expired"), "{err}");
+
+    // One live among dead ones: nothing is removed.
+    let (cert, dead, live) = cert_with_expired_subkey();
+    assert!(apply(&cert, &delete_json(&[&dead, &live])).is_err());
+}
+
+#[test]
+fn delete_refuses_subkeys_only_expired_with_the_key() {
+    // The primary expired, and the subkey with it (CertBuilder gives it
+    // the key's date): extending the key would bring it back.
+    let (cert, _) = CertBuilder::new()
+        .add_userid("Old <old@example.com>")
+        .add_transport_encryption_subkey()
+        .set_cipher_suite(CipherSuite::P384)
+        .set_creation_time(SystemTime::now() - 3 * DAY)
+        .set_validity_period(Some(DAY))
+        .generate()
+        .unwrap();
+    let sub = subkey_fprs(&cert)[0].clone();
+    let err = apply(&cert, &delete_json(&[&sub])).unwrap_err();
+    assert!(err.contains("revoked or expired"), "{err}");
+}
+
+#[test]
+fn delete_refuses_the_primary_unknown_and_empty() {
+    let cert = default_cert();
+    let primary = cert.fingerprint();
+    assert!(apply(&cert, &delete_json(&[&primary])).unwrap_err().contains("No such subkey"));
+    let other = default_cert();
+    let stranger = subkey_fprs(&other)[0].clone();
+    assert!(apply(&cert, &delete_json(&[&stranger])).is_err());
+    assert!(apply(&cert, r#"{"op":"delete","fingerprints":[]}"#).is_err());
+    assert!(serde_json::from_str::<SubkeyEdit>(r#"{"op":"delete"}"#).is_err());
+}
+
+// ── which key signs ──────────────────────────────────────────────────
+
+fn signer_of(cert: &Cert) -> Fingerprint {
+    let signed = sign_message("who signs", &armor_cert(cert, true).unwrap()).unwrap();
+    let armored = format!(
+        "-----BEGIN PGP SIGNATURE-----{}",
+        signed.split("-----BEGIN PGP SIGNATURE-----").nth(1).unwrap()
+    );
+    let openpgp::Packet::Signature(sig) = openpgp::Packet::from_bytes(armored.as_bytes()).unwrap() else {
+        panic!("not a signature")
+    };
+    let fpr = sig.issuer_fingerprints().next().expect("issuer fingerprint").clone();
+    fpr
+}
+
+#[test]
+fn a_classical_subkey_beside_ml_dsa_never_takes_over_signing() {
+    let cert = pqc_cert();
+    let mldsa = signing_fpr(&cert);
+    for alg in ["ed25519", "p384"] {
+        let json = format!(r#"{{"op":"add","purpose":"sign","algorithm":"{alg}","expiresAt":null}}"#);
+        let out = apply(&cert, &json).unwrap();
+        assert_eq!(signer_of(&out), mldsa, "{alg} took over signing");
+    }
+}
+
+#[test]
+fn the_newest_signing_subkey_signs() {
+    let cert = default_cert();
+    let old = signer_of(&cert);
+    std::thread::sleep(Duration::from_millis(1100));
+    let out = apply(&cert, r#"{"op":"add","purpose":"sign","algorithm":"ed25519","expiresAt":null}"#).unwrap();
+    let new = added_subkey(&cert, &out);
+    assert_ne!(old, new);
+    assert_eq!(signer_of(&out), new);
 }

@@ -23,6 +23,12 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "para firmar necesita una clave OpenPGP propia - las claves SSH no pueden firmar."
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "tu clave está revocada y no puede firmar. Crea una nueva en Claves."
+  },
+  "workspace_sign_key_revoked": {
+    "message": "Tu clave está revocada."
+  },
   "workspace_cleared_toast": {
     "message": "Espacio de trabajo borrado"
   },

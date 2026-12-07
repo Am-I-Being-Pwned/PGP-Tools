@@ -12,6 +12,7 @@ import {
 import { t } from "~/lib/i18n";
 import { contactClashes } from "~/lib/identity/binding";
 import { downloadPublicKey } from "~/lib/keys/export-bundle";
+import { isV6Fingerprint } from "~/lib/keys/key-id";
 import { isSshRecord } from "~/lib/storage/key-kind";
 import { displayUserId, parseUserId } from "~/lib/utils/key-naming";
 import { ContactCard } from "./ContactCard";
@@ -115,9 +116,13 @@ export function ContactsList() {
                     })
                   }
                   onCheckRevocation={
-                    // An SSH key has nothing on the keyserver, and a
-                    // revoked one has nothing left to learn.
-                    keyDiscoveryEnabled && !isSshRecord(c) && !c.revoked
+                    // An SSH key has nothing on the keyserver, nor (by
+                    // our lookup) a v6 one, and a revoked one has
+                    // nothing left to learn.
+                    keyDiscoveryEnabled &&
+                    !isSshRecord(c) &&
+                    !isV6Fingerprint(c.keyId) &&
+                    !c.revoked
                       ? () => void checkRevocation(c)
                       : undefined
                   }

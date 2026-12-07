@@ -474,5 +474,17 @@
   "keygen_export_summary_contacts_other": {
     "message": "$count$ contacts",
     "description": "Substituted into keygen_export_summary as $contacts$."
+  },
+  "keygen_algorithm_pqc": {
+    "message": "Post-quantum",
+    "description": "Algorithm switch option: a post-quantum (v6) key. Keep it short; it shares a row with 'ECC (P-384)' and 'RSA'."
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "Signs with ML-DSA-65 and receives with ML-KEM-768, both built to resist quantum computers. A message is only that strong if every recipient's key is. Public keys are about 30 KB.",
+    "description": "Tiny hint under the algorithm switch when Post-quantum is selected. ML-DSA-65 and ML-KEM-768 are names; keep them as is."
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "A newer key format: GnuPG and most apps can't import it yet, so their users can't encrypt to you or check your signatures. Encrypting to them still works.",
+    "description": "Warning under the algorithm switch when Post-quantum is selected. GnuPG and Sequoia are names; keep them as is."
   }
 }

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  algorithmChoices,
   daysUntilExpiry,
+  isDeletable,
   isLiveEncryptionSubkey,
   isLiveOfPurpose,
   purposeOf,
@@ -93,6 +95,9 @@ describe("replacementAlgorithm", () => {
     expect(replacementAlgorithm({ algorithm: "ML-KEM-768+X25519" })).toBe(
       "mlkem768",
     );
+    expect(replacementAlgorithm({ algorithm: "ML-DSA-65+Ed25519" })).toBe(
+      "mldsa65",
+    );
     expect(replacementAlgorithm({ algorithm: "RSA" })).toBe("rsa4096");
     expect(replacementAlgorithm({ algorithm: "ECDH" })).toBe("p384");
     expect(replacementAlgorithm({ algorithm: "X25519" })).toBe("p384");
@@ -114,5 +119,60 @@ describe("purposeOf / isLiveOfPurpose", () => {
     expect(isLiveOfPurpose({ ...signer, status: "expired" }, "sign")).toBe(
       false,
     );
+  });
+});
+
+describe("isDeletable", () => {
+  const sub = (over: Partial<Parameters<typeof isDeletable>[0]> = {}) => ({
+    isPrimary: false,
+    status: "active" as const,
+    canEncrypt: true,
+    algorithm: "ECDH",
+    expiresAt: null,
+    ...over,
+  });
+
+  it("allows revoked subkeys, never the primary or a live one", () => {
+    expect(isDeletable(sub({ status: "revoked" }), null, NOW)).toBe(true);
+    expect(isDeletable(sub(), null, NOW)).toBe(false);
+    expect(
+      isDeletable(sub({ isPrimary: true, status: "revoked" }), null, NOW),
+    ).toBe(false);
+  });
+
+  it("allows a subkey past its own expiry", () => {
+    const expired = sub({ status: "expired", expiresAt: NOW - DAY });
+    expect(isDeletable(expired, null, NOW)).toBe(true);
+    expect(isDeletable(expired, NOW + 365 * DAY, NOW)).toBe(true);
+  });
+
+  it("refuses one that only expired with the key", () => {
+    // Same date as the key: extending the key brings it back.
+    const withKey = sub({ status: "expired", expiresAt: NOW - DAY });
+    expect(isDeletable(withKey, NOW - DAY, NOW)).toBe(false);
+  });
+});
+
+describe("algorithmChoices", () => {
+  const values = (v6: boolean, purpose: "encrypt" | "sign") =>
+    algorithmChoices(v6, purpose).map((c) => c.value);
+
+  it("offers ML-DSA only on a v6 key, first", () => {
+    expect(values(true, "sign")[0]).toBe("mldsa65");
+    expect(values(false, "sign")).not.toContain("mldsa65");
+    expect(values(false, "sign")[0]).toBe("ed25519");
+  });
+
+  it("recommends ML-KEM for encryption on both", () => {
+    expect(values(true, "encrypt")[0]).toBe("mlkem768");
+    expect(values(false, "encrypt")[0]).toBe("mlkem768");
+  });
+
+  it("never offers an algorithm for the wrong purpose", () => {
+    for (const v6 of [true, false]) {
+      expect(values(v6, "sign")).not.toContain("mlkem768");
+      expect(values(v6, "encrypt")).not.toContain("ed25519");
+      expect(values(v6, "encrypt")).not.toContain("mldsa65");
+    }
   });
 });

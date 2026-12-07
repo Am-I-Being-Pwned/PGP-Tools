@@ -23,6 +23,12 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "assinar exige uma chave OpenPGP sua - chaves SSH não podem assinar."
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "sua chave está revogada e não pode assinar. Crie uma nova em Chaves."
+  },
+  "workspace_sign_key_revoked": {
+    "message": "Sua chave está revogada."
+  },
   "workspace_cleared_toast": {
     "message": "Área de trabalho limpa"
   },

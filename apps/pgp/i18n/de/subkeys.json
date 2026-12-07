@@ -298,5 +298,61 @@
   "subkeys_expires_change": {
     "message": "Ändern",
     "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "Post-Quanten. Die empfohlene Verschlüsselung für einen Post-Quanten-Schlüssel.",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_mldsa": {
+    "message": "Post-Quanten. Signaturen sind etwa 3 KB groß.",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "Klassisch und kleiner, aber nicht Post-Quanten-sicher.",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_menu_delete": {
+    "message": "Löschen…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
+  },
+  "subkeys_delete_title": {
+    "message": "Unterschlüssel löschen",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_action": {
+    "message": "Löschen",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "Unterschlüssel gelöscht",
+    "description": "Toast after revoked or expired subkeys were removed."
+  },
+  "subkeys_delete_pick_label": {
+    "message": "Widerrufene und abgelaufene Unterschlüssel",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "Alle auswählen",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "Keine auswählen",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "$algorithm$ …$id$ löschen",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "Das lässt sich nicht rückgängig machen",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "Ihre geheimen Schlüssel werden gelöscht, daher lassen sich alte Nachrichten an sie nicht mehr entschlüsseln. Mit ihnen erstellte Signaturen lassen sich nicht mehr mit Ihrem Schlüssel prüfen, sobald Sie ihn teilen.",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_share_first": {
+    "message": "Teilen Sie zuerst Ihren aktualisierten öffentlichen Schlüssel, damit andere erfahren, dass diese Unterschlüssel widerrufen sind.",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
   }
 }

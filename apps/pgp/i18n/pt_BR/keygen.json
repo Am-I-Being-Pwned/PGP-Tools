@@ -355,5 +355,14 @@
   },
   "keygen_export_summary_private_keys_other": {
     "message": "suas $count$ chaves privadas desbloqueadas"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "Pós-quântica"
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "Assina com ML-DSA-65 e recebe com ML-KEM-768, ambos feitos para resistir a computadores quânticos. Uma mensagem só é tão forte se a chave de cada destinatário também for. As chaves públicas têm cerca de 30 KB."
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "Um formato de chave mais novo: o GnuPG e a maioria dos apps ainda não conseguem importá-lo, então quem os usa não pode criptografar para você nem verificar suas assinaturas. Criptografar para essas pessoas continua funcionando."
   }
 }

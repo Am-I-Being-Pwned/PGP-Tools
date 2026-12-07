@@ -1,5 +1,6 @@
 //! Key management on your own keys: add an encryption or signing subkey,
-//! change a subkey's expiry, revoke one, or change the whole key's expiry.
+//! change a subkey's expiry, revoke or delete one, change the whole key's
+//! expiry, and (`key_edits.rs`) edit user IDs or revoke the key.
 //!
 //! Each export opens the sealed blob, applies one edit, and re-seals the
 //! result under the same credential in ONE call: the plaintext cert never
@@ -25,6 +26,7 @@ use serde::Deserialize;
 use wasm_bindgen::prelude::*;
 use zeroize::Zeroizing;
 
+use crate::key_edits;
 use crate::{
     armor_cert, extract_key_info, policy, protected, serialize_secret_cert, StrErr,
     PASSKEY_AAD_PREFIX, PASSKEY_HKDF_INFO, PASSWORD_AAD_PREFIX,
@@ -55,6 +57,32 @@ pub(crate) enum SubkeyEdit {
         fingerprint: String,
         reason: RevokeReason,
     },
+    /// A new user ID (name, optional email and comment), bound with the
+    /// primary user ID's settings; `primary` makes it the one apps show.
+    #[serde(rename_all = "camelCase")]
+    AddUserId {
+        name: String,
+        #[serde(default)]
+        email: Option<String>,
+        #[serde(default)]
+        comment: Option<String>,
+        #[serde(default)]
+        primary: bool,
+    },
+    /// Make this user ID (exact text) the one apps show.
+    #[serde(rename_all = "camelCase")]
+    PrimaryUserId { user_id: String },
+    /// Revoke a user ID (exact text); never the last live one.
+    #[serde(rename_all = "camelCase")]
+    RevokeUserId { user_id: String },
+    /// Revoke the whole key. Hard ("compromised") or soft.
+    #[serde(rename_all = "camelCase")]
+    RevokeKey { reason: RevokeReason },
+    /// Remove subkeys outright, secret halves included. Only revoked or
+    /// expired ones: deleting a live subkey from this copy wouldn't stop
+    /// anyone holding the key from encrypting to it.
+    #[serde(rename_all = "camelCase")]
+    Delete { fingerprints: Vec<String> },
     /// The primary key's expiry. `with_subkeys` moves every subkey that
     /// would otherwise stop it mattering (see `set_key_expiry`) to the
     /// same date.
@@ -69,12 +97,15 @@ pub(crate) enum SubkeyEdit {
 #[derive(Deserialize, Debug, Clone, Copy)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum NewSubkeyAlgorithm {
-    /// Encryption only: ML-DSA, the signing counterpart, needs a v6 key.
+    /// Encryption only, ML-KEM-768+X25519; v4 or v6.
     Mlkem768,
     P384,
     Rsa4096,
-    /// Signing only, as v4 EdDSA (algorithm 22), which GnuPG 2.2 reads.
+    /// Signing only: v4 EdDSA (algorithm 22), which GnuPG 2.2 reads, or
+    /// native Ed25519 in a v6 key.
     Ed25519,
+    /// Signing only, ML-DSA-65+Ed25519: post-quantum, v6 keys only.
+    Mldsa65,
 }
 
 #[derive(Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -169,28 +200,38 @@ fn add_subkey(
     expires_at: Option<SystemTime>,
     now: SystemTime,
 ) -> Result<Cert, String> {
-    // ML-KEM-768 is the only post-quantum algorithm RFC 9980 allows in a
-    // v4 key, and a v4 subkey can't be bound into a v6 cert.
-    if cert.primary_key().key().version() != 4 {
-        return Err("Subkeys can only be added to v4 keys".to_string());
-    }
+    // A subkey has the primary's version: a v4 subkey can't be bound into
+    // a v6 cert, nor the reverse. ML-DSA exists only in v6 (RFC 9980);
+    // ML-KEM-768 is the one post-quantum algorithm a v4 key may carry.
+    let (v6, profile) = match cert.primary_key().key().version() {
+        4 => (false, openpgp::Profile::RFC4880),
+        6 => (true, openpgp::Profile::RFC9580),
+        _ => return Err("Subkeys can only be added to v4 or v6 keys".to_string()),
+    };
     use NewSubkeyAlgorithm as A;
+    use PublicKeyAlgorithmSpecification as Spec;
     use SubkeyPurpose as P;
     let spec = match (purpose, algorithm) {
-        (P::Encrypt, A::Mlkem768) => PublicKeyAlgorithmSpecification::mlkem768_x25519(),
-        (P::Encrypt, A::P384) => PublicKeyAlgorithmSpecification::nistp384_for_encryption(),
-        (P::Sign, A::P384) => PublicKeyAlgorithmSpecification::nistp384_for_signing(),
-        (P::Sign, A::Ed25519) => PublicKeyAlgorithmSpecification::legacy_ed25519(),
-        (_, A::Rsa4096) => PublicKeyAlgorithmSpecification::rsa(4096),
+        (P::Encrypt, A::Mlkem768) => Spec::mlkem768_x25519(),
+        (P::Encrypt, A::P384) => Spec::nistp384_for_encryption(),
+        (P::Sign, A::P384) => Spec::nistp384_for_signing(),
+        (P::Sign, A::Ed25519) if v6 => Spec::ed25519(),
+        (P::Sign, A::Ed25519) => Spec::legacy_ed25519(),
+        (P::Sign, A::Mldsa65) if v6 => Spec::mldsa65_ed25519(),
+        (P::Sign, A::Mldsa65) => {
+            return Err("ML-DSA needs a post-quantum (v6) key".to_string())
+        }
+        (_, A::Rsa4096) => Spec::rsa(4096),
         (P::Sign, A::Mlkem768) => return Err("ML-KEM can't sign".to_string()),
         (P::Encrypt, A::Ed25519) => return Err("Ed25519 can't encrypt".to_string()),
+        (P::Encrypt, A::Mldsa65) => return Err("ML-DSA can't encrypt".to_string()),
     };
     let flags = match purpose {
         P::Encrypt => KeyFlags::empty().set_transport_encryption().set_storage_encryption(),
         P::Sign => KeyFlags::empty().set_signing(),
     };
     let mut subkey: Key<SecretParts, SubordinateRole> =
-        spec.generate_key(openpgp::Profile::RFC4880).str_err()?.role_into_subordinate();
+        spec.generate_key(profile).str_err()?.role_into_subordinate();
     subkey.set_creation_time(now).str_err()?;
     let validity = expires_at
         .map(|t| t.duration_since(now).map_err(|_| "The expiry date must be in the future".to_string()))
@@ -344,7 +385,45 @@ pub(crate) fn apply_subkey_edit(cert: Cert, edit: SubkeyEdit, now: SystemTime) -
             let expires = future_time(expires_at, now)?;
             set_key_expiry(cert, &mut signer, expires, with_subkeys, now)
         }
+        SubkeyEdit::Delete { fingerprints } => delete_subkeys(cert, &fingerprints, now),
+        SubkeyEdit::AddUserId { name, email, comment, primary } => {
+            let text = key_edits::new_userid_text(&name, email.as_deref(), comment.as_deref())?;
+            key_edits::add_userid(cert, &mut signer, text, primary, now)
+        }
+        SubkeyEdit::PrimaryUserId { user_id } => key_edits::set_primary_userid(cert, &mut signer, &user_id, now),
+        SubkeyEdit::RevokeUserId { user_id } => key_edits::revoke_userid(cert, &mut signer, &user_id, now),
+        SubkeyEdit::RevokeKey { reason } => key_edits::revoke_key(cert, &mut signer, reason.into(), now),
     }
+}
+
+/// At most this many in one edit; a key can't sensibly have more.
+const MAX_DELETE: usize = 256;
+
+fn delete_subkeys(cert: Cert, fingerprints: &[String], now: SystemTime) -> Result<Cert, String> {
+    if fingerprints.is_empty() || fingerprints.len() > MAX_DELETE {
+        return Err("Pick the subkeys to delete".to_string());
+    }
+    let vc = cert.with_policy(policy(), None).str_err()?;
+    let key_ends = vc.primary_key().key_expiration_time();
+    let mut targets = Vec::with_capacity(fingerprints.len());
+    for fpr in fingerprints {
+        let fpr = find_subkey(&cert, fpr)?.fingerprint();
+        // Revoked, or past an expiry of its own that comes before the
+        // key's: subkeys made with the key share its date, and extending
+        // the key (`set_key_expiry` with subkeys) brings those back.
+        let dead = is_revoked(&cert, &fpr)
+            || vc
+                .keys()
+                .subkeys()
+                .find(|ka| ka.key().fingerprint() == fpr)
+                .and_then(|ka| ka.key_expiration_time())
+                .is_some_and(|own| own <= now && key_ends.is_none_or(|k| own < k));
+        if !dead {
+            return Err("Only revoked or expired subkeys can be deleted. Revoke it first".to_string());
+        }
+        targets.push(fpr);
+    }
+    Ok(cert.retain_subkeys(|ska| !targets.contains(&ska.key().fingerprint())))
 }
 
 /// Parse the opened plaintext, apply the edit, and return the edited cert.

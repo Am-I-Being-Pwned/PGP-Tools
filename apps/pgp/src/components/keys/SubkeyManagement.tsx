@@ -2,18 +2,23 @@ import { useEffect, useRef, useState } from "react";
 import {
   BanIcon,
   CalendarIcon,
+  ChevronRightIcon,
   CopyIcon,
   DownloadIcon,
   EllipsisIcon,
+  KeyRoundIcon,
   PlusIcon,
   RefreshCwIcon,
   SendIcon,
   ShieldPlusIcon,
+  StarIcon,
+  Trash2Icon,
   XIcon,
 } from "lucide-react";
 
 import {
   Block,
+  BlockStack,
   Button,
   cn,
   DropdownMenu,
@@ -23,13 +28,20 @@ import {
   DropdownMenuTrigger,
 } from "@amibeingpwned/ui";
 
-import { savePreference, useCopyToClipboard, usePreferences } from "~/hooks";
+import {
+  savePreference,
+  useCopyToClipboard,
+  useKeyring,
+  usePreferences,
+} from "~/hooks";
 import { t } from "~/lib/i18n";
 import { downloadPublicKey } from "~/lib/keys/export-bundle";
 import { hasUnsharedChanges, markKeyShared } from "~/lib/keys/share-reminder";
 import { MAX_DISMISSED_OFFERS } from "~/lib/storage/preferences";
+import { ChangeProtectionPage } from "./ChangeProtectionPage";
 import type { ComponentKeyRow } from "./key-facts";
 import {
+  isDeletable,
   isLiveEncryptionSubkey,
   isLiveSigningSubkey,
   wantsPostQuantumSubkey,
@@ -61,6 +73,8 @@ export function useSubkeyManagement({
   fileName: string;
 }) {
   const [mode, setMode] = useState<SubkeyEditMode | null>(null);
+  const [protectionOpen, setProtectionOpen] = useState(false);
+  const blob = useKeyring().keys.find((k) => k.keyId === keyId);
   const { postQuantumOfferDismissed, unsharedKeyChanges } = usePreferences();
   const { copy } = useCopyToClipboard();
 
@@ -83,21 +97,45 @@ export function useSubkeyManagement({
   // ...but an expired key can be brought back, which is the point.
   const expiryEditable = editable || primary?.status === "expired";
 
-  const rowAction = (row: ComponentKeyRow) =>
-    !editable ||
-    row.isPrimary ||
-    row.status === "revoked" ||
-    row.status === "invalid" ? null : (
+  const keyExpiresAt = primary?.expiresAt ?? null;
+  const menuTrigger = (
+    <DropdownMenuTrigger asChild>
+      <button
+        type="button"
+        aria-label={t("subkeys_actions_aria")}
+        className="text-muted-foreground hover:text-foreground hover:bg-accent data-[state=open]:bg-accent data-[state=open]:text-foreground focus-visible:ring-ring/50 -my-1.5 -mr-1.5 flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
+      >
+        <EllipsisIcon className="h-4 w-4" />
+      </button>
+    </DropdownMenuTrigger>
+  );
+  const deleteItem = (row: ComponentKeyRow) => (
+    <DropdownMenuItem
+      variant="destructive"
+      onSelect={() => setMode({ kind: "delete", fingerprint: row.fingerprint })}
+    >
+      <Trash2Icon />
+      {t("subkeys_menu_delete")}
+    </DropdownMenuItem>
+  );
+
+  const rowAction = (row: ComponentKeyRow) => {
+    if (row.isPrimary || row.status === "invalid") return null;
+    // Deleting needs no signature, so an expired key can drop dead subkeys.
+    const deletable = expiryEditable && isDeletable(row, keyExpiresAt);
+    if (!editable || row.status === "revoked") {
+      return deletable ? (
+        <DropdownMenu>
+          {menuTrigger}
+          <DropdownMenuContent align="end">
+            {deleteItem(row)}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null;
+    }
+    return (
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            aria-label={t("subkeys_actions_aria")}
-            className="text-muted-foreground hover:text-foreground hover:bg-accent data-[state=open]:bg-accent data-[state=open]:text-foreground focus-visible:ring-ring/50 -my-1.5 -mr-1.5 flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
-          >
-            <EllipsisIcon className="h-4 w-4" />
-          </button>
-        </DropdownMenuTrigger>
+        {menuTrigger}
         <DropdownMenuContent align="end">
           <DropdownMenuItem
             onSelect={() =>
@@ -127,9 +165,11 @@ export function useSubkeyManagement({
             <BanIcon />
             {t("subkeys_menu_revoke")}
           </DropdownMenuItem>
+          {deletable && deleteItem(row)}
         </DropdownMenuContent>
       </DropdownMenu>
     );
+  };
 
   const offerPostQuantum =
     editable &&
@@ -221,13 +261,117 @@ export function useSubkeyManagement({
       </Notice>
     ) : null;
 
-  const page = mode && (
-    <SubkeyEditPage
+  // Names and addresses: primary first, as the engine lists them.
+  const userIds = blob?.userIds ?? [];
+  const identities =
+    rows && primary?.status !== "revoked" ? (
+      <div>
+        <p className="text-muted-foreground mb-1.5 px-1 text-xs font-medium">
+          {t("keyedit_identities_label")}
+        </p>
+        <BlockStack>
+          {userIds.map((uid, i) => (
+            <Block key={uid} className="flex items-center gap-2 px-3.5 py-2.5">
+              <span className="min-w-0 flex-1 truncate text-xs">{uid}</span>
+              {i === 0 && userIds.length > 1 && (
+                <span className="bg-good/12 text-good rounded px-1.5 py-px text-[10px] font-medium">
+                  {t("keyedit_primary_badge")}
+                </span>
+              )}
+              {editable && userIds.length > 1 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={t("keyedit_uid_actions_aria", {
+                        name: uid,
+                      })}
+                      className="text-muted-foreground hover:text-foreground hover:bg-accent data-[state=open]:bg-accent focus-visible:ring-ring/50 -my-1.5 -mr-1.5 flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                      <EllipsisIcon className="h-4 w-4" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {i > 0 && (
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          setMode({ kind: "primary-uid", userId: uid })
+                        }
+                      >
+                        <StarIcon />
+                        {t("keyedit_menu_primary")}
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onSelect={() =>
+                        setMode({ kind: "revoke-uid", userId: uid })
+                      }
+                    >
+                      <BanIcon />
+                      {t("keyedit_menu_revoke_uid")}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </Block>
+          ))}
+          {editable && (
+            <Block className="p-0">
+              <button
+                type="button"
+                onClick={() => setMode({ kind: "add-uid" })}
+                className="text-muted-foreground hover:text-foreground flex h-10 w-full items-center justify-center gap-1.5 text-xs font-medium transition-colors"
+              >
+                <PlusIcon className="h-3.5 w-3.5" />
+                {t("keyedit_add_uid_row")}
+              </button>
+            </Block>
+          )}
+        </BlockStack>
+      </div>
+    ) : null;
+
+  // Whole-key actions. Protection is about this device's copy, so it's
+  // offered whatever the key's state; revoking needs a live key.
+  const keyActions = rows ? (
+    <BlockStack>
+      <KeyActionRow
+        icon={<KeyRoundIcon />}
+        title={t("keyedit_protection_row")}
+        description={
+          blob?.protection.method === "passkey"
+            ? t("keyedit_protection_now_passkey")
+            : t("keyedit_protection_now_password")
+        }
+        onClick={() => setProtectionOpen(true)}
+      />
+      {primary?.status !== "revoked" && (
+        <KeyActionRow
+          destructive
+          icon={<BanIcon />}
+          title={t("keyedit_revoke_key_row")}
+          description={t("keyedit_revoke_key_row_hint")}
+          onClick={() => setMode({ kind: "revoke-key" })}
+        />
+      )}
+    </BlockStack>
+  ) : null;
+
+  const page = protectionOpen ? (
+    <ChangeProtectionPage
       keyId={keyId}
-      mode={mode}
-      onClose={() => setMode(null)}
-      onDone={showChanged}
+      onClose={() => setProtectionOpen(false)}
     />
+  ) : (
+    mode && (
+      <SubkeyEditPage
+        keyId={keyId}
+        mode={mode}
+        onClose={() => setMode(null)}
+        onDone={showChanged}
+      />
+    )
   );
 
   return {
@@ -239,7 +383,58 @@ export function useSubkeyManagement({
     expiryBannerAction,
     shareReminder,
     highlight,
+    identities,
+    keyActions,
   };
+}
+
+function KeyActionRow({
+  icon,
+  title,
+  description,
+  destructive,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  destructive?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Block className="p-0">
+      <button
+        type="button"
+        onClick={onClick}
+        className="hover:bg-accent focus-visible:ring-ring/50 flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+      >
+        <span
+          className={cn(
+            "flex size-7 shrink-0 items-center justify-center rounded-full [&>svg]:size-3.5",
+            destructive
+              ? "bg-destructive/12 text-destructive"
+              : "bg-secondary text-muted-foreground",
+          )}
+        >
+          {icon}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span
+            className={cn(
+              "block text-xs font-medium",
+              destructive && "text-destructive",
+            )}
+          >
+            {title}
+          </span>
+          <span className="text-muted-foreground block text-[11px]">
+            {description}
+          </span>
+        </span>
+        <ChevronRightIcon className="text-muted-foreground size-3.5 shrink-0" />
+      </button>
+    </Block>
+  );
 }
 
 /**

@@ -27,6 +27,7 @@ import {
   noteKeyId,
 } from "~/lib/identity/binding";
 import { clashPillLabel, clashSentence } from "~/lib/identity/clash-copy";
+import { shortKeyId } from "~/lib/keys/key-id";
 import {
   matchesRecipientSearch,
   orderRecipients,
@@ -69,7 +70,8 @@ interface RecipientPickerProps {
 
 function getKeyDisplay(key: StoredKey): { name: string; detail: string } {
   const userId = displayUserId(key);
-  if (!userId) return { name: key.keyId.slice(-8).toUpperCase(), detail: "" };
+  if (!userId)
+    return { name: shortKeyId(key.keyId).slice(-8).toUpperCase(), detail: "" };
   return formatKeyDisplayName(userId);
 }
 

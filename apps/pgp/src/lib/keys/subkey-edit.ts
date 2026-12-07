@@ -84,6 +84,8 @@ export async function runSubkeyEdit(
       const sealed = unpackPasswordBlob(result.blob);
       await hooks.persist({
         publicKeyArmored: meta.publicKeyArmored,
+        userIds: meta.keyInfo.userIds,
+        revoked: meta.keyInfo.revoked,
         protection: { method: "password", kdfSalt: toBase64(sealed.salt) },
         encryptedPrivateKey: toBase64(sealed.ct),
         iv: toBase64(sealed.iv),
@@ -130,6 +132,8 @@ export async function runSubkeyEdit(
     const sealed = unpackPrfBlob(result.blob);
     await hooks.persist({
       publicKeyArmored: meta.publicKeyArmored,
+      userIds: meta.keyInfo.userIds,
+      revoked: meta.keyInfo.revoked,
       protection: { ...protection, storedSecret: toBase64(newStoredSecret) },
       encryptedPrivateKey: toBase64(sealed.ct),
       iv: toBase64(sealed.iv),

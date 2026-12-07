@@ -8,6 +8,7 @@ import { publicKeyDerToPem, type CrxSigningKeyBlob } from "~/lib/crx/types";
 import { t } from "~/lib/i18n";
 import { downloadPublicKey } from "~/lib/keys/export-bundle";
 import { crxKeyExporter, pgpKeyExporter } from "~/lib/keys/exporters";
+import { shortKeyId } from "~/lib/keys/key-id";
 import { hasUnsharedChanges, markKeyShared } from "~/lib/keys/share-reminder";
 import { isPgpRecord, isSshRecord } from "~/lib/storage/key-kind";
 import type { ProtectedKeyBlob } from "~/lib/storage/keyring";
@@ -44,7 +45,7 @@ export function useKeyCardModels(
       realName,
       // An OpenSSH fingerprint is a base64 hash: its tail identifies
       // nothing, so it shows whole; and no 4-char-block line for it.
-      shortId: ssh ? blob.keyId : blob.keyId.slice(-16),
+      shortId: ssh ? blob.keyId : shortKeyId(blob.keyId),
       algorithm: formatAlgorithm(blob.algorithm),
       fingerprint: ssh ? undefined : formatFingerprint(blob.keyId),
       badge: ssh ? "SSH" : undefined,

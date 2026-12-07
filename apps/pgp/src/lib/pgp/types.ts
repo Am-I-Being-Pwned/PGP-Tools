@@ -110,7 +110,8 @@ export interface GenerateKeyOptions {
   /** Omit for a UID with no address (`Name` or `Name (comment)`). */
   email?: string;
   comment?: string;
-  type?: "ecc" | "rsa";
+  /** "pqc": a v6 ML-DSA-65 + ML-KEM-768 key that GnuPG can't import. */
+  type?: "ecc" | "rsa" | "pqc";
   expiresIn?: number;
 }
 

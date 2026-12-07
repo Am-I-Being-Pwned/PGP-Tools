@@ -355,5 +355,14 @@
   },
   "keygen_export_summary_contacts_other": {
     "message": "$count$ contacts"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "Post-quantique"
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "Signe avec ML-DSA-65 et reçoit avec ML-KEM-768, tous deux conçus pour résister aux ordinateurs quantiques. Un message n'est aussi solide que si la clé de chaque destinataire l'est. Les clés publiques font environ 30 Ko."
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "Un format de clé plus récent : GnuPG et la plupart des applications ne peuvent pas encore l'importer, leurs utilisateurs ne pourront donc ni vous chiffrer de messages ni vérifier vos signatures. Leur chiffrer des messages fonctionne toujours."
   }
 }

@@ -227,5 +227,12 @@
     "message": "$count$ अनलॉक निजी कुंजियां"
   },
   "keygen_export_summary_contacts_one": { "message": "$count$ संपर्क" },
-  "keygen_export_summary_contacts_other": { "message": "$count$ संपर्क" }
+  "keygen_export_summary_contacts_other": { "message": "$count$ संपर्क" },
+  "keygen_algorithm_pqc": { "message": "पोस्ट-क्वांटम" },
+  "keygen_algorithm_hint_pqc": {
+    "message": "ML-DSA-65 से हस्ताक्षर और ML-KEM-768 से प्राप्ति, दोनों क्वांटम कंप्यूटरों के सामने टिकने के लिए बने हैं। कोई संदेश तभी इतना मज़बूत है जब हर प्राप्तकर्ता की कुंजी हो। सार्वजनिक कुंजियाँ लगभग 30 KB की होती हैं।"
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "नया कुंजी प्रारूप: GnuPG और ज़्यादातर ऐप इसे अभी आयात नहीं कर सकते, इसलिए उनके उपयोगकर्ता आपको एन्क्रिप्ट करके नहीं भेज सकते और न आपके हस्ताक्षर जाँच सकते हैं। उन्हें एन्क्रिप्ट करके भेजना पहले की तरह काम करता है।"
+  }
 }

@@ -13,7 +13,10 @@ interface ProtectionMethodPickerProps {
   onConfirmPasswordChange: (password: string) => void;
   error: string | null;
   onSubmit: () => void;
-  onBack: () => void;
+  /** Absent with `embedded`. */
+  onBack?: () => void;
+  /** Inside a page that has its own buttons: render no Back/Continue. */
+  embedded?: boolean;
   submitting: boolean;
   submitLabel?: string;
   reusePasskeyCredentialId?: string;
@@ -36,6 +39,7 @@ export function ProtectionMethodPicker({
   error,
   onSubmit,
   onBack,
+  embedded,
   submitting,
   submitLabel,
   reusePasskeyCredentialId,
@@ -155,36 +159,38 @@ export function ProtectionMethodPicker({
         </p>
       )}
 
-      <div className="flex gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          className="flex-1"
-          onClick={onBack}
-          disabled={submitting}
-        >
-          {t("common_back")}
-        </Button>
-        <Button
-          size="sm"
-          className="flex-1"
-          onClick={onSubmit}
-          disabled={submitting}
-          aria-keyshortcuts="Enter"
-        >
-          <span className="flex w-full items-center justify-center gap-2">
-            {submitting
-              ? "..."
-              : (submitLabel ??
-                (method === "passkey"
-                  ? t("keygen_submit_create_passkey")
-                  : t("common_continue")))}
-            {!submitting && method === "password" && (
-              <Kbd shortcut={{ key: "Enter" }} className="opacity-70" />
-            )}
-          </span>
-        </Button>
-      </div>
+      {!embedded && (
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex-1"
+            onClick={onBack}
+            disabled={submitting}
+          >
+            {t("common_back")}
+          </Button>
+          <Button
+            size="sm"
+            className="flex-1"
+            onClick={onSubmit}
+            disabled={submitting}
+            aria-keyshortcuts="Enter"
+          >
+            <span className="flex w-full items-center justify-center gap-2">
+              {submitting
+                ? "..."
+                : (submitLabel ??
+                  (method === "passkey"
+                    ? t("keygen_submit_create_passkey")
+                    : t("common_continue")))}
+              {!submitting && method === "password" && (
+                <Kbd shortcut={{ key: "Enter" }} className="opacity-70" />
+              )}
+            </span>
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

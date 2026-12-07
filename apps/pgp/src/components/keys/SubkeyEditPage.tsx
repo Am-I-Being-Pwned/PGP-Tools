@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { LoaderIcon, TriangleAlertIcon } from "lucide-react";
 
 import {
+  Block,
   BlockLabel,
   BlockStack,
   cn,
@@ -11,21 +12,30 @@ import {
 } from "@amibeingpwned/ui";
 
 import { SubPage } from "~/components/shared/SubPage";
-import { useKeyring, useVault } from "~/hooks";
+import { useContacts, useKeyring, usePreferences, useVault } from "~/hooks";
 import { t } from "~/lib/i18n";
 import { formatDate } from "~/lib/i18n/format";
-import { markKeyChanged } from "~/lib/keys/share-reminder";
+import { identityConflict } from "~/lib/identity/binding";
+import { clashSentence } from "~/lib/identity/clash-copy";
+import { isV6Fingerprint } from "~/lib/keys/key-id";
+import { hasUnsharedChanges, markKeyChanged } from "~/lib/keys/share-reminder";
 import { runSubkeyEdit, type SubkeyEdit } from "~/lib/keys/subkey-edit";
 import type { KeyInfo, SubkeyDetail } from "~/lib/pgp/types";
 import { parseKey, parseKeyDetails } from "~/lib/pgp/wasm";
 import { replaceKeyMaterial } from "~/lib/storage/keyring";
 import { toast } from "~/lib/toast";
 import { formatAlgorithm } from "~/lib/utils/formatting";
+import { parseUserId } from "~/lib/utils/key-naming";
+import { FieldBlock } from "./KeyIdentityFields";
 import { SubkeyRow } from "./KeyPreviewBody";
 import {
+  algorithmChoices,
+  isDeletable,
   isLiveOfPurpose,
   purposeOf,
   replacementAlgorithm,
+  type AlgorithmChoice,
+  type NewAlgorithm,
   type SubkeyPurpose,
 } from "./subkey-rules";
 import {
@@ -42,46 +52,19 @@ export type SubkeyEditMode =
   | { kind: "replace"; fingerprint: string }
   | { kind: "expiry"; fingerprint: string }
   | { kind: "revoke"; fingerprint: string }
+  /** Delete revoked or expired subkeys; this one starts selected. */
+  | { kind: "delete"; fingerprint: string }
   /** The whole key's expiry, optionally moving its subkeys along. */
-  | { kind: "key-expiry" };
+  | { kind: "key-expiry" }
+  /** A new name and email on the key. */
+  | { kind: "add-uid" }
+  /** Make this user ID (exact text) the one apps show. */
+  | { kind: "primary-uid"; userId: string }
+  | { kind: "revoke-uid"; userId: string }
+  /** Revoke the whole key. */
+  | { kind: "revoke-key" };
 
-type NewAlgorithm = Extract<SubkeyEdit, { op: "add" }>["algorithm"];
 type RevokeReason = Extract<SubkeyEdit, { op: "revoke" }>["reason"];
-
-interface AlgorithmChoice {
-  value: NewAlgorithm;
-  name: string;
-  hint:
-    | "subkeys_algo_hint_mlkem"
-    | "subkeys_algo_hint_p384"
-    | "subkeys_algo_hint_ed25519"
-    | "subkeys_algo_hint_rsa";
-}
-
-/** Per purpose, recommended first. Post-quantum signing (ML-DSA) needs a
- *  v6 key, so signing has no post-quantum choice. */
-const ALGORITHMS: Record<SubkeyPurpose, readonly AlgorithmChoice[]> = {
-  encrypt: [
-    // i18n-ignore
-    {
-      value: "mlkem768",
-      name: "ML-KEM-768 + X25519",
-      hint: "subkeys_algo_hint_mlkem",
-    },
-    // i18n-ignore
-    { value: "p384", name: "ECC P-384", hint: "subkeys_algo_hint_p384" },
-    // i18n-ignore
-    { value: "rsa4096", name: "RSA 4096", hint: "subkeys_algo_hint_rsa" },
-  ],
-  sign: [
-    // i18n-ignore
-    { value: "ed25519", name: "Ed25519", hint: "subkeys_algo_hint_ed25519" },
-    // i18n-ignore
-    { value: "p384", name: "ECC P-384", hint: "subkeys_algo_hint_p384" },
-    // i18n-ignore
-    { value: "rsa4096", name: "RSA 4096", hint: "subkeys_algo_hint_rsa" },
-  ],
-};
 
 const PURPOSE_COPY = {
   encrypt: {
@@ -125,6 +108,31 @@ const COPY = {
     action: "subkeys_revoke_action",
     toast: "subkeys_revoked_toast",
   },
+  delete: {
+    title: "subkeys_delete_title",
+    action: "subkeys_delete_action",
+    toast: "subkeys_deleted_toast",
+  },
+  "add-uid": {
+    title: "keyedit_add_uid_title",
+    action: "keyedit_add_uid_action",
+    toast: "keyedit_add_uid_toast",
+  },
+  "primary-uid": {
+    title: "keyedit_primary_uid_title",
+    action: "keyedit_primary_uid_action",
+    toast: "keyedit_primary_uid_toast",
+  },
+  "revoke-uid": {
+    title: "keyedit_revoke_uid_title",
+    action: "keyedit_revoke_uid_action",
+    toast: "keyedit_revoke_uid_toast",
+  },
+  "revoke-key": {
+    title: "keyedit_revoke_key_title",
+    action: "keyedit_revoke_key_action",
+    toast: "keyedit_revoke_key_toast",
+  },
   "key-expiry": {
     title: "subkeys_key_expiry_title",
     action: "subkeys_expiry_action",
@@ -134,6 +142,19 @@ const COPY = {
   SubkeyEditMode["kind"],
   { title: string; action: string; toast: string }
 >;
+
+const DESTRUCTIVE: ReadonlySet<SubkeyEditMode["kind"]> = new Set([
+  "revoke",
+  "delete",
+  "revoke-uid",
+  "revoke-key",
+]);
+const SHOWS_EXPIRY: ReadonlySet<SubkeyEditMode["kind"]> = new Set([
+  "add",
+  "replace",
+  "expiry",
+  "key-expiry",
+]);
 
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 
@@ -196,6 +217,7 @@ export function SubkeyEditPage({
   onDone?: (changed: string[]) => void;
 }) {
   const { keys } = useKeyring();
+  const { contacts } = useContacts();
   const { session } = useVault();
   const blob = keys.find((k) => k.keyId === keyId);
   const armored = blob?.publicKeyArmored;
@@ -212,7 +234,31 @@ export function SubkeyEditPage({
   const [retireOnly, setRetireOnly] = useState(false);
   const [withSubkeys, setWithSubkeys] = useState(true);
   const [reason, setReason] = useState<RevokeReason>("superseded");
+  // Most often a new address under the same name: start from that name.
+  const [uid, setUid] = useState(() => ({
+    name: blob?.userIds[0] ? parseUserId(blob.userIds[0]).name : "",
+    email: "",
+    comment: "",
+  }));
+  const [uidPrimary, setUidPrimary] = useState(false);
+  // Adding a contact's address to your own key is allowed (it may be a
+  // shared inbox) but flagged: that contact would then show as clashing
+  // with you. Address only: sharing a plain name is common.
+  const newEmail = uid.email.trim();
+  const clash =
+    mode.kind === "add-uid" && blob && newEmail.includes("@")
+      ? identityConflict(
+          { keyId: blob.keyId, userIds: [`${uid.name.trim()} <${newEmail}>`] },
+          contacts,
+        )
+      : null;
+  const addressClash = clash?.kind === "address" ? clash : null;
   const [password, setPassword] = useState("");
+  const [toDelete, setToDelete] = useState<ReadonlySet<string>>(
+    () =>
+      new Set(initialMode.kind === "delete" ? [initialMode.fingerprint] : []),
+  );
+  const { unsharedKeyChanges } = usePreferences();
   // Captured once: the page is short-lived, and render must stay pure.
   const [now] = useState(() => Date.now());
 
@@ -232,9 +278,9 @@ export function SubkeyEditPage({
   }, [armored]);
 
   const target =
-    mode.kind === "add" || mode.kind === "key-expiry"
-      ? undefined
-      : rows?.find((r) => r.fingerprint === mode.fingerprint);
+    "fingerprint" in mode
+      ? rows?.find((r) => r.fingerprint === mode.fingerprint)
+      : undefined;
   // Subkeys with their own date, which "Move subkeys too" would carry.
   const datedSubkeys =
     rows?.filter((r) => r.status !== "revoked" && r.expiresAt !== null) ?? [];
@@ -259,13 +305,16 @@ export function SubkeyEditPage({
     liveOfPurpose[0].fingerprint === mode.fingerprint;
   const copy = PURPOSE_COPY[purpose];
 
-  const choices = ALGORITHMS[purpose];
+  const choices = algorithmChoices(isV6Fingerprint(keyId), purpose);
+  // Only ever what the page shows: a v6 key's P-384 signer is replaced
+  // with the recommended choice, not an unlisted one.
   const algorithm: NewAlgorithm =
-    picked && choices.some((c) => c.value === picked)
-      ? picked
-      : mode.kind === "replace" && target
+    [
+      picked,
+      mode.kind === "replace" && target
         ? replacementAlgorithm(target)
-        : choices[0].value;
+        : undefined,
+    ].find((a) => choices.some((c) => c.value === a)) ?? choices[0].value;
 
   const keyExpiresAt = info?.expiresAt ?? null;
   const expiryValue: SubkeyExpiry =
@@ -293,12 +342,28 @@ export function SubkeyEditPage({
       (info.expiresAt === null || info.expiresAt > now) &&
       isSameExpiry(info.expiresAt));
 
+  // Everything that can go, so one visit can clear the lot.
+  const deletable =
+    rows?.filter((r) => isDeletable(r, keyExpiresAt, now)) ?? [];
+  // A revocation nobody has seen yet still has to reach people: deleting
+  // the subkey first would drop it from the copy they'll get.
+  const revocationUnshared =
+    mode.kind === "delete" &&
+    hasUnsharedChanges(unsharedKeyChanges, keyId) &&
+    deletable.some(
+      (r) => toDelete.has(r.fingerprint) && r.status === "revoked",
+    );
+  const toggleDelete = (fingerprint: string, on: boolean) =>
+    setToDelete((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(fingerprint);
+      else next.delete(fingerprint);
+      return next;
+    });
+
   const isPassword = blob?.protection.method === "password";
   const ready =
-    !!blob &&
-    !!info &&
-    !!rows &&
-    (mode.kind === "add" || mode.kind === "key-expiry" || !!target);
+    !!blob && !!info && !!rows && (!("fingerprint" in mode) || !!target);
 
   const edit = (): SubkeyEdit => {
     switch (mode.kind) {
@@ -328,6 +393,27 @@ export function SubkeyEditPage({
         };
       case "revoke":
         return { op: "revoke", fingerprint: mode.fingerprint, reason };
+      case "add-uid":
+        return {
+          op: "addUserId",
+          name: uid.name.trim(),
+          ...(uid.email.trim() ? { email: uid.email.trim() } : {}),
+          ...(uid.comment.trim() ? { comment: uid.comment.trim() } : {}),
+          primary: uidPrimary,
+        };
+      case "primary-uid":
+        return { op: "primaryUserId", userId: mode.userId };
+      case "revoke-uid":
+        return { op: "revokeUserId", userId: mode.userId };
+      case "revoke-key":
+        return { op: "revokeKey", reason };
+      case "delete":
+        return {
+          op: "delete",
+          fingerprints: deletable
+            .filter((r) => toDelete.has(r.fingerprint))
+            .map((r) => r.fingerprint),
+        };
       case "key-expiry":
         return {
           op: "keyExpiry",
@@ -350,12 +436,14 @@ export function SubkeyEditPage({
           await replaceKeyMaterial(blob.keyId, blob.encryptedPrivateKey, parts);
         },
         adoptHandle: session.isUnlocked(blob.keyId)
-          ? (handle) => session.cacheKeyHandle(blob.keyId, handle)
+          ? session.adoptAfterEdit(blob.keyId)
           : undefined,
       },
     );
     setPassword("");
-    markKeyChanged(blob.keyId);
+    // Deleting changes nothing others need: a copy that still has those
+    // subkeys is no less correct.
+    if (mode.kind !== "delete") markKeyChanged(blob.keyId);
     // The details page now carries a lasting "send your update" reminder.
     toast.success(t(COPY[mode.kind].toast), { id: "subkey-edited" });
     if (onDone && allRows) {
@@ -371,11 +459,17 @@ export function SubkeyEditPage({
       onClose={onClose}
       actions={[
         {
-          type: mode.kind === "revoke" ? "destructive" : "primary",
+          type: DESTRUCTIVE.has(mode.kind) ? "destructive" : "primary",
           text: t(COPY[mode.kind].action),
           busyText: t("shared_saving"),
           disabled:
-            !ready || expiryUnchanged || (isPassword && password.length === 0),
+            !ready ||
+            expiryUnchanged ||
+            (mode.kind === "add-uid" && uid.name.trim().length === 0) ||
+            (mode.kind === "delete" &&
+              (revocationUnshared ||
+                !deletable.some((r) => toDelete.has(r.fingerprint)))) ||
+            (isPassword && password.length === 0),
           onClick: submit,
           closeOnSuccess: true,
         },
@@ -389,7 +483,16 @@ export function SubkeyEditPage({
           </div>
         ) : (
           <div className="space-y-4">
-            {target && (
+            {mode.kind === "delete" && (
+              <DeleteSubkeys
+                rows={deletable}
+                selected={toDelete}
+                onToggle={toggleDelete}
+                revocationUnshared={revocationUnshared}
+              />
+            )}
+
+            {target && mode.kind !== "delete" && (
               <div className="space-y-1.5">
                 {mode.kind === "replace" && (
                   <BlockLabel>{t("subkeys_replacing_label")}</BlockLabel>
@@ -450,7 +553,95 @@ export function SubkeyEditPage({
               </p>
             )}
 
-            {mode.kind !== "revoke" && (
+            {mode.kind === "add-uid" && (
+              <>
+                <BlockStack>
+                  <FieldBlock
+                    label={t("keygen_name_label")}
+                    type="text"
+                    placeholder={t("keygen_name_placeholder")}
+                    value={uid.name}
+                    onChange={(e) => setUid({ ...uid, name: e.target.value })}
+                  />
+                  <FieldBlock
+                    label={t("keygen_email_label")}
+                    optional
+                    type="email"
+                    autoFocus
+                    placeholder={t("keygen_email_placeholder")}
+                    value={uid.email}
+                    onChange={(e) => setUid({ ...uid, email: e.target.value })}
+                  />
+                  <FieldBlock
+                    label={t("keygen_comment_label")}
+                    optional
+                    type="text"
+                    placeholder={t("keygen_comment_placeholder")}
+                    value={uid.comment}
+                    onChange={(e) =>
+                      setUid({ ...uid, comment: e.target.value })
+                    }
+                  />
+                </BlockStack>
+                <SwitchRow
+                  title={t("keyedit_add_uid_primary")}
+                  description={t("keyedit_add_uid_primary_hint")}
+                  checked={uidPrimary}
+                  onCheckedChange={setUidPrimary}
+                />
+                <p className="text-muted-foreground px-1 text-[11px]">
+                  {t("keyedit_add_uid_hint")}
+                </p>
+                {addressClash && (
+                  <div
+                    className="flex gap-2.5 rounded-xl bg-amber-500/10 px-3.5 py-3"
+                    role="note"
+                  >
+                    <TriangleAlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                    <p className="text-muted-foreground text-[11px]">
+                      {clashSentence(addressClash)}
+                    </p>
+                  </div>
+                )}
+              </>
+            )}
+
+            {(mode.kind === "primary-uid" || mode.kind === "revoke-uid") && (
+              <>
+                <BlockStack>
+                  <Block className="px-3.5 py-2.5 text-xs font-medium break-all">
+                    {mode.userId}
+                  </Block>
+                </BlockStack>
+                <p className="text-muted-foreground px-1 text-[11px]">
+                  {mode.kind === "primary-uid"
+                    ? t("keyedit_primary_uid_hint")
+                    : t("keyedit_revoke_uid_hint")}
+                </p>
+              </>
+            )}
+
+            {mode.kind === "revoke-key" && (
+              <>
+                <RevokeReasonPicker value={reason} onChange={setReason} />
+                <div
+                  className="bg-destructive/10 flex gap-2.5 rounded-xl px-3.5 py-3"
+                  role="note"
+                >
+                  <TriangleAlertIcon className="text-destructive mt-0.5 h-4 w-4 shrink-0" />
+                  <div className="space-y-1">
+                    <p className="text-destructive text-xs font-medium">
+                      {t("keyedit_revoke_key_warning_title")}
+                    </p>
+                    <p className="text-muted-foreground text-[11px]">
+                      {t("keyedit_revoke_key_warning_body")}
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {SHOWS_EXPIRY.has(mode.kind) && (
               <SubkeyExpiryField
                 value={expiryValue}
                 onChange={setExpiry}
@@ -482,30 +673,7 @@ export function SubkeyEditPage({
 
             {mode.kind === "revoke" && (
               <>
-                <div className="space-y-1.5">
-                  <BlockLabel>{t("subkeys_reason_label")}</BlockLabel>
-                  <Segmented
-                    fill
-                    activation="manual"
-                    ariaLabel={t("subkeys_reason_label")}
-                    value={reason}
-                    onValueChange={setReason}
-                    options={[
-                      {
-                        value: "superseded",
-                        label: t("subkeys_reason_superseded"),
-                      },
-                      {
-                        value: "compromised",
-                        label: t("subkeys_reason_compromised"),
-                      },
-                      { value: "retired", label: t("subkeys_reason_retired") },
-                    ]}
-                  />
-                  <p className="text-muted-foreground px-1 text-[11px]">
-                    {t(REASON_HINT[reason])}
-                  </p>
-                </div>
+                <RevokeReasonPicker value={reason} onChange={setReason} />
                 {lastOfPurpose && (
                   <div
                     className="bg-warn/10 flex gap-2.5 rounded-xl px-3.5 py-3"
@@ -570,6 +738,35 @@ export function SubkeyEditPage({
   );
 }
 
+function RevokeReasonPicker({
+  value,
+  onChange,
+}: {
+  value: RevokeReason;
+  onChange: (next: RevokeReason) => void;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <BlockLabel>{t("subkeys_reason_label")}</BlockLabel>
+      <Segmented
+        fill
+        activation="manual"
+        ariaLabel={t("subkeys_reason_label")}
+        value={value}
+        onValueChange={onChange}
+        options={[
+          { value: "superseded", label: t("subkeys_reason_superseded") },
+          { value: "compromised", label: t("subkeys_reason_compromised") },
+          { value: "retired", label: t("subkeys_reason_retired") },
+        ]}
+      />
+      <p className="text-muted-foreground px-1 text-[11px]">
+        {t(REASON_HINT[value])}
+      </p>
+    </div>
+  );
+}
+
 /** Same look as the security preset picker: the selected row fills. */
 function AlgorithmPicker({
   choices,
@@ -621,5 +818,82 @@ function AlgorithmPicker({
         })}
       </BlockStack>
     </div>
+  );
+}
+
+/** The deletable subkeys as a checklist, with what deleting costs. */
+function DeleteSubkeys({
+  rows,
+  selected,
+  onToggle,
+  revocationUnshared,
+}: {
+  rows: readonly SubkeyDetail[];
+  selected: ReadonlySet<string>;
+  onToggle: (fingerprint: string, on: boolean) => void;
+  revocationUnshared: boolean;
+}) {
+  const count = rows.filter((r) => selected.has(r.fingerprint)).length;
+  return (
+    <>
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between px-1">
+          <BlockLabel>{t("subkeys_delete_pick_label")}</BlockLabel>
+          {rows.length > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                const all = count < rows.length;
+                for (const r of rows) onToggle(r.fingerprint, all);
+              }}
+              className="text-muted-foreground hover:text-foreground text-[11px] font-medium transition-colors"
+            >
+              {count < rows.length
+                ? t("subkeys_delete_select_all")
+                : t("subkeys_delete_select_none")}
+            </button>
+          )}
+        </div>
+        <BlockStack>
+          {rows.map((r) => (
+            <SubkeyRow
+              key={r.fingerprint}
+              row={r}
+              action={
+                <input
+                  type="checkbox"
+                  aria-label={t("subkeys_delete_pick_aria", {
+                    algorithm: formatAlgorithm(r.algorithm),
+                    id: r.fingerprint.slice(-4),
+                  })}
+                  checked={selected.has(r.fingerprint)}
+                  onChange={(e) => onToggle(r.fingerprint, e.target.checked)}
+                  className="accent-destructive mt-0.5 size-4"
+                />
+              }
+            />
+          ))}
+        </BlockStack>
+      </div>
+      <div
+        className="bg-destructive/10 flex gap-2.5 rounded-xl px-3.5 py-3"
+        role="note"
+      >
+        <TriangleAlertIcon className="text-destructive mt-0.5 h-4 w-4 shrink-0" />
+        <div className="space-y-1">
+          <p className="text-destructive text-xs font-medium">
+            {t("subkeys_delete_warning_title")}
+          </p>
+          <p className="text-muted-foreground text-[11px]">
+            {t("subkeys_delete_warning_body")}
+          </p>
+        </div>
+      </div>
+      {revocationUnshared && (
+        <p className="text-warn px-1 text-[11px]" role="status">
+          {t("subkeys_delete_share_first")}
+        </p>
+      )}
+    </>
   );
 }
