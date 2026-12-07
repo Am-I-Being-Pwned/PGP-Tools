@@ -22,17 +22,23 @@ import { replaceKeyMaterial } from "~/lib/storage/keyring";
 import { toast } from "~/lib/toast";
 import { formatAlgorithm } from "~/lib/utils/formatting";
 import { SubkeyRow } from "./KeyPreviewBody";
-import { isLiveEncryptionSubkey, replacementAlgorithm } from "./subkey-rules";
+import {
+  isLiveOfPurpose,
+  purposeOf,
+  replacementAlgorithm,
+  type SubkeyPurpose,
+} from "./subkey-rules";
 import {
   expiryToUnix,
   SubkeyExpiryField,
-  tomorrow,
+  yearsFromNow,
   type SubkeyExpiry,
 } from "./SubkeyExpiryField";
 
 export type SubkeyEditMode =
   | { kind: "add" }
-  /** Add a subkey of the same family and retire this one as superseded. */
+  /** Add a subkey of the same purpose and family, and retire this one as
+   *  superseded. */
   | { kind: "replace"; fingerprint: string }
   | { kind: "expiry"; fingerprint: string }
   | { kind: "revoke"; fingerprint: string }
@@ -42,25 +48,55 @@ export type SubkeyEditMode =
 type NewAlgorithm = Extract<SubkeyEdit, { op: "add" }>["algorithm"];
 type RevokeReason = Extract<SubkeyEdit, { op: "revoke" }>["reason"];
 
-const ALGORITHMS: readonly {
+interface AlgorithmChoice {
   value: NewAlgorithm;
   name: string;
   hint:
     | "subkeys_algo_hint_mlkem"
     | "subkeys_algo_hint_p384"
+    | "subkeys_algo_hint_ed25519"
     | "subkeys_algo_hint_rsa";
-}[] = [
-  // i18n-ignore
-  {
-    value: "mlkem768",
-    name: "ML-KEM-768 + X25519",
-    hint: "subkeys_algo_hint_mlkem",
+}
+
+/** Per purpose, recommended first. Post-quantum signing (ML-DSA) needs a
+ *  v6 key, so signing has no post-quantum choice. */
+const ALGORITHMS: Record<SubkeyPurpose, readonly AlgorithmChoice[]> = {
+  encrypt: [
+    // i18n-ignore
+    {
+      value: "mlkem768",
+      name: "ML-KEM-768 + X25519",
+      hint: "subkeys_algo_hint_mlkem",
+    },
+    // i18n-ignore
+    { value: "p384", name: "ECC P-384", hint: "subkeys_algo_hint_p384" },
+    // i18n-ignore
+    { value: "rsa4096", name: "RSA 4096", hint: "subkeys_algo_hint_rsa" },
+  ],
+  sign: [
+    // i18n-ignore
+    { value: "ed25519", name: "Ed25519", hint: "subkeys_algo_hint_ed25519" },
+    // i18n-ignore
+    { value: "p384", name: "ECC P-384", hint: "subkeys_algo_hint_p384" },
+    // i18n-ignore
+    { value: "rsa4096", name: "RSA 4096", hint: "subkeys_algo_hint_rsa" },
+  ],
+};
+
+const PURPOSE_COPY = {
+  encrypt: {
+    retire: "subkeys_retire_label",
+    retireHint: "subkeys_retire_hint",
+    lastTitle: "subkeys_last_encryption_title",
+    lastBody: "subkeys_last_encryption_body",
   },
-  // i18n-ignore
-  { value: "p384", name: "ECC P-384", hint: "subkeys_algo_hint_p384" },
-  // i18n-ignore
-  { value: "rsa4096", name: "RSA 4096", hint: "subkeys_algo_hint_rsa" },
-];
+  sign: {
+    retire: "subkeys_retire_sign_label",
+    retireHint: "subkeys_retire_sign_hint",
+    lastTitle: "subkeys_last_signing_title",
+    lastBody: "subkeys_last_signing_body",
+  },
+} as const;
 
 const REASON_HINT = {
   superseded: "subkeys_reason_hint_soft",
@@ -111,8 +147,7 @@ function initialExpiry(
 ): SubkeyExpiry {
   if (row.expiresAt === null) return null;
   if (row.expiresAt > now) return new Date(row.expiresAt);
-  const inAYear = tomorrow(now);
-  inAYear.setFullYear(inAYear.getFullYear() + 1);
+  const inAYear = yearsFromNow(1, now);
   return keyExpiresAt && keyExpiresAt < inAYear.getTime()
     ? new Date(keyExpiresAt)
     : inAYear;
@@ -125,8 +160,7 @@ function initialKeyExpiry(
   now: number,
 ): SubkeyExpiry {
   if (keyExpiresAt === null) return null;
-  const inTwoYears = tomorrow(now);
-  inTwoYears.setFullYear(inTwoYears.getFullYear() + 2);
+  const inTwoYears = yearsFromNow(2, now);
   return keyExpiresAt > inTwoYears.getTime()
     ? new Date(keyExpiresAt)
     : inTwoYears;
@@ -173,6 +207,7 @@ export function SubkeyEditPage({
   const rows = allRows?.filter((r) => !r.isPrimary) ?? null;
   // Unset until the user picks: the defaults depend on the parsed key.
   const [picked, setPicked] = useState<NewAlgorithm | undefined>();
+  const [addPurpose, setAddPurpose] = useState<SubkeyPurpose>("encrypt");
   const [expiry, setExpiry] = useState<SubkeyExpiry | undefined>();
   const [retireOnly, setRetireOnly] = useState(false);
   const [withSubkeys, setWithSubkeys] = useState(true);
@@ -203,23 +238,34 @@ export function SubkeyEditPage({
   // Subkeys with their own date, which "Move subkeys too" would carry.
   const datedSubkeys =
     rows?.filter((r) => r.status !== "revoked" && r.expiresAt !== null) ?? [];
-  const liveEncryption = rows?.filter(isLiveEncryptionSubkey) ?? [];
-  // Adding beside a key's only encryption subkey offers to retire it; with
-  // several, retiring goes through each row's own Replace.
-  const onlyEncryption =
-    mode.kind === "add" && liveEncryption.length === 1
-      ? liveEncryption[0]
+  // Replace keeps the replaced subkey's purpose; revoke warns per purpose.
+  const purpose: SubkeyPurpose =
+    mode.kind === "add"
+      ? addPurpose
+      : ((target && purposeOf(target)) ?? "encrypt");
+  const liveOfPurpose = rows?.filter((r) => isLiveOfPurpose(r, purpose)) ?? [];
+  // Adding beside a key's only subkey of that purpose offers to retire it;
+  // with several, retiring goes through each row's own Replace.
+  const onlyOfPurpose =
+    mode.kind === "add" && liveOfPurpose.length === 1
+      ? liveOfPurpose[0]
       : undefined;
-  const lastEncryption =
+  // A primary that signs covers for a revoked last signing subkey.
+  const primarySigns = !!allRows?.some((r) => r.isPrimary && r.canSign);
+  const lastOfPurpose =
     mode.kind === "revoke" &&
-    liveEncryption.length === 1 &&
-    liveEncryption[0].fingerprint === mode.fingerprint;
+    !(purpose === "sign" && primarySigns) &&
+    liveOfPurpose.length === 1 &&
+    liveOfPurpose[0].fingerprint === mode.fingerprint;
+  const copy = PURPOSE_COPY[purpose];
 
+  const choices = ALGORITHMS[purpose];
   const algorithm: NewAlgorithm =
-    picked ??
-    (mode.kind === "replace" && target
-      ? replacementAlgorithm(target)
-      : "mlkem768");
+    picked && choices.some((c) => c.value === picked)
+      ? picked
+      : mode.kind === "replace" && target
+        ? replacementAlgorithm(target)
+        : choices[0].value;
 
   const keyExpiresAt = info?.expiresAt ?? null;
   const expiryValue: SubkeyExpiry =
@@ -260,15 +306,17 @@ export function SubkeyEditPage({
         return {
           op: "add",
           algorithm,
+          purpose,
           expiresAt: expiryToUnix(expiryValue),
-          ...(retireOnly && onlyEncryption
-            ? { retire: onlyEncryption.fingerprint }
+          ...(retireOnly && onlyOfPurpose
+            ? { retire: onlyOfPurpose.fingerprint }
             : {}),
         };
       case "replace":
         return {
           op: "add",
           algorithm,
+          purpose,
           expiresAt: expiryToUnix(expiryValue),
           retire: mode.fingerprint,
         };
@@ -351,17 +399,41 @@ export function SubkeyEditPage({
                 </BlockStack>
                 {mode.kind === "replace" && (
                   <p className="text-muted-foreground px-1 text-[11px]">
-                    {t("subkeys_retire_hint", {
-                      algorithm: formatAlgorithm(target.algorithm),
-                      id: target.fingerprint.slice(-4),
-                    })}
+                    {purpose === "sign"
+                      ? t("subkeys_replace_hint_sign")
+                      : t("subkeys_replace_hint_encrypt")}
                   </p>
                 )}
               </div>
             )}
 
+            {mode.kind === "add" && (
+              <div className="space-y-1.5">
+                <BlockLabel>{t("subkeys_purpose_label")}</BlockLabel>
+                <Segmented
+                  fill
+                  activation="manual"
+                  ariaLabel={t("subkeys_purpose_label")}
+                  value={addPurpose}
+                  onValueChange={(next) => {
+                    setAddPurpose(next);
+                    setPicked(undefined);
+                    setRetireOnly(false);
+                  }}
+                  options={[
+                    { value: "encrypt", label: t("subkeys_purpose_encrypt") },
+                    { value: "sign", label: t("subkeys_purpose_sign") },
+                  ]}
+                />
+              </div>
+            )}
+
             {(mode.kind === "add" || mode.kind === "replace") && (
-              <AlgorithmPicker value={algorithm} onChange={setPicked} />
+              <AlgorithmPicker
+                choices={choices}
+                value={algorithm}
+                onChange={setPicked}
+              />
             )}
 
             {mode.kind === "key-expiry" && (
@@ -384,7 +456,6 @@ export function SubkeyEditPage({
                 onChange={setExpiry}
                 // The key's own date is the cap for a subkey, not for itself.
                 keyExpiresAt={mode.kind === "key-expiry" ? null : keyExpiresAt}
-                defaultOpen={mode.kind === "expiry"}
               />
             )}
 
@@ -397,12 +468,12 @@ export function SubkeyEditPage({
               />
             )}
 
-            {onlyEncryption && (
+            {onlyOfPurpose && (
               <SwitchRow
-                title={t("subkeys_retire_label")}
-                description={t("subkeys_retire_hint", {
-                  algorithm: formatAlgorithm(onlyEncryption.algorithm),
-                  id: onlyEncryption.fingerprint.slice(-4),
+                title={t(copy.retire)}
+                description={t(copy.retireHint, {
+                  algorithm: formatAlgorithm(onlyOfPurpose.algorithm),
+                  id: onlyOfPurpose.fingerprint.slice(-4),
                 })}
                 checked={retireOnly}
                 onCheckedChange={setRetireOnly}
@@ -435,7 +506,7 @@ export function SubkeyEditPage({
                     {t(REASON_HINT[reason])}
                   </p>
                 </div>
-                {lastEncryption && (
+                {lastOfPurpose && (
                   <div
                     className="bg-warn/10 flex gap-2.5 rounded-xl px-3.5 py-3"
                     role="note"
@@ -443,10 +514,10 @@ export function SubkeyEditPage({
                     <TriangleAlertIcon className="text-warn mt-0.5 h-4 w-4 shrink-0" />
                     <div className="space-y-1">
                       <p className="text-warn text-xs font-medium">
-                        {t("subkeys_last_encryption_title")}
+                        {t(copy.lastTitle)}
                       </p>
                       <p className="text-muted-foreground text-[11px]">
-                        {t("subkeys_last_encryption_body")}
+                        {t(copy.lastBody)}
                       </p>
                       <button
                         type="button"
@@ -501,9 +572,11 @@ export function SubkeyEditPage({
 
 /** Same look as the security preset picker: the selected row fills. */
 function AlgorithmPicker({
+  choices,
   value,
   onChange,
 }: {
+  choices: readonly AlgorithmChoice[];
   value: NewAlgorithm;
   onChange: (next: NewAlgorithm) => void;
 }) {
@@ -511,7 +584,7 @@ function AlgorithmPicker({
     <div className="space-y-1.5">
       <BlockLabel>{t("subkeys_algorithm_label")}</BlockLabel>
       <BlockStack role="radiogroup" aria-label={t("subkeys_algorithm_label")}>
-        {ALGORITHMS.map((a) => {
+        {choices.map((a, i) => {
           const selected = value === a.value;
           return (
             <button
@@ -534,7 +607,7 @@ function AlgorithmPicker({
                 >
                   {a.name}
                 </span>
-                {a.value === "mlkem768" && (
+                {i === 0 && (
                   <span className="bg-good/12 text-good rounded px-1.5 py-px text-[10px] font-medium">
                     {t("subkeys_recommended")}
                   </span>

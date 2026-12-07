@@ -9,7 +9,7 @@
   },
   "subkeys_menu_replace": {
     "message": "Remplacer par une nouvelle…",
-    "description": "Subkey row menu item: add a new encryption subkey and retire this one in the same step."
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
   },
   "subkeys_menu_revoke": {
     "message": "Révoquer…",
@@ -36,8 +36,8 @@
     "description": "Button in the post-quantum offer: hides it for this key."
   },
   "subkeys_add_title": {
-    "message": "Ajouter une sous-clé de chiffrement",
-    "description": "Title of the page that adds an encryption subkey to your own key."
+    "message": "Ajouter la sous-clé",
+    "description": "Title of the page that adds a subkey to your own key."
   },
   "subkeys_expiry_title": {
     "message": "Modifier l'expiration de la sous-clé",
@@ -180,8 +180,8 @@
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
   },
   "subkeys_replace_title": {
-    "message": "Remplacer la sous-clé de chiffrement",
-    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+    "message": "Remplacer la sous-clé",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
   },
   "subkeys_replace_action": {
     "message": "Remplacer la sous-clé",
@@ -198,10 +198,6 @@
   "subkeys_expires_today": {
     "message": "Expire aujourd'hui",
     "description": "Pill on a subkey row that expires later today."
-  },
-  "subkeys_expires_change": {
-    "message": "Modifier",
-    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
   },
   "subkeys_key_expiry_title": {
     "message": "Modifier l'expiration de la clé",
@@ -250,5 +246,57 @@
   "subkeys_share_pill": {
     "message": "Partager la mise à jour",
     "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_expires_after": {
+    "message": "Après",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
+  "subkeys_expires_5y": {
+    "message": "5 ans",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_purpose_label": {
+    "message": "Utilisée pour",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "Chiffrement",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_sign": {
+    "message": "Signature",
+    "description": "Subkey purpose option: signing messages."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "Rapide et compacte. Fonctionne avec GnuPG 2.1 et ultérieur, OpenPGP.js et la plupart des applis actuelles.",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
+  },
+  "subkeys_retire_sign_label": {
+    "message": "Retirer la sous-clé de signature actuelle",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "Marque $algorithm$ …$id$ comme remplacée. Les signatures déjà faites restent valides.",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_last_signing_title": {
+    "message": "C'est votre seule sous-clé de signature",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_body": {
+    "message": "Une fois révoquée, vous ne pourrez plus signer avec cette clé. Ajoutez d'abord une nouvelle sous-clé de signature, ou remplacez plutôt celle-ci.",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_replace_hint_encrypt": {
+    "message": "Elle est marquée comme remplacée. Vous pouvez toujours déchiffrer les messages qui lui ont été envoyés.",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "Elle est marquée comme remplacée. Les signatures déjà faites restent valides.",
+    "description": "Note under the signing subkey being replaced."
+  },
+  "subkeys_expires_change": {
+    "message": "Modifier",
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
   }
 }

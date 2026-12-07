@@ -5071,12 +5071,16 @@
     "description": "Button at the end of your own key's subkey list."
   },
   "subkeys_add_title": {
-    "message": "Add encryption subkey",
-    "description": "Title of the page that adds an encryption subkey to your own key."
+    "message": "Add subkey",
+    "description": "Title of the page that adds a subkey to your own key."
   },
   "subkeys_added_toast": {
     "message": "Subkey added",
     "description": "Toast after a subkey was added."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "Fast and compact. Works with GnuPG 2.1 and later, OpenPGP.js, and most current apps.",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
   },
   "subkeys_algo_hint_mlkem": {
     "message": "Post-quantum. Apps that don't support it yet use your other encryption subkey.",
@@ -5094,6 +5098,14 @@
     "message": "Algorithm",
     "description": "Label above the list of algorithms for a new encryption subkey."
   },
+  "subkeys_expires_5y": {
+    "message": "5 years",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_expires_after": {
+    "message": "After",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
   "subkeys_expires_capped_hint": {
     "message": "A subkey stops working when the key itself expires ($date$), so later dates can't be picked.",
     "description": "Hint under the calendar. $date$ is the primary key's expiry, a localised long date.",
@@ -5105,7 +5117,7 @@
   },
   "subkeys_expires_change": {
     "message": "Change",
-    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
   },
   "subkeys_expires_in_days_one": {
     "message": "Expires in $count$ day",
@@ -5216,13 +5228,21 @@
     "message": "This is your only encryption subkey",
     "description": "Warning title when revoking the key's last working encryption subkey."
   },
+  "subkeys_last_signing_body": {
+    "message": "After revoking it, you can't sign with this key. Add a new signing subkey first, or replace this one instead.",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_title": {
+    "message": "This is your only signing subkey",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
   "subkeys_menu_expiry": {
     "message": "Change expiry…",
     "description": "Subkey row menu item: opens the page to pick a new expiry date for this subkey."
   },
   "subkeys_menu_replace": {
     "message": "Replace with a new one…",
-    "description": "Subkey row menu item: add a new encryption subkey and retire this one in the same step."
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
   },
   "subkeys_menu_revoke": {
     "message": "Revoke…",
@@ -5251,6 +5271,18 @@
   "subkeys_pq_offer_title": {
     "message": "Add post-quantum encryption",
     "description": "Title of the offer shown on your own key when it has no ML-KEM (post-quantum) encryption subkey."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "Encryption",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_label": {
+    "message": "Used for",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_sign": {
+    "message": "Signing",
+    "description": "Subkey purpose option: signing messages."
   },
   "subkeys_reason_compromised": {
     "message": "Compromised",
@@ -5284,13 +5316,21 @@
     "message": "Replace subkey",
     "description": "Primary button on the Replace encryption subkey page."
   },
+  "subkeys_replace_hint_encrypt": {
+    "message": "It's marked as replaced. You can still decrypt messages sent to it.",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "It's marked as replaced. Signatures it already made stay valid.",
+    "description": "Note under the signing subkey being replaced."
+  },
   "subkeys_replace_instead": {
     "message": "Replace instead",
     "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
   },
   "subkeys_replace_title": {
-    "message": "Replace encryption subkey",
-    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+    "message": "Replace subkey",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
   },
   "subkeys_replaced_toast": {
     "message": "Subkey replaced",
@@ -5315,6 +5355,22 @@
   "subkeys_retire_label": {
     "message": "Retire the current encryption subkey",
     "description": "Checkbox on the Add subkey page: revoke the existing encryption subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "Marks $algorithm$ …$id$ as replaced. Signatures it already made stay valid.",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_retire_sign_label": {
+    "message": "Retire the current signing subkey",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
   },
   "subkeys_revoke_action": {
     "message": "Revoke subkey",

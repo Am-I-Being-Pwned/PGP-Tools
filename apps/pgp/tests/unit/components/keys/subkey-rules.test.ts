@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   daysUntilExpiry,
   isLiveEncryptionSubkey,
+  isLiveOfPurpose,
+  purposeOf,
   replacementAlgorithm,
   wantsPostQuantumSubkey,
 } from "~/components/keys/subkey-rules";
@@ -94,5 +96,23 @@ describe("replacementAlgorithm", () => {
     expect(replacementAlgorithm({ algorithm: "RSA" })).toBe("rsa4096");
     expect(replacementAlgorithm({ algorithm: "ECDH" })).toBe("p384");
     expect(replacementAlgorithm({ algorithm: "X25519" })).toBe("p384");
+    expect(replacementAlgorithm({ algorithm: "EdDSA" })).toBe("ed25519");
+    expect(replacementAlgorithm({ algorithm: "ECDSA" })).toBe("p384");
+  });
+});
+
+describe("purposeOf / isLiveOfPurpose", () => {
+  it("reads encryption first, then signing, else nothing", () => {
+    expect(purposeOf(row())).toBe("encrypt");
+    expect(purposeOf(row({ canEncrypt: false, canSign: true }))).toBe("sign");
+    expect(purposeOf(row({ canEncrypt: false }))).toBeNull();
+  });
+  it("counts live subkeys of one purpose", () => {
+    const signer = row({ canEncrypt: false, canSign: true });
+    expect(isLiveOfPurpose(signer, "sign")).toBe(true);
+    expect(isLiveOfPurpose(signer, "encrypt")).toBe(false);
+    expect(isLiveOfPurpose({ ...signer, status: "expired" }, "sign")).toBe(
+      false,
+    );
   });
 });

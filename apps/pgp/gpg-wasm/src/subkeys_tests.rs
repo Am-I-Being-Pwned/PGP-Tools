@@ -426,7 +426,8 @@ fn malformed_or_unknown_edits_are_rejected() {
         r#"{"algorithm":"p384"}"#.to_string(),
         r#"{"op":"delete","fingerprint":"x"}"#.to_string(),
         r#"{"op":"Add","algorithm":"p384"}"#.to_string(),
-        r#"{"op":"add","algorithm":"ed25519"}"#.to_string(),
+        r#"{"op":"add","algorithm":"x448"}"#.to_string(),
+        r#"{"op":"add","purpose":"certify","algorithm":"p384"}"#.to_string(),
         r#"{"op":"add","algorithm":"p384","expiresAt":-1}"#.to_string(),
         r#"{"op":"add","algorithm":"p384","expiresAt":"tomorrow"}"#.to_string(),
         r#"{"op":"add","algorithm":"p384","extra":1}"#.to_string(),
@@ -443,6 +444,7 @@ fn malformed_or_unknown_edits_are_rejected() {
     // The good shapes parse.
     for json in [
         r#"{"op":"add","algorithm":"rsa4096"}"#.to_string(),
+        r#"{"op":"add","purpose":"sign","algorithm":"ed25519"}"#.to_string(),
         r#"{"op":"add","algorithm":"mlkem768","expiresAt":null,"retire":null}"#.to_string(),
         format!(r#"{{"op":"expiry","fingerprint":"{fpr}","expiresAt":2000000000}}"#),
         format!(r#"{{"op":"revoke","fingerprint":"{fpr}","reason":"compromised"}}"#),
@@ -698,4 +700,53 @@ fn key_expiry_refuses_past_and_revoked() {
     let json = format!(r#"{{"op":"keyExpiry","expiresAt":{}}}"#, unix(now() + 30 * DAY));
     let err = apply(&revoked, &json).unwrap_err();
     assert!(err.contains("revoked"), "{err}");
+}
+
+// ── signing subkeys ──────────────────────────────────────────────────
+
+#[test]
+fn add_signing_subkey_binds_a_backsigned_signer() {
+    let cert = default_cert();
+    for (alg, pk) in [("p384", PublicKeyAlgorithm::ECDSA), ("ed25519", PublicKeyAlgorithm::EdDSA)] {
+        let json = format!(r#"{{"op":"add","purpose":"sign","algorithm":"{alg}","expiresAt":null}}"#);
+        let out = apply(&cert, &json).unwrap();
+        let fpr = added_subkey(&cert, &out);
+
+        let vc = out.with_policy(policy(), None).unwrap();
+        // `for_signing` only yields it when the back-signature verifies.
+        let ka = vc
+            .keys()
+            .subkeys()
+            .alive()
+            .revoked(false)
+            .for_signing()
+            .find(|ka| ka.key().fingerprint() == fpr)
+            .unwrap_or_else(|| panic!("{alg}: not a valid signing subkey"));
+        assert_eq!(ka.key().pk_algo(), pk);
+        let flags = ka.key_flags().unwrap();
+        assert!(!flags.for_transport_encryption() && !flags.for_storage_encryption());
+        let backsig = ka.binding_signature().embedded_signatures().next().expect("back-signature");
+        assert_eq!(backsig.hash_algo(), openpgp::types::HashAlgorithm::SHA512);
+        assert_eq!(ka.binding_signature().hash_algo(), openpgp::types::HashAlgorithm::SHA512);
+    }
+}
+
+#[test]
+fn replace_a_signing_subkey() {
+    let cert = default_cert();
+    let old = signing_fpr(&cert);
+    let json = format!(r#"{{"op":"add","purpose":"sign","algorithm":"p384","retire":"{}"}}"#, hex(&old));
+    let out = apply(&cert, &json).unwrap();
+    let new = added_subkey(&cert, &out);
+    assert_eq!(revocation_at(&out, &old, None), Some(ReasonForRevocation::KeySuperseded));
+    assert_eq!(signing_fpr(&out), new);
+}
+
+#[test]
+fn add_refuses_an_algorithm_for_the_wrong_purpose() {
+    let cert = default_cert();
+    let err = apply(&cert, r#"{"op":"add","purpose":"sign","algorithm":"mlkem768"}"#).unwrap_err();
+    assert!(err.contains("can't sign"), "{err}");
+    let err = apply(&cert, r#"{"op":"add","algorithm":"ed25519"}"#).unwrap_err();
+    assert!(err.contains("can't encrypt"), "{err}");
 }

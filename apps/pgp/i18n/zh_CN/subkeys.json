@@ -9,7 +9,7 @@
   },
   "subkeys_menu_replace": {
     "message": "替换为新的子密钥…",
-    "description": "Subkey row menu item: add a new encryption subkey and retire this one in the same step."
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
   },
   "subkeys_menu_revoke": {
     "message": "吊销…",
@@ -36,8 +36,8 @@
     "description": "Button in the post-quantum offer: hides it for this key."
   },
   "subkeys_add_title": {
-    "message": "添加加密子密钥",
-    "description": "Title of the page that adds an encryption subkey to your own key."
+    "message": "添加子密钥",
+    "description": "Title of the page that adds a subkey to your own key."
   },
   "subkeys_expiry_title": {
     "message": "更改子密钥过期时间",
@@ -180,8 +180,8 @@
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
   },
   "subkeys_replace_title": {
-    "message": "替换加密子密钥",
-    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+    "message": "替换子密钥",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
   },
   "subkeys_replace_action": {
     "message": "替换子密钥",
@@ -198,10 +198,6 @@
   "subkeys_expires_today": {
     "message": "今天过期",
     "description": "Pill on a subkey row that expires later today."
-  },
-  "subkeys_expires_change": {
-    "message": "更改",
-    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
   },
   "subkeys_key_expiry_title": {
     "message": "更改密钥有效期",
@@ -250,5 +246,57 @@
   "subkeys_share_pill": {
     "message": "分享更新",
     "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_expires_after": {
+    "message": "之后",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
+  "subkeys_expires_5y": {
+    "message": "5 年",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_purpose_label": {
+    "message": "用途",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "加密",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_sign": {
+    "message": "签名",
+    "description": "Subkey purpose option: signing messages."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "快速且紧凑。适用于 GnuPG 2.1 及以上、OpenPGP.js 和大多数现有应用。",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
+  },
+  "subkeys_retire_sign_label": {
+    "message": "停用当前的签名子密钥",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "将 $algorithm$ …$id$ 标记为已替换。它已做出的签名仍然有效。",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_last_signing_title": {
+    "message": "这是你唯一的签名子密钥",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_body": {
+    "message": "吊销后将无法用此密钥签名。请先添加新的签名子密钥，或改为替换此子密钥。",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_replace_hint_encrypt": {
+    "message": "它会被标记为已替换。发送给它的消息仍可解密。",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "它会被标记为已替换。它已做出的签名仍然有效。",
+    "description": "Note under the signing subkey being replaced."
+  },
+  "subkeys_expires_change": {
+    "message": "更改",
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
   }
 }

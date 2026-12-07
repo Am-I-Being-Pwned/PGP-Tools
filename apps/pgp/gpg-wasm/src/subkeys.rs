@@ -1,5 +1,5 @@
-//! Subkey management on your own keys: add an encryption subkey, change a
-//! subkey's expiry, revoke one, or change the whole key's expiry.
+//! Key management on your own keys: add an encryption or signing subkey,
+//! change a subkey's expiry, revoke one, or change the whole key's expiry.
 //!
 //! Each export opens the sealed blob, applies one edit, and re-seals the
 //! result under the same credential in ONE call: the plaintext cert never
@@ -33,11 +33,13 @@ use crate::{
 #[derive(Deserialize, Debug)]
 #[serde(tag = "op", rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) enum SubkeyEdit {
-    /// A new transport + storage encryption subkey. `retire` revokes an
-    /// existing subkey as superseded in the same edit.
+    /// A new subkey: transport + storage encryption, or signing. `retire`
+    /// revokes an existing subkey as superseded in the same edit.
     #[serde(rename_all = "camelCase")]
     Add {
         algorithm: NewSubkeyAlgorithm,
+        #[serde(default)]
+        purpose: SubkeyPurpose,
         /// Unix seconds; `None` never expires.
         expires_at: Option<u64>,
         #[serde(default)]
@@ -67,9 +69,20 @@ pub(crate) enum SubkeyEdit {
 #[derive(Deserialize, Debug, Clone, Copy)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum NewSubkeyAlgorithm {
+    /// Encryption only: ML-DSA, the signing counterpart, needs a v6 key.
     Mlkem768,
     P384,
     Rsa4096,
+    /// Signing only, as v4 EdDSA (algorithm 22), which GnuPG 2.2 reads.
+    Ed25519,
+}
+
+#[derive(Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum SubkeyPurpose {
+    #[default]
+    Encrypt,
+    Sign,
 }
 
 #[derive(Deserialize, Debug, Clone, Copy)]
@@ -148,10 +161,11 @@ fn revoke_subkey(
     Ok(cert.insert_packets(sig).str_err()?.0)
 }
 
-fn add_encryption_subkey(
+fn add_subkey(
     cert: Cert,
     signer: &mut KeyPair,
     algorithm: NewSubkeyAlgorithm,
+    purpose: SubkeyPurpose,
     expires_at: Option<SystemTime>,
     now: SystemTime,
 ) -> Result<Cert, String> {
@@ -160,10 +174,20 @@ fn add_encryption_subkey(
     if cert.primary_key().key().version() != 4 {
         return Err("Subkeys can only be added to v4 keys".to_string());
     }
-    let spec = match algorithm {
-        NewSubkeyAlgorithm::Mlkem768 => PublicKeyAlgorithmSpecification::mlkem768_x25519(),
-        NewSubkeyAlgorithm::P384 => PublicKeyAlgorithmSpecification::nistp384_for_encryption(),
-        NewSubkeyAlgorithm::Rsa4096 => PublicKeyAlgorithmSpecification::rsa(4096),
+    use NewSubkeyAlgorithm as A;
+    use SubkeyPurpose as P;
+    let spec = match (purpose, algorithm) {
+        (P::Encrypt, A::Mlkem768) => PublicKeyAlgorithmSpecification::mlkem768_x25519(),
+        (P::Encrypt, A::P384) => PublicKeyAlgorithmSpecification::nistp384_for_encryption(),
+        (P::Sign, A::P384) => PublicKeyAlgorithmSpecification::nistp384_for_signing(),
+        (P::Sign, A::Ed25519) => PublicKeyAlgorithmSpecification::legacy_ed25519(),
+        (_, A::Rsa4096) => PublicKeyAlgorithmSpecification::rsa(4096),
+        (P::Sign, A::Mlkem768) => return Err("ML-KEM can't sign".to_string()),
+        (P::Encrypt, A::Ed25519) => return Err("Ed25519 can't encrypt".to_string()),
+    };
+    let flags = match purpose {
+        P::Encrypt => KeyFlags::empty().set_transport_encryption().set_storage_encryption(),
+        P::Sign => KeyFlags::empty().set_signing(),
     };
     let mut subkey: Key<SecretParts, SubordinateRole> =
         spec.generate_key(openpgp::Profile::RFC4880).str_err()?.role_into_subordinate();
@@ -175,10 +199,24 @@ fn add_encryption_subkey(
         .set_hash_algo(HashAlgorithm::SHA512)
         .set_signature_creation_time(now)
         .str_err()?
-        .set_key_flags(KeyFlags::empty().set_transport_encryption().set_storage_encryption())
+        .set_key_flags(flags)
         .str_err()?
         .set_key_validity_period(validity)
         .str_err()?;
+    // A signing subkey must vouch for the primary in turn (the embedded
+    // "back-signature"), or anyone could claim it. SHA-512, never SHA-1.
+    let binding = if purpose == P::Sign {
+        let mut sub_signer = subkey.clone().into_keypair().str_err()?;
+        let backsig = SignatureBuilder::new(SignatureType::PrimaryKeyBinding)
+            .set_hash_algo(HashAlgorithm::SHA512)
+            .set_signature_creation_time(now)
+            .str_err()?
+            .sign_primary_key_binding(&mut sub_signer, cert.primary_key().key(), &subkey)
+            .str_err()?;
+        binding.set_embedded_signature(backsig).str_err()?
+    } else {
+        binding
+    };
     let binding = subkey.bind(signer, &cert, binding).str_err()?;
     Ok(cert.insert_packets([Packet::from(subkey), binding.into()]).str_err()?.0)
 }
@@ -282,7 +320,7 @@ fn set_key_expiry(
 pub(crate) fn apply_subkey_edit(cert: Cert, edit: SubkeyEdit, now: SystemTime) -> Result<Cert, String> {
     let mut signer = primary_signer(&cert)?;
     match edit {
-        SubkeyEdit::Add { algorithm, expires_at, retire } => {
+        SubkeyEdit::Add { algorithm, purpose, expires_at, retire } => {
             let expires = future_time(expires_at, now)?;
             // Check the retiree first, so a bad fingerprint costs no keygen.
             if let Some(fpr) = retire.as_deref() {
@@ -291,7 +329,7 @@ pub(crate) fn apply_subkey_edit(cert: Cert, edit: SubkeyEdit, now: SystemTime) -
                     return Err("This subkey is already revoked".to_string());
                 }
             }
-            let cert = add_encryption_subkey(cert, &mut signer, algorithm, expires, now)?;
+            let cert = add_subkey(cert, &mut signer, algorithm, purpose, expires, now)?;
             match retire {
                 Some(fpr) => revoke_subkey(cert, &mut signer, &fpr, RevokeReason::Superseded),
                 None => Ok(cert),

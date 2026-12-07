@@ -9,7 +9,7 @@
   },
   "subkeys_menu_replace": {
     "message": "新しい副鍵に置き換え…",
-    "description": "Subkey row menu item: add a new encryption subkey and retire this one in the same step."
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
   },
   "subkeys_menu_revoke": {
     "message": "失効…",
@@ -36,8 +36,8 @@
     "description": "Button in the post-quantum offer: hides it for this key."
   },
   "subkeys_add_title": {
-    "message": "暗号化用の副鍵を追加",
-    "description": "Title of the page that adds an encryption subkey to your own key."
+    "message": "副鍵を追加",
+    "description": "Title of the page that adds a subkey to your own key."
   },
   "subkeys_expiry_title": {
     "message": "副鍵の有効期限を変更",
@@ -180,8 +180,8 @@
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
   },
   "subkeys_replace_title": {
-    "message": "暗号化用の副鍵を置き換え",
-    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+    "message": "副鍵を置き換え",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
   },
   "subkeys_replace_action": {
     "message": "副鍵を置き換え",
@@ -198,10 +198,6 @@
   "subkeys_expires_today": {
     "message": "今日で期限切れ",
     "description": "Pill on a subkey row that expires later today."
-  },
-  "subkeys_expires_change": {
-    "message": "変更",
-    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
   },
   "subkeys_key_expiry_title": {
     "message": "鍵の有効期限を変更",
@@ -250,5 +246,57 @@
   "subkeys_share_pill": {
     "message": "更新を共有",
     "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_expires_after": {
+    "message": "期間",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
+  "subkeys_expires_5y": {
+    "message": "5 年",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_purpose_label": {
+    "message": "用途",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "暗号化",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_sign": {
+    "message": "署名",
+    "description": "Subkey purpose option: signing messages."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "高速でコンパクト。GnuPG 2.1 以降、OpenPGP.js、ほとんどの現行アプリで使えます。",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
+  },
+  "subkeys_retire_sign_label": {
+    "message": "現在の署名用副鍵を引退させる",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "$algorithm$ …$id$ を置き換え済みにします。これまでの署名は有効なままです。",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_last_signing_title": {
+    "message": "これが唯一の署名用副鍵です",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_body": {
+    "message": "失効させると、この鍵で署名できなくなります。先に新しい署名用副鍵を追加するか、代わりにこの副鍵を置き換えてください。",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_replace_hint_encrypt": {
+    "message": "置き換え済みになります。この副鍵宛てのメッセージは引き続き復号できます。",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "置き換え済みになります。これまでの署名は有効なままです。",
+    "description": "Note under the signing subkey being replaced."
+  },
+  "subkeys_expires_change": {
+    "message": "変更",
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
   }
 }

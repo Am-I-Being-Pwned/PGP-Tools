@@ -9,7 +9,7 @@
   },
   "subkeys_menu_replace": {
     "message": "Заменить новым…",
-    "description": "Subkey row menu item: add a new encryption subkey and retire this one in the same step."
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
   },
   "subkeys_menu_revoke": {
     "message": "Отозвать…",
@@ -36,8 +36,8 @@
     "description": "Button in the post-quantum offer: hides it for this key."
   },
   "subkeys_add_title": {
-    "message": "Добавить подключ шифрования",
-    "description": "Title of the page that adds an encryption subkey to your own key."
+    "message": "Добавить подключ",
+    "description": "Title of the page that adds a subkey to your own key."
   },
   "subkeys_expiry_title": {
     "message": "Изменить срок действия подключа",
@@ -188,8 +188,8 @@
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
   },
   "subkeys_replace_title": {
-    "message": "Заменить подключ шифрования",
-    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+    "message": "Заменить подключ",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
   },
   "subkeys_replace_action": {
     "message": "Заменить подключ",
@@ -206,10 +206,6 @@
   "subkeys_expires_today": {
     "message": "Истекает сегодня",
     "description": "Pill on a subkey row that expires later today."
-  },
-  "subkeys_expires_change": {
-    "message": "Изменить",
-    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
   },
   "subkeys_key_expiry_title": {
     "message": "Изменить срок действия ключа",
@@ -258,5 +254,57 @@
   "subkeys_share_pill": {
     "message": "Поделиться обновлением",
     "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_expires_after": {
+    "message": "Через",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
+  "subkeys_expires_5y": {
+    "message": "5 лет",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_purpose_label": {
+    "message": "Назначение",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "Шифрование",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_sign": {
+    "message": "Подпись",
+    "description": "Subkey purpose option: signing messages."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "Быстрый и компактный. Работает с GnuPG 2.1 и новее, OpenPGP.js и большинством современных приложений.",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
+  },
+  "subkeys_retire_sign_label": {
+    "message": "Вывести из использования текущий подключ подписи",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "Помечает $algorithm$ …$id$ как заменённый. Уже сделанные подписи остаются действительными.",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_last_signing_title": {
+    "message": "Это ваш единственный подключ подписи",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_body": {
+    "message": "После отзыва вы не сможете подписывать этим ключом. Сначала добавьте новый подключ подписи или замените этот.",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_replace_hint_encrypt": {
+    "message": "Он помечается как заменённый. Сообщения, отправленные на него, по-прежнему можно расшифровать.",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "Он помечается как заменённый. Уже сделанные подписи остаются действительными.",
+    "description": "Note under the signing subkey being replaced."
+  },
+  "subkeys_expires_change": {
+    "message": "Изменить",
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
   }
 }

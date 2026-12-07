@@ -18,7 +18,7 @@ async function openOnlyKeyDetails(panel: Page) {
 }
 
 /** The subkey row whose algorithm line names `algorithm`. */
-function subkeyRow(panel: Page, algorithm: string) {
+function subkeyRow(panel: Page, algorithm: string | RegExp) {
   return panel
     .getByRole("region", { name: /^Key details for/ })
     .locator("div")
@@ -63,16 +63,12 @@ test("replacing the ML-KEM subkey while unlocked keeps the key working", async (
     .getByRole("menuitem", { name: "Replace with a new one…" })
     .click();
   await expect(
-    panel.getByRole("heading", { name: "Replace encryption subkey" }),
+    panel.getByRole("heading", { name: "Replace subkey" }),
   ).toBeVisible();
   // A replacement defaults to the replaced subkey's family.
   await expect(panel.getByRole("radio", { name: /ML-KEM-768/ })).toBeChecked();
 
-  await confirmWithPassword(
-    panel,
-    "Replace encryption subkey",
-    "Replace subkey",
-  );
+  await confirmWithPassword(panel, "Replace subkey", "Replace subkey");
   await expect(panel.getByText("Subkey replaced").first()).toBeVisible({
     timeout: 30_000,
   });
@@ -90,7 +86,7 @@ test("replacing the ML-KEM subkey while unlocked keeps the key working", async (
 
   await test.step("the key is still unlocked and decrypts to the new subkey", async () => {
     await expect(
-      panel.getByRole("region", { name: "Replace encryption subkey" }),
+      panel.getByRole("region", { name: "Replace subkey" }),
     ).toBeHidden();
     await panel
       .getByRole("region", { name: /^Key details for/ })
@@ -114,7 +110,7 @@ test("a wrong password changes nothing", async ({ panel }) => {
   await panel.getByRole("radio", { name: /ECC P-384/ }).check();
   await confirmWithPassword(
     panel,
-    "Add encryption subkey",
+    "Add subkey",
     "Add subkey",
     "not the password",
   );
@@ -178,10 +174,13 @@ test("extend the whole key, then share the update", async ({ panel }) => {
   await details.getByRole("button", { name: "Change", exact: true }).click();
   const page = panel.getByRole("region", { name: "Change key expiry" });
   await expect(page).toBeVisible();
-  // Starts two years from tomorrow, and carries the subkeys along.
+  // Starts "After 2 years", and carries the subkeys along.
   const target = new Date();
-  target.setDate(target.getDate() + 1);
   target.setFullYear(target.getFullYear() + 2);
+  await expect(page.getByRole("radio", { name: "After" })).toBeChecked();
+  await expect(
+    page.getByRole("button", { name: "2 years", pressed: true }),
+  ).toBeVisible();
   await expect(page.getByText(`Expires ${longDate(target)}`)).toBeVisible();
   await expect(
     page.getByRole("switch", { name: /Move subkeys too/ }),
@@ -218,4 +217,46 @@ test("extend the whole key, then share the update", async ({ panel }) => {
     await details.getByRole("button", { name: "Back" }).click();
     await expect(panel.getByText("Share update")).toHaveCount(0);
   });
+});
+
+test("add a signing subkey, then replace it", async ({ panel }) => {
+  await onboardWithPassword(panel, PASSWORD);
+  await openOnlyKeyDetails(panel);
+
+  await panel.getByRole("button", { name: "Add subkey" }).click();
+  const page = panel.getByRole("region", { name: "Add subkey" });
+  await page.getByRole("radio", { name: "Signing" }).click();
+  // Signing has no post-quantum choice in a v4 key.
+  await expect(page.getByRole("radio", { name: /ML-KEM/ })).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: /Ed25519/ })).toBeChecked();
+  // The key's one signing subkey can be retired in the same step.
+  await expect(
+    page.getByRole("switch", { name: /Retire the current signing subkey/ }),
+  ).not.toBeChecked();
+  await confirmWithPassword(panel, "Add subkey", "Add subkey");
+  await expect(panel.getByText("Subkey added").first()).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(
+    panel.getByRole("heading", { name: "Subkeys (5)" }),
+  ).toBeVisible();
+
+  await subkeyRow(panel, /Ed ?DSA/)
+    .getByRole("button", { name: "Subkey actions" })
+    .click();
+  await panel
+    .getByRole("menuitem", { name: "Replace with a new one…" })
+    .click();
+  const replace = panel.getByRole("region", { name: "Replace subkey" });
+  await expect(replace.getByRole("radio", { name: /Ed25519/ })).toBeChecked();
+  await expect(
+    replace.getByText("Signatures it already made stay valid."),
+  ).toBeVisible();
+  await confirmWithPassword(panel, "Replace subkey", "Replace subkey");
+  await expect(panel.getByText("Subkey replaced").first()).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(
+    panel.getByRole("button", { name: "1 revoked subkey" }),
+  ).toHaveAttribute("aria-expanded", "true");
 });

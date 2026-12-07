@@ -9,7 +9,7 @@
   },
   "subkeys_menu_replace": {
     "message": "नई उपकुंजी से बदलें…",
-    "description": "Subkey row menu item: add a new encryption subkey and retire this one in the same step."
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
   },
   "subkeys_menu_revoke": {
     "message": "निरस्त करें…",
@@ -36,8 +36,8 @@
     "description": "Button in the post-quantum offer: hides it for this key."
   },
   "subkeys_add_title": {
-    "message": "एन्क्रिप्शन उपकुंजी जोड़ें",
-    "description": "Title of the page that adds an encryption subkey to your own key."
+    "message": "उपकुंजी जोड़ें",
+    "description": "Title of the page that adds a subkey to your own key."
   },
   "subkeys_expiry_title": {
     "message": "उपकुंजी की समाप्ति बदलें",
@@ -180,8 +180,8 @@
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
   },
   "subkeys_replace_title": {
-    "message": "एन्क्रिप्शन उपकुंजी बदलें",
-    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+    "message": "उपकुंजी बदलें",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
   },
   "subkeys_replace_action": {
     "message": "उपकुंजी बदलें",
@@ -198,10 +198,6 @@
   "subkeys_expires_today": {
     "message": "आज समाप्त होगी",
     "description": "Pill on a subkey row that expires later today."
-  },
-  "subkeys_expires_change": {
-    "message": "बदलें",
-    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
   },
   "subkeys_key_expiry_title": {
     "message": "कुंजी की समाप्ति बदलें",
@@ -250,5 +246,57 @@
   "subkeys_share_pill": {
     "message": "अपडेट साझा करें",
     "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_expires_after": {
+    "message": "इसके बाद",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
+  "subkeys_expires_5y": {
+    "message": "5 साल",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_purpose_label": {
+    "message": "उपयोग",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "एन्क्रिप्शन",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_sign": {
+    "message": "हस्ताक्षर",
+    "description": "Subkey purpose option: signing messages."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "तेज़ और छोटी। GnuPG 2.1 और बाद के संस्करण, OpenPGP.js और अधिकांश मौजूदा ऐप्स के साथ काम करती है।",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
+  },
+  "subkeys_retire_sign_label": {
+    "message": "मौजूदा हस्ताक्षर उपकुंजी को हटाएं",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "$algorithm$ …$id$ को बदली गई के रूप में चिह्नित करता है। इसके पहले बनाए गए हस्ताक्षर मान्य रहते हैं।",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_last_signing_title": {
+    "message": "यह आपकी एकमात्र हस्ताक्षर उपकुंजी है",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_body": {
+    "message": "इसे रद्द करने के बाद आप इस कुंजी से हस्ताक्षर नहीं कर पाएंगे। पहले एक नई हस्ताक्षर उपकुंजी जोड़ें, या इसके बजाय इसे बदलें।",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_replace_hint_encrypt": {
+    "message": "इसे बदली गई के रूप में चिह्नित किया जाता है। इसे भेजे गए संदेश आप अब भी डिक्रिप्ट कर सकते हैं।",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "इसे बदली गई के रूप में चिह्नित किया जाता है। इसके पहले बनाए गए हस्ताक्षर मान्य रहते हैं।",
+    "description": "Note under the signing subkey being replaced."
+  },
+  "subkeys_expires_change": {
+    "message": "बदलें",
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
   }
 }

@@ -4135,12 +4135,16 @@
     "description": "Button at the end of your own key's subkey list."
   },
   "subkeys_add_title": {
-    "message": "Ajouter une sous-clé de chiffrement",
-    "description": "Title of the page that adds an encryption subkey to your own key."
+    "message": "Ajouter la sous-clé",
+    "description": "Title of the page that adds a subkey to your own key."
   },
   "subkeys_added_toast": {
     "message": "Sous-clé ajoutée",
     "description": "Toast after a subkey was added."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "Rapide et compacte. Fonctionne avec GnuPG 2.1 et ultérieur, OpenPGP.js et la plupart des applis actuelles.",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
   },
   "subkeys_algo_hint_mlkem": {
     "message": "Post-quantique. Les applications qui ne la prennent pas encore en charge utilisent votre autre sous-clé de chiffrement.",
@@ -4158,6 +4162,14 @@
     "message": "Algorithme",
     "description": "Label above the list of algorithms for a new encryption subkey."
   },
+  "subkeys_expires_5y": {
+    "message": "5 ans",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_expires_after": {
+    "message": "Après",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
   "subkeys_expires_capped_hint": {
     "message": "Une sous-clé cesse de fonctionner quand la clé elle-même expire ($date$), les dates ultérieures ne peuvent donc pas être choisies.",
     "description": "Hint under the calendar. $date$ is the primary key's expiry, a localised long date.",
@@ -4169,7 +4181,7 @@
   },
   "subkeys_expires_change": {
     "message": "Modifier",
-    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
   },
   "subkeys_expires_in_days_one": {
     "message": "Expire dans $count$ jour",
@@ -4280,13 +4292,21 @@
     "message": "C'est votre seule sous-clé de chiffrement",
     "description": "Warning title when revoking the key's last working encryption subkey."
   },
+  "subkeys_last_signing_body": {
+    "message": "Une fois révoquée, vous ne pourrez plus signer avec cette clé. Ajoutez d'abord une nouvelle sous-clé de signature, ou remplacez plutôt celle-ci.",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_title": {
+    "message": "C'est votre seule sous-clé de signature",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
   "subkeys_menu_expiry": {
     "message": "Modifier l'expiration…",
     "description": "Subkey row menu item: opens the page to pick a new expiry date for this subkey."
   },
   "subkeys_menu_replace": {
     "message": "Remplacer par une nouvelle…",
-    "description": "Subkey row menu item: add a new encryption subkey and retire this one in the same step."
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
   },
   "subkeys_menu_revoke": {
     "message": "Révoquer…",
@@ -4315,6 +4335,18 @@
   "subkeys_pq_offer_title": {
     "message": "Ajouter le chiffrement post-quantique",
     "description": "Title of the offer shown on your own key when it has no ML-KEM (post-quantum) encryption subkey."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "Chiffrement",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_label": {
+    "message": "Utilisée pour",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_sign": {
+    "message": "Signature",
+    "description": "Subkey purpose option: signing messages."
   },
   "subkeys_reason_compromised": {
     "message": "Compromise",
@@ -4348,13 +4380,21 @@
     "message": "Remplacer la sous-clé",
     "description": "Primary button on the Replace encryption subkey page."
   },
+  "subkeys_replace_hint_encrypt": {
+    "message": "Elle est marquée comme remplacée. Vous pouvez toujours déchiffrer les messages qui lui ont été envoyés.",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "Elle est marquée comme remplacée. Les signatures déjà faites restent valides.",
+    "description": "Note under the signing subkey being replaced."
+  },
   "subkeys_replace_instead": {
     "message": "Remplacer plutôt",
     "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
   },
   "subkeys_replace_title": {
-    "message": "Remplacer la sous-clé de chiffrement",
-    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+    "message": "Remplacer la sous-clé",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
   },
   "subkeys_replaced_toast": {
     "message": "Sous-clé remplacée",
@@ -4379,6 +4419,22 @@
   "subkeys_retire_label": {
     "message": "Retirer la sous-clé de chiffrement actuelle",
     "description": "Checkbox on the Add subkey page: revoke the existing encryption subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "Marque $algorithm$ …$id$ comme remplacée. Les signatures déjà faites restent valides.",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_retire_sign_label": {
+    "message": "Retirer la sous-clé de signature actuelle",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
   },
   "subkeys_revoke_action": {
     "message": "Révoquer la sous-clé",

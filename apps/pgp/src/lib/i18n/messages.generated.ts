@@ -818,10 +818,13 @@ export interface MessageArgs {
   "subkeys_add_row": undefined;
   "subkeys_add_title": undefined;
   "subkeys_added_toast": undefined;
+  "subkeys_algo_hint_ed25519": undefined;
   "subkeys_algo_hint_mlkem": undefined;
   "subkeys_algo_hint_p384": undefined;
   "subkeys_algo_hint_rsa": undefined;
   "subkeys_algorithm_label": undefined;
+  "subkeys_expires_5y": undefined;
+  "subkeys_expires_after": undefined;
   "subkeys_expires_capped_hint": { date: string | number };
   "subkeys_expires_change": undefined;
   "subkeys_expires_label": undefined;
@@ -843,6 +846,8 @@ export interface MessageArgs {
   "subkeys_key_expiry_with_subkeys_hint": undefined;
   "subkeys_last_encryption_body": undefined;
   "subkeys_last_encryption_title": undefined;
+  "subkeys_last_signing_body": undefined;
+  "subkeys_last_signing_title": undefined;
   "subkeys_menu_expiry": undefined;
   "subkeys_menu_replace": undefined;
   "subkeys_menu_revoke": undefined;
@@ -852,6 +857,9 @@ export interface MessageArgs {
   "subkeys_pq_offer_body": undefined;
   "subkeys_pq_offer_dismiss": undefined;
   "subkeys_pq_offer_title": undefined;
+  "subkeys_purpose_encrypt": undefined;
+  "subkeys_purpose_label": undefined;
+  "subkeys_purpose_sign": undefined;
   "subkeys_reason_compromised": undefined;
   "subkeys_reason_hint_compromised": undefined;
   "subkeys_reason_hint_soft": undefined;
@@ -860,12 +868,16 @@ export interface MessageArgs {
   "subkeys_reason_superseded": undefined;
   "subkeys_recommended": undefined;
   "subkeys_replace_action": undefined;
+  "subkeys_replace_hint_encrypt": undefined;
+  "subkeys_replace_hint_sign": undefined;
   "subkeys_replace_instead": undefined;
   "subkeys_replace_title": undefined;
   "subkeys_replaced_toast": undefined;
   "subkeys_replacing_label": undefined;
   "subkeys_retire_hint": { algorithm: string | number; id: string | number };
   "subkeys_retire_label": undefined;
+  "subkeys_retire_sign_hint": { algorithm: string | number; id: string | number };
+  "subkeys_retire_sign_label": undefined;
   "subkeys_revoke_action": undefined;
   "subkeys_revoke_permanent": undefined;
   "subkeys_revoke_title": undefined;
@@ -1374,6 +1386,7 @@ export const PLACEHOLDER_ORDER: Readonly<Partial<Record<string, readonly string[
   "subkeys_key_expiry_now": ["date"],
   "subkeys_key_expiry_now_expired": ["date"],
   "subkeys_retire_hint": ["algorithm","id"],
+  "subkeys_retire_sign_hint": ["algorithm","id"],
   "workspace_also_signed_by": ["names"],
   "workspace_char_count_one": ["count"],
   "workspace_char_count_other": ["count"],

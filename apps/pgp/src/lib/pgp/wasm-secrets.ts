@@ -286,12 +286,15 @@ export async function reprotectKeyWithPrf(
 
 // ── subkey edits (open + edit + re-seal in one call) ─────────────────
 
-/** Add an encryption subkey, change a subkey's expiry, revoke one, or
- *  change the whole key's expiry. */
+/** Add an encryption or signing subkey, change a subkey's expiry, revoke
+ *  one, or change the whole key's expiry. */
 export type SubkeyEdit =
   | {
       op: "add";
-      algorithm: "mlkem768" | "p384" | "rsa4096";
+      /** ML-KEM encrypts only, Ed25519 signs only; the rest do either. */
+      algorithm: "mlkem768" | "p384" | "rsa4096" | "ed25519";
+      /** Absent: "encrypt". */
+      purpose?: "encrypt" | "sign";
       /** Unix seconds; null never expires. */
       expiresAt: number | null;
       /** Fingerprint of a subkey to revoke as superseded. */
