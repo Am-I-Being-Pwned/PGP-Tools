@@ -63,16 +63,10 @@
     "message": "Algoritmo"
   },
   "keygen_algorithm_hint_ecc": {
-    "message": "Chiavi moderne, veloci e compatte. Consigliato nella maggior parte dei casi."
+    "message": "Consigliato. Funziona con GnuPG e le altre app OpenPGP e aggiunge ML-KEM-768, così i messaggi delle app che lo supportano resistono anche ai computer quantistici."
   },
   "keygen_algorithm_hint_rsa": {
-    "message": "Molto compatibile, ma più lento, e il suo codice RSA ha un noto canale laterale temporale (Marvin). Preferisci ECC se non ti serve RSA."
-  },
-  "keygen_algorithm_pq": {
-    "message": "Post-quantistico"
-  },
-  "keygen_algorithm_hint_pq": {
-    "message": "La cifratura resiste anche ai futuri computer quantistici (ML-KEM-768 + X25519). La firma resta Ed25519. GnuPG e la maggior parte degli altri strumenti OpenPGP non possono ancora cifrare per questa chiave."
+    "message": "Solo per sistemi datati: più lento, senza protezione post-quantistica, e il suo codice RSA ha un noto canale laterale temporale (Marvin). Preferisci ECC se non ti serve RSA."
   },
   "keygen_key_size_label": {
     "message": "Dimensione della chiave"

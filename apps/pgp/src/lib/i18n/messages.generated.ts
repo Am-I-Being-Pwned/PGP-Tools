@@ -342,10 +342,8 @@ export interface MessageArgs {
   "import_worker_unreachable": undefined;
   "keygen_advanced_options": undefined;
   "keygen_algorithm_hint_ecc": undefined;
-  "keygen_algorithm_hint_pq": undefined;
   "keygen_algorithm_hint_rsa": undefined;
   "keygen_algorithm_label": undefined;
-  "keygen_algorithm_pq": undefined;
   "keygen_comment_label": undefined;
   "keygen_comment_placeholder": undefined;
   "keygen_confirm_passphrase_placeholder": undefined;

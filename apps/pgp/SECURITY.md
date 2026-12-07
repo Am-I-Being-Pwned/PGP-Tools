@@ -545,9 +545,9 @@ and crash reports`).
   (T-ACTIVE-WASM-CALL already loses) or a remote one who gets the user to
   decrypt very many crafted messages and can time each one, which no flow
   in this app does unprompted. Accepted, and said where it matters: the
-  key generator's RSA option says so and recommends ECC (Ed25519/X25519:
-  no published attack of this kind, though §8.3's variable-time caveat
-  still applies). Revisit when Sequoia moves to `rsa` 0.10.
+  key generator's RSA option says so and recommends ECC (the default,
+  §8.14: no published attack of this kind, though §8.3's variable-time
+  caveat still applies). Revisit when Sequoia moves to `rsa` 0.10.
 - **Sequoia internals.** We rely on Sequoia's `Protected<T>` for
   zero-on-drop. Sequoia is not line-by-line audited; if it clones a
   secret into a non-`Protected` intermediate, that gap is unaudited.
@@ -992,6 +992,32 @@ So the delete confirmations no longer say "permanently deleted" or
 "can't be recovered". They say the item is removed from the vault, that
 this can't be undone, and that an encrypted copy may stay on disk until
 the browser compacts its storage. Recorded as T-STORAGE-NOT-ERASED.
+
+### 8.14 Classical public-key algorithms (partial)
+
+In December 2026 the US government (NSA, CISA, ONCD) and then OpenAI and
+Anthropic announced advances against widely used classical public-key
+cryptography without naming the algorithms, and said NIST's post-quantum
+standards are unaffected. Chrome and Edge stop trusting P-256 CA keys in
+March 2027. So the generator's default (`protect.rs`
+`build_cert_from_options`) no longer uses Ed25519/X25519:
+
+- **P-384** (ECDSA primary and signing subkey, two ECDH subkeys): the
+  classical curve the guidance keeps, and the part every other OpenPGP
+  app uses. GnuPG 2.4/2.5 and OpenPGP.js 6 import the key and encrypt
+  to P-384.
+- **One ML-KEM-768+X25519 subkey** (RFC 9980), transport and storage.
+  `encrypt` sends only to it when a recipient has one (one classical
+  PKESK beside it would undo it), so messages between users of this app
+  are post-quantum and don't depend on any classical curve alone.
+
+What this does not cover: messages from senders without RFC 9980 support
+are still classical (P-384), and signatures are classical. The stronger
+options, ML-KEM-1024+X448 and ML-DSA signatures, are v6-only, and
+neither GnuPG nor OpenPGP.js 6.3 can import a v6 key at all
+(tested: GnuPG rejects the packet, OpenPGP.js finds "No key packet").
+Revisit when they can. Keys made before this change keep their
+algorithms; RSA stays as an option for old systems.
 
 ## 9. Verification checklist
 

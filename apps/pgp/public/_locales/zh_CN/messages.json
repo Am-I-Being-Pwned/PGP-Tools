@@ -1728,19 +1728,13 @@
     "message": "高级选项"
   },
   "keygen_algorithm_hint_ecc": {
-    "message": "现代、快速、密钥体积小。推荐大多数用途使用。"
-  },
-  "keygen_algorithm_hint_pq": {
-    "message": "加密也能抵御未来的量子计算机（ML-KEM-768 + X25519）。签名仍使用 Ed25519。GnuPG 和大多数其他 OpenPGP 工具还无法向此密钥加密。"
+    "message": "推荐。可与 GnuPG 和其他 OpenPGP 应用配合使用，并额外加入 ML-KEM-768，让来自支持它的应用的消息也能抵御量子计算机。"
   },
   "keygen_algorithm_hint_rsa": {
-    "message": "兼容性好，但速度较慢，且其 RSA 实现存在已知的时序侧信道 (Marvin)。除非需要 RSA，否则请选择 ECC。"
+    "message": "仅适用于旧系统：速度较慢，没有抗量子保护，而且其 RSA 代码存在已知的时序侧信道（Marvin）。除非需要 RSA，否则请选择 ECC。"
   },
   "keygen_algorithm_label": {
     "message": "算法"
-  },
-  "keygen_algorithm_pq": {
-    "message": "抗量子"
   },
   "keygen_comment_label": {
     "message": "备注"
