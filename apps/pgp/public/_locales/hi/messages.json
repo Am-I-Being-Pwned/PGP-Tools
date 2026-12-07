@@ -1846,6 +1846,9 @@
   "keys_banner_expired_own": {
     "message": "कोई नई कुंजी बनाएं या आयात करें।"
   },
+  "keys_banner_expired_own_extend": {
+    "message": "इसे इस्तेमाल करते रहने के लिए इसकी अवधि बढ़ाएं।"
+  },
   "keys_banner_expired_title": {
     "message": "इस कुंजी की अवधि $when$ समाप्त हो गई",
     "placeholders": {
@@ -3625,6 +3628,10 @@
       }
     }
   },
+  "subkeys_expires_change": {
+    "message": "बदलें",
+    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
+  },
   "subkeys_expires_in_days_one": {
     "message": "$count$ दिन में समाप्त होगी",
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
@@ -3668,6 +3675,10 @@
     "message": "कुंजी के समान",
     "description": "Button that sets the subkey's expiry to the primary key's expiry date."
   },
+  "subkeys_expires_today": {
+    "message": "आज समाप्त होगी",
+    "description": "Pill on a subkey row that expires later today."
+  },
   "subkeys_expiry_action": {
     "message": "समाप्ति सहेजें",
     "description": "Primary button on the Change subkey expiry page."
@@ -3679,6 +3690,48 @@
   "subkeys_expiry_toast": {
     "message": "उपकुंजी की समाप्ति बदली गई",
     "description": "Toast after a subkey's expiry was changed."
+  },
+  "subkeys_extend_key": {
+    "message": "कुंजी बढ़ाएं",
+    "description": "Button inside the expired / expiring-soon warning on your own key: opens the page to change the key's expiry."
+  },
+  "subkeys_key_expiry_now": {
+    "message": "अभी $date$ को समाप्त होगी।",
+    "description": "Line at the top of the Change key expiry page. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_expired": {
+    "message": "$date$ को समाप्त हो गई। इसे फिर से इस्तेमाल करने के लिए नई तारीख चुनें।",
+    "description": "Line at the top of the Change key expiry page when the key has already expired. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_never": {
+    "message": "अभी कभी समाप्त नहीं होती।",
+    "description": "Line at the top of the Change key expiry page when the key has no expiry date."
+  },
+  "subkeys_key_expiry_title": {
+    "message": "कुंजी की समाप्ति बदलें",
+    "description": "Title of the page that changes when your whole key expires."
+  },
+  "subkeys_key_expiry_toast": {
+    "message": "कुंजी की समाप्ति बदली गई",
+    "description": "Toast after the key's expiry date was changed."
+  },
+  "subkeys_key_expiry_with_subkeys": {
+    "message": "उपकुंजियों को भी बढ़ाएं",
+    "description": "Switch on the Change key expiry page: give the subkeys the same new date."
+  },
+  "subkeys_key_expiry_with_subkeys_hint": {
+    "message": "जो उपकुंजियाँ कुंजी के साथ समाप्त होती हैं उन्हें वही तारीख मिलेगी। जो पहले खुद समाप्त हो चुकी हैं वे समाप्त ही रहेंगी।",
+    "description": "Hint under the switch that also moves subkeys to the key's new expiry date."
   },
   "subkeys_last_encryption_body": {
     "message": "इसे निरस्त करने के बाद कोई भी इस कुंजी के लिए एन्क्रिप्ट नहीं कर पाएगा। पहले नई एन्क्रिप्शन उपकुंजी जोड़ें, या इसके बजाय इसे बदलें।",
@@ -3752,9 +3805,25 @@
     "message": "अनुशंसित",
     "description": "Tag on the recommended algorithm."
   },
+  "subkeys_replace_action": {
+    "message": "उपकुंजी बदलें",
+    "description": "Primary button on the Replace encryption subkey page."
+  },
   "subkeys_replace_instead": {
     "message": "इसके बजाय बदलें",
     "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
+  },
+  "subkeys_replace_title": {
+    "message": "एन्क्रिप्शन उपकुंजी बदलें",
+    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+  },
+  "subkeys_replaced_toast": {
+    "message": "उपकुंजी बदली गई",
+    "description": "Toast after a subkey was replaced by a new one."
+  },
+  "subkeys_replacing_label": {
+    "message": "इसे बदला जा रहा है",
+    "description": "Label above the subkey being replaced, on the Replace encryption subkey page."
   },
   "subkeys_retire_hint": {
     "message": "$algorithm$ …$id$ को बदली गई के रूप में चिह्नित करता है। इसे भेजे गए पुराने संदेश आप अब भी डिक्रिप्ट कर सकते हैं।",
@@ -3788,9 +3857,21 @@
     "message": "उपकुंजी निरस्त की गई",
     "description": "Toast after a subkey was revoked."
   },
-  "subkeys_share_update": {
-    "message": "लोगों को अपनी अपडेट की गई सार्वजनिक कुंजी भेजें।",
-    "description": "Second line of the toast after any subkey change."
+  "subkeys_share_body": {
+    "message": "आपने यह कुंजी बदली है। जिनके पास पुरानी कॉपी है वे यह बदलाव तब तक नहीं देखेंगे जब तक आप उन्हें यह नहीं भेजते।",
+    "description": "Body of the reminder to send people your updated public key."
+  },
+  "subkeys_share_dismiss": {
+    "message": "पहले ही साझा की",
+    "description": "Button that hides the share-your-update reminder without copying or downloading the key."
+  },
+  "subkeys_share_pill": {
+    "message": "अपडेट साझा करें",
+    "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_share_title": {
+    "message": "अपनी अपडेट की गई कुंजी भेजें",
+    "description": "Title of the reminder shown on your own key after you changed it, until you copy or download its public key."
   },
   "workspace_add_a_contact": {
     "message": "संपर्क जोड़ें"

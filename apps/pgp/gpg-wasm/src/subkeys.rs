@@ -1,5 +1,5 @@
 //! Subkey management on your own keys: add an encryption subkey, change a
-//! subkey's expiry, revoke one.
+//! subkey's expiry, revoke one, or change the whole key's expiry.
 //!
 //! Each export opens the sealed blob, applies one edit, and re-seals the
 //! result under the same credential in ONE call: the plaintext cert never
@@ -8,6 +8,7 @@
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use openpgp::cert::amalgamation::ValidAmalgamation;
 use openpgp::cert::SubkeyRevocationBuilder;
 use openpgp::crypto::KeyPair;
 use openpgp::packet::key::{SecretParts, SubordinateRole};
@@ -51,6 +52,15 @@ pub(crate) enum SubkeyEdit {
     Revoke {
         fingerprint: String,
         reason: RevokeReason,
+    },
+    /// The primary key's expiry. `with_subkeys` moves every subkey that
+    /// would otherwise stop it mattering (see `set_key_expiry`) to the
+    /// same date.
+    #[serde(rename_all = "camelCase")]
+    KeyExpiry {
+        expires_at: Option<u64>,
+        #[serde(default)]
+        with_subkeys: bool,
     },
 }
 
@@ -218,6 +228,56 @@ fn set_subkey_expiry(
     Ok(cert.insert_packets(sigs).str_err()?.0)
 }
 
+/// Change the primary key's expiry: a new direct-key signature and a new
+/// binding for every non-revoked User ID (Sequoia's primary
+/// `set_expiration_time`). Works on an expired key, since bringing one back
+/// is the point; refuses a revoked one.
+///
+/// With `with_subkeys`, every non-revoked subkey with its own expiry that is
+/// still alive, or that ran out no earlier than the key did (it expired
+/// WITH the key), gets the same date. A subkey left to expire before the
+/// key did stays expired, and one that never expires stays that way.
+fn set_key_expiry(
+    cert: Cert,
+    signer: &mut KeyPair,
+    expires_at: Option<SystemTime>,
+    with_subkeys: bool,
+    now: SystemTime,
+) -> Result<Cert, String> {
+    let (sigs, subkeys) = {
+        let vc = cert.with_policy(policy(), None).str_err()?;
+        if matches!(vc.revocation_status(), RevocationStatus::Revoked(_)) {
+            return Err("This key is revoked, so its expiry can't be changed".to_string());
+        }
+        let latest = vc.primary_key().binding_signature().signature_creation_time();
+        if latest.is_some_and(|t| t >= openpgp::types::Timestamp::now().into()) {
+            return Err("This key was just changed. Wait a moment and try again".to_string());
+        }
+        let old = vc.primary_key().key_expiration_time();
+        let subkeys: Vec<String> = if with_subkeys {
+            vc.keys()
+                .subkeys()
+                .filter(|ka| !matches!(ka.revocation_status(), RevocationStatus::Revoked(_)))
+                .filter_map(|ka| {
+                    let own = ka
+                        .binding_signature()
+                        .key_validity_period()
+                        .map(|p| ka.key().creation_time() + p)?;
+                    (own > now || old.is_some_and(|o| own >= o)).then(|| ka.key().fingerprint().to_hex())
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        (vc.primary_key().set_expiration_time(signer, expires_at).str_err()?, subkeys)
+    };
+    let mut cert = cert.insert_packets(sigs).str_err()?.0;
+    for fpr in subkeys {
+        cert = set_subkey_expiry(cert, signer, &fpr, expires_at)?;
+    }
+    Ok(cert)
+}
+
 /// Apply one edit as of `now`. Pure: no store, no seal.
 pub(crate) fn apply_subkey_edit(cert: Cert, edit: SubkeyEdit, now: SystemTime) -> Result<Cert, String> {
     let mut signer = primary_signer(&cert)?;
@@ -242,6 +302,10 @@ pub(crate) fn apply_subkey_edit(cert: Cert, edit: SubkeyEdit, now: SystemTime) -
             set_subkey_expiry(cert, &mut signer, &fingerprint, expires)
         }
         SubkeyEdit::Revoke { fingerprint, reason } => revoke_subkey(cert, &mut signer, &fingerprint, reason),
+        SubkeyEdit::KeyExpiry { expires_at, with_subkeys } => {
+            let expires = future_time(expires_at, now)?;
+            set_key_expiry(cert, &mut signer, expires, with_subkeys, now)
+        }
     }
 }
 

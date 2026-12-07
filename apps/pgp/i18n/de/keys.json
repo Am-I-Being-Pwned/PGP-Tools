@@ -351,5 +351,8 @@
   },
   "keys_check_revocation_needs_review": {
     "message": "Der Schlüssel von $name$ auf dem Schlüsselserver hat neue Namen oder Adressen. Prüfen Sie diese, bevor sie gespeichert werden."
+  },
+  "keys_banner_expired_own_extend": {
+    "message": "Verlängere ihn, um ihn weiter zu verwenden."
   }
 }

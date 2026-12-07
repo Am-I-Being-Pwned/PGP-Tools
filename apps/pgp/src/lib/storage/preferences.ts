@@ -82,6 +82,9 @@ export interface PgpPreferences {
   unlockKeysOnOpen: boolean;
   /** Own keys whose "Add post-quantum encryption" offer was dismissed. */
   postQuantumOfferDismissed: string[];
+  /** Own keys edited (subkeys, expiry) since their public key was last
+   *  copied or downloaded: they get a "share your update" reminder. */
+  unsharedKeyChanges: string[];
 }
 
 /** Shipped defaults. Stored blobs are partial overlays on these, so newer
@@ -109,6 +112,7 @@ export const DEFAULT_PREFERENCES: PgpPreferences = {
   defaultKeyId: null,
   unlockKeysOnOpen: false,
   postQuantumOfferDismissed: [],
+  unsharedKeyChanges: [],
 };
 
 // -- bootstrap vs settings split --
@@ -165,6 +169,7 @@ const AUTO_LOCK_MINUTES: readonly number[] = [
 
 /** Generous over `RECENT_RECIPIENTS_CAP`: only a bound, not the policy. */
 const MAX_RECENT_RECIPIENTS = 50;
+/** Bounds the per-key lists (dismissed offers, unshared changes). */
 export const MAX_DISMISSED_OFFERS = 200;
 
 /** An OpenPGP fingerprint/key id (hex) or OpenSSH `SHA256:` fingerprint. */
@@ -233,6 +238,13 @@ export function sanitizeSettings(
     o.postQuantumOfferDismissed.every(isKeyIdLike)
   ) {
     out.postQuantumOfferDismissed = [...o.postQuantumOfferDismissed];
+  }
+  if (
+    Array.isArray(o.unsharedKeyChanges) &&
+    o.unsharedKeyChanges.length <= MAX_DISMISSED_OFFERS &&
+    o.unsharedKeyChanges.every(isKeyIdLike)
+  ) {
+    out.unsharedKeyChanges = [...o.unsharedKeyChanges];
   }
   if (isLanguageTag(o.translationTargetLanguage)) {
     out.translationTargetLanguage = o.translationTargetLanguage;

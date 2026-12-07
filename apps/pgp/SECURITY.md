@@ -162,7 +162,8 @@ reads a live handle and **inserts nothing**; the re-sealed blob only
 ever enters KEY_STORE through a later unlock.
 
 Subkey edits (`subkeys.rs` `edit_key_with_password` / `edit_key_with_prf`:
-add an encryption subkey, change a subkey's expiry, revoke one) open the
+add an encryption subkey, change a subkey's expiry, revoke one, change
+the whole key's expiry) open the
 sealed blob, edit the cert and re-seal it under the same credential in one
 call, like generation: **they insert nothing**. The public cert and the
 new blob go back to JS; `replaceKeyMaterial` stores them only if the

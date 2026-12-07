@@ -452,6 +452,7 @@ export interface MessageArgs {
   "keys_banner_expired_contact": undefined;
   "keys_banner_expired_on": { date: string | number };
   "keys_banner_expired_own": undefined;
+  "keys_banner_expired_own_extend": undefined;
   "keys_banner_expired_title": { when: string | number };
   "keys_banner_expires_soon": undefined;
   "keys_banner_no_reason": undefined;
@@ -822,14 +823,24 @@ export interface MessageArgs {
   "subkeys_algo_hint_rsa": undefined;
   "subkeys_algorithm_label": undefined;
   "subkeys_expires_capped_hint": { date: string | number };
+  "subkeys_expires_change": undefined;
   "subkeys_expires_label": undefined;
   "subkeys_expires_never": undefined;
   "subkeys_expires_never_hint": { date: string | number };
   "subkeys_expires_on_date": undefined;
   "subkeys_expires_same_as_key": undefined;
+  "subkeys_expires_today": undefined;
   "subkeys_expiry_action": undefined;
   "subkeys_expiry_title": undefined;
   "subkeys_expiry_toast": undefined;
+  "subkeys_extend_key": undefined;
+  "subkeys_key_expiry_now": { date: string | number };
+  "subkeys_key_expiry_now_expired": { date: string | number };
+  "subkeys_key_expiry_now_never": undefined;
+  "subkeys_key_expiry_title": undefined;
+  "subkeys_key_expiry_toast": undefined;
+  "subkeys_key_expiry_with_subkeys": undefined;
+  "subkeys_key_expiry_with_subkeys_hint": undefined;
   "subkeys_last_encryption_body": undefined;
   "subkeys_last_encryption_title": undefined;
   "subkeys_menu_expiry": undefined;
@@ -848,14 +859,21 @@ export interface MessageArgs {
   "subkeys_reason_retired": undefined;
   "subkeys_reason_superseded": undefined;
   "subkeys_recommended": undefined;
+  "subkeys_replace_action": undefined;
   "subkeys_replace_instead": undefined;
+  "subkeys_replace_title": undefined;
+  "subkeys_replaced_toast": undefined;
+  "subkeys_replacing_label": undefined;
   "subkeys_retire_hint": { algorithm: string | number; id: string | number };
   "subkeys_retire_label": undefined;
   "subkeys_revoke_action": undefined;
   "subkeys_revoke_permanent": undefined;
   "subkeys_revoke_title": undefined;
   "subkeys_revoked_toast": undefined;
-  "subkeys_share_update": undefined;
+  "subkeys_share_body": undefined;
+  "subkeys_share_dismiss": undefined;
+  "subkeys_share_pill": undefined;
+  "subkeys_share_title": undefined;
   "workspace_add_a_contact": undefined;
   "workspace_age_message_note": undefined;
   "workspace_also_signed_by": { names: string | number };
@@ -1353,6 +1371,8 @@ export const PLACEHOLDER_ORDER: Readonly<Partial<Record<string, readonly string[
   "subkeys_expires_in_days_one": ["count"],
   "subkeys_expires_in_days_other": ["count"],
   "subkeys_expires_never_hint": ["date"],
+  "subkeys_key_expiry_now": ["date"],
+  "subkeys_key_expiry_now_expired": ["date"],
   "subkeys_retire_hint": ["algorithm","id"],
   "workspace_also_signed_by": ["names"],
   "workspace_char_count_one": ["count"],

@@ -595,5 +595,8 @@
   },
   "keys_check_revocation_needs_review": {
     "message": "キーサーバー上の $name$ の鍵に新しい名前またはアドレスがあります。保存する前に確認してください。"
+  },
+  "keys_banner_expired_own_extend": {
+    "message": "使い続けるには有効期限を延長してください。"
   }
 }

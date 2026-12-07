@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   daysUntilExpiry,
   isLiveEncryptionSubkey,
+  replacementAlgorithm,
   wantsPostQuantumSubkey,
 } from "~/components/keys/subkey-rules";
 import { expiryToUnix } from "~/components/keys/SubkeyExpiryField";
@@ -82,5 +83,16 @@ describe("expiryToUnix", () => {
     const picked = new Date(2028, 1, 10);
     const end = new Date(2028, 1, 10, 23, 59, 59);
     expect(expiryToUnix(picked)).toBe(Math.floor(end.getTime() / 1000));
+  });
+});
+
+describe("replacementAlgorithm", () => {
+  it("keeps the replaced subkey's family", () => {
+    expect(replacementAlgorithm({ algorithm: "ML-KEM-768+X25519" })).toBe(
+      "mlkem768",
+    );
+    expect(replacementAlgorithm({ algorithm: "RSA" })).toBe("rsa4096");
+    expect(replacementAlgorithm({ algorithm: "ECDH" })).toBe("p384");
+    expect(replacementAlgorithm({ algorithm: "X25519" })).toBe("p384");
   });
 });

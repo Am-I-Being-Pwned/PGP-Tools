@@ -172,8 +172,7 @@ describe("runSubkeyEdit (passkey)", () => {
     });
 
     const stored = persist.mock.calls[0]?.[0]?.protection;
-    if (stored.method !== "passkey")
-      throw new Error("expected a passkey seal");
+    if (stored.method !== "passkey") throw new Error("expected a passkey seal");
     expect(stored.credentialId).toBe("cred");
     expect(stored.storedSecret).not.toBe("b2xk");
     // The reopen uses the NEW stored secret.

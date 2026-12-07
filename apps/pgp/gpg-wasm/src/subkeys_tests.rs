@@ -591,3 +591,111 @@ fn prf_round_trip_revoke_and_expiry() {
     assert_eq!(back.keys().secret().count(), cert.keys().secret().count());
     assert_eq!(revocation_at(&back, &target, None), Some(ReasonForRevocation::KeyCompromised));
 }
+
+// ── whole-key expiry ─────────────────────────────────────────────────
+
+/// Whether the primary and every non-revoked subkey are alive at `t`.
+fn alive_at(cert: &Cert, t: SystemTime) -> (bool, Vec<bool>) {
+    let vc = cert.with_policy(policy(), Some(t)).unwrap();
+    let primary = vc.primary_key().alive().is_ok();
+    let subs = vc.keys().subkeys().revoked(false).map(|ka| ka.alive().is_ok()).collect();
+    (primary, subs)
+}
+
+fn primary_expiry(cert: &Cert) -> Option<SystemTime> {
+    cert.with_policy(policy(), None).unwrap().primary_key().key_expiration_time()
+}
+
+#[test]
+fn key_expiry_with_subkeys_extends_the_whole_key() {
+    let cert = backdated_cert(Some(10 * DAY));
+    let target = now() + 365 * DAY;
+    let json = format!(r#"{{"op":"keyExpiry","expiresAt":{},"withSubkeys":true}}"#, unix(target));
+    let edited = apply(&cert, &json).unwrap();
+    assert_eq!(primary_expiry(&edited), Some(target));
+    let (primary, subs) = alive_at(&edited, now() + 200 * DAY);
+    assert!(primary);
+    assert!(subs.iter().all(|a| *a), "every subkey moved with the key: {subs:?}");
+    // Not past the new date.
+    let (primary, _) = alive_at(&edited, target + DAY);
+    assert!(!primary);
+}
+
+#[test]
+fn key_expiry_brings_back_an_expired_key_and_its_subkeys() {
+    // Created three days ago, expired two days ago.
+    let cert = backdated_cert(Some(DAY));
+    assert!(!alive_at(&cert, now()).0);
+    let json = format!(r#"{{"op":"keyExpiry","expiresAt":{},"withSubkeys":true}}"#, unix(now() + 30 * DAY));
+    let edited = apply(&cert, &json).unwrap();
+    let (primary, subs) = alive_at(&edited, now() + DAY);
+    assert!(primary);
+    assert!(subs.iter().all(|a| *a), "{subs:?}");
+    // Still usable for encryption and signing under the policy.
+    let vc = edited.with_policy(policy(), None).unwrap();
+    assert!(vc.keys().alive().revoked(false).for_transport_encryption().next().is_some());
+    assert!(vc.keys().alive().revoked(false).for_signing().next().is_some());
+}
+
+#[test]
+fn key_expiry_alone_leaves_subkey_dates() {
+    let cert = backdated_cert(Some(10 * DAY));
+    let enc = encryption_fpr(&cert);
+    let before = key_expiry(&cert, &enc);
+    let json = format!(r#"{{"op":"keyExpiry","expiresAt":{}}}"#, unix(now() + 365 * DAY));
+    let edited = apply(&cert, &json).unwrap();
+    assert_eq!(primary_expiry(&edited), Some(now() + 365 * DAY));
+    assert_eq!(key_expiry(&edited, &enc), before);
+}
+
+#[test]
+fn key_expiry_never_clears_the_date() {
+    let cert = backdated_cert(Some(10 * DAY));
+    let edited = apply(&cert, r#"{"op":"keyExpiry","expiresAt":null,"withSubkeys":true}"#).unwrap();
+    assert_eq!(primary_expiry(&edited), None);
+    let (primary, subs) = alive_at(&edited, now() + 3650 * DAY);
+    assert!(primary);
+    assert!(subs.iter().all(|a| *a), "{subs:?}");
+}
+
+#[test]
+fn key_expiry_leaves_a_subkey_that_expired_before_the_key() {
+    let t = SystemTime::now() - 3 * DAY;
+    let (cert, _) = CertBuilder::new()
+        .add_userid("Old <old@example.com>")
+        .set_cipher_suite(CipherSuite::P384)
+        .set_creation_time(t)
+        .set_validity_period(None)
+        .add_subkey(
+            openpgp::types::KeyFlags::empty().set_transport_encryption(),
+            Some(DAY),
+            None,
+        )
+        .add_transport_encryption_subkey()
+        .generate()
+        .unwrap();
+    let json = format!(r#"{{"op":"keyExpiry","expiresAt":{},"withSubkeys":true}}"#, unix(now() + 365 * DAY));
+    let edited = apply(&cert, &json).unwrap();
+    let (primary, subs) = alive_at(&edited, now() + DAY);
+    assert!(primary);
+    // One retired by expiry before the key ever expired; one never expiring.
+    let mut subs = subs;
+    subs.sort();
+    assert_eq!(subs, vec![false, true]);
+}
+
+#[test]
+fn key_expiry_refuses_past_and_revoked() {
+    let cert = backdated_cert(Some(10 * DAY));
+    let past = format!(r#"{{"op":"keyExpiry","expiresAt":{}}}"#, unix(now() - DAY));
+    assert!(apply(&cert, &past).is_err());
+
+    let mut signer = cert.primary_key().key().clone().parts_into_secret().unwrap().into_keypair().unwrap();
+    let rev = cert
+        .revoke(&mut signer, ReasonForRevocation::KeyRetired, b"")
+        .unwrap();
+    let revoked = cert.insert_packets(rev).unwrap().0;
+    let json = format!(r#"{{"op":"keyExpiry","expiresAt":{}}}"#, unix(now() + 30 * DAY));
+    let err = apply(&revoked, &json).unwrap_err();
+    assert!(err.contains("revoked"), "{err}");
+}

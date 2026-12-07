@@ -33,3 +33,13 @@ export function wantsPostQuantumSubkey(rows: readonly Row[]): boolean {
   const live = rows.filter(isLiveEncryptionSubkey);
   return live.length > 0 && !live.some(isPostQuantum);
 }
+
+/** The new subkey's algorithm when replacing one: the same family, so a
+ *  replacement never quietly drops support for apps that used the old one. */
+export function replacementAlgorithm(
+  row: Pick<SubkeyDetail, "algorithm">,
+): "mlkem768" | "p384" | "rsa4096" {
+  if (isPostQuantum(row)) return "mlkem768";
+  if (row.algorithm.startsWith("RSA")) return "rsa4096";
+  return "p384";
+}

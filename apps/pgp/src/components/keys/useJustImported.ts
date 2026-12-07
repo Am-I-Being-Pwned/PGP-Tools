@@ -56,3 +56,12 @@ export function useJustImported(
 
   return [ref, active ? "just-imported" : undefined];
 }
+
+/** The same scroll-into-view for a row an edit just changed, with a ring
+ *  drawn inside the row: rows sit in a clipping `BlockStack`. */
+export function useJustChanged(
+  active?: boolean,
+): [React.RefObject<HTMLDivElement | null>, string | undefined] {
+  const [ref, cls] = useJustImported(active);
+  return [ref, cls && "just-changed"];
+}

@@ -2204,6 +2204,9 @@
   "keys_banner_expired_own": {
     "message": "Générez ou importez une clé plus récente."
   },
+  "keys_banner_expired_own_extend": {
+    "message": "Prolongez-la pour continuer à l'utiliser."
+  },
   "keys_banner_expired_title": {
     "message": "Cette clé a expiré $when$",
     "placeholders": {
@@ -4164,6 +4167,10 @@
       }
     }
   },
+  "subkeys_expires_change": {
+    "message": "Modifier",
+    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
+  },
   "subkeys_expires_in_days_one": {
     "message": "Expire dans $count$ jour",
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
@@ -4207,6 +4214,10 @@
     "message": "Comme la clé",
     "description": "Button that sets the subkey's expiry to the primary key's expiry date."
   },
+  "subkeys_expires_today": {
+    "message": "Expire aujourd'hui",
+    "description": "Pill on a subkey row that expires later today."
+  },
   "subkeys_expiry_action": {
     "message": "Enregistrer l'expiration",
     "description": "Primary button on the Change subkey expiry page."
@@ -4218,6 +4229,48 @@
   "subkeys_expiry_toast": {
     "message": "Expiration de la sous-clé modifiée",
     "description": "Toast after a subkey's expiry was changed."
+  },
+  "subkeys_extend_key": {
+    "message": "Prolonger la clé",
+    "description": "Button inside the expired / expiring-soon warning on your own key: opens the page to change the key's expiry."
+  },
+  "subkeys_key_expiry_now": {
+    "message": "Expire actuellement le $date$.",
+    "description": "Line at the top of the Change key expiry page. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_expired": {
+    "message": "Expirée le $date$. Choisissez une nouvelle date pour la réutiliser.",
+    "description": "Line at the top of the Change key expiry page when the key has already expired. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_never": {
+    "message": "N'expire actuellement jamais.",
+    "description": "Line at the top of the Change key expiry page when the key has no expiry date."
+  },
+  "subkeys_key_expiry_title": {
+    "message": "Modifier l'expiration de la clé",
+    "description": "Title of the page that changes when your whole key expires."
+  },
+  "subkeys_key_expiry_toast": {
+    "message": "Expiration de la clé modifiée",
+    "description": "Toast after the key's expiry date was changed."
+  },
+  "subkeys_key_expiry_with_subkeys": {
+    "message": "Déplacer aussi les sous-clés",
+    "description": "Switch on the Change key expiry page: give the subkeys the same new date."
+  },
+  "subkeys_key_expiry_with_subkeys_hint": {
+    "message": "Les sous-clés qui expirent avec la clé reçoivent la même date. Celles qui ont expiré plus tôt d'elles-mêmes restent expirées.",
+    "description": "Hint under the switch that also moves subkeys to the key's new expiry date."
   },
   "subkeys_last_encryption_body": {
     "message": "Une fois révoquée, personne ne pourra plus chiffrer pour cette clé. Ajoutez d'abord une nouvelle sous-clé de chiffrement, ou remplacez plutôt celle-ci.",
@@ -4291,9 +4344,25 @@
     "message": "Recommandé",
     "description": "Tag on the recommended algorithm."
   },
+  "subkeys_replace_action": {
+    "message": "Remplacer la sous-clé",
+    "description": "Primary button on the Replace encryption subkey page."
+  },
   "subkeys_replace_instead": {
     "message": "Remplacer plutôt",
     "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
+  },
+  "subkeys_replace_title": {
+    "message": "Remplacer la sous-clé de chiffrement",
+    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+  },
+  "subkeys_replaced_toast": {
+    "message": "Sous-clé remplacée",
+    "description": "Toast after a subkey was replaced by a new one."
+  },
+  "subkeys_replacing_label": {
+    "message": "À remplacer",
+    "description": "Label above the subkey being replaced, on the Replace encryption subkey page."
   },
   "subkeys_retire_hint": {
     "message": "Marque $algorithm$ …$id$ comme remplacée. Vous pouvez toujours déchiffrer les anciens messages qui lui ont été envoyés.",
@@ -4327,9 +4396,21 @@
     "message": "Sous-clé révoquée",
     "description": "Toast after a subkey was revoked."
   },
-  "subkeys_share_update": {
-    "message": "Envoyez votre clé publique mise à jour à vos contacts.",
-    "description": "Second line of the toast after any subkey change."
+  "subkeys_share_body": {
+    "message": "Vous avez modifié cette clé. Quiconque a l'ancienne copie ne verra pas le changement tant que vous ne lui enverrez pas celle-ci.",
+    "description": "Body of the reminder to send people your updated public key."
+  },
+  "subkeys_share_dismiss": {
+    "message": "Déjà partagée",
+    "description": "Button that hides the share-your-update reminder without copying or downloading the key."
+  },
+  "subkeys_share_pill": {
+    "message": "Partager la mise à jour",
+    "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_share_title": {
+    "message": "Envoyez votre clé mise à jour",
+    "description": "Title of the reminder shown on your own key after you changed it, until you copy or download its public key."
   },
   "workspace_add_a_contact": {
     "message": "Ajouter un contact"

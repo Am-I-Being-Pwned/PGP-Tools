@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { ChevronDownIcon } from "lucide-react";
 
 import {
   Block,
   BlockLabel,
   BlockStack,
   Calendar,
+  cn,
   Segmented,
 } from "@amibeingpwned/ui";
 
@@ -34,17 +36,22 @@ export function expiryToUnix(expiry: SubkeyExpiry): number | null {
 /**
  * "On a date" or "Never". A subkey can't outlive its primary key, so with a
  * primary expiry the calendar stops there and "Same as the key" picks it.
+ * The calendar folds under the date row unless `defaultOpen`: it would
+ * otherwise push everything after it below the fold.
  */
 export function SubkeyExpiryField({
   value,
   onChange,
   keyExpiresAt,
+  defaultOpen = false,
 }: {
   value: SubkeyExpiry;
   onChange: (next: SubkeyExpiry) => void;
   /** The primary key's expiry, ms; null or absent never expires. */
   keyExpiresAt?: number | null;
+  defaultOpen?: boolean;
 }) {
+  const [open, setOpen] = useState(defaultOpen);
   const start = tomorrow();
   const keyEnd = keyExpiresAt ? new Date(keyExpiresAt) : null;
   const end =
@@ -74,24 +81,6 @@ export function SubkeyExpiryField({
       />
       {value !== null && (
         <BlockStack>
-          <Block className="px-1 py-2">
-            <Calendar
-              mode="single"
-              captionLayout="dropdown"
-              required
-              selected={value}
-              onSelect={(d: Date | undefined) => {
-                if (!d) return;
-                setLastDate(d);
-                onChange(d);
-              }}
-              disabled={{ before: start, after: end }}
-              defaultMonth={value}
-              startMonth={start}
-              endMonth={end}
-              className="mx-auto"
-            />
-          </Block>
           <Block className="flex items-center gap-2 px-3.5 py-2.5">
             <span className="flex-1 text-xs font-medium">
               {t("keygen_expires_on", { date: formatDate(value) })}
@@ -108,7 +97,41 @@ export function SubkeyExpiryField({
                 {t("subkeys_expires_same_as_key")}
               </button>
             )}
+            <button
+              type="button"
+              aria-expanded={open}
+              className="bg-secondary text-muted-foreground hover:text-foreground flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors"
+              onClick={() => setOpen((v) => !v)}
+            >
+              {t("subkeys_expires_change")}
+              <ChevronDownIcon
+                className={cn(
+                  "h-3.5 w-3.5 transition-transform",
+                  open && "rotate-180",
+                )}
+              />
+            </button>
           </Block>
+          {open && (
+            <Block className="px-1 py-2">
+              <Calendar
+                mode="single"
+                captionLayout="dropdown"
+                required
+                selected={value}
+                onSelect={(d: Date | undefined) => {
+                  if (!d) return;
+                  setLastDate(d);
+                  onChange(d);
+                }}
+                disabled={{ before: start, after: end }}
+                defaultMonth={value}
+                startMonth={start}
+                endMonth={end}
+                className="mx-auto"
+              />
+            </Block>
+          )}
         </BlockStack>
       )}
       {keyEnd && (

@@ -2204,6 +2204,9 @@
   "keys_banner_expired_own": {
     "message": "请生成或导入更新的密钥。"
   },
+  "keys_banner_expired_own_extend": {
+    "message": "延长有效期即可继续使用。"
+  },
   "keys_banner_expired_title": {
     "message": "此密钥已于$when$过期",
     "placeholders": {
@@ -4164,6 +4167,10 @@
       }
     }
   },
+  "subkeys_expires_change": {
+    "message": "更改",
+    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
+  },
   "subkeys_expires_in_days_one": {
     "message": "$count$ 天后过期",
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
@@ -4207,6 +4214,10 @@
     "message": "与密钥相同",
     "description": "Button that sets the subkey's expiry to the primary key's expiry date."
   },
+  "subkeys_expires_today": {
+    "message": "今天过期",
+    "description": "Pill on a subkey row that expires later today."
+  },
   "subkeys_expiry_action": {
     "message": "保存过期时间",
     "description": "Primary button on the Change subkey expiry page."
@@ -4218,6 +4229,48 @@
   "subkeys_expiry_toast": {
     "message": "已更改子密钥过期时间",
     "description": "Toast after a subkey's expiry was changed."
+  },
+  "subkeys_extend_key": {
+    "message": "延长密钥",
+    "description": "Button inside the expired / expiring-soon warning on your own key: opens the page to change the key's expiry."
+  },
+  "subkeys_key_expiry_now": {
+    "message": "当前将于 $date$ 过期。",
+    "description": "Line at the top of the Change key expiry page. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_expired": {
+    "message": "已于 $date$ 过期。选择新的日期即可重新使用。",
+    "description": "Line at the top of the Change key expiry page when the key has already expired. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_never": {
+    "message": "当前永不过期。",
+    "description": "Line at the top of the Change key expiry page when the key has no expiry date."
+  },
+  "subkeys_key_expiry_title": {
+    "message": "更改密钥有效期",
+    "description": "Title of the page that changes when your whole key expires."
+  },
+  "subkeys_key_expiry_toast": {
+    "message": "已更改密钥有效期",
+    "description": "Toast after the key's expiry date was changed."
+  },
+  "subkeys_key_expiry_with_subkeys": {
+    "message": "子密钥一并调整",
+    "description": "Switch on the Change key expiry page: give the subkeys the same new date."
+  },
+  "subkeys_key_expiry_with_subkeys_hint": {
+    "message": "与密钥同时过期的子密钥将使用相同日期。之前已自行过期的子密钥保持过期。",
+    "description": "Hint under the switch that also moves subkeys to the key's new expiry date."
   },
   "subkeys_last_encryption_body": {
     "message": "吊销后，任何人都无法再加密给此密钥。请先添加新的加密子密钥，或改为替换此子密钥。",
@@ -4291,9 +4344,25 @@
     "message": "推荐",
     "description": "Tag on the recommended algorithm."
   },
+  "subkeys_replace_action": {
+    "message": "替换子密钥",
+    "description": "Primary button on the Replace encryption subkey page."
+  },
   "subkeys_replace_instead": {
     "message": "改为替换",
     "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
+  },
+  "subkeys_replace_title": {
+    "message": "替换加密子密钥",
+    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+  },
+  "subkeys_replaced_toast": {
+    "message": "已替换子密钥",
+    "description": "Toast after a subkey was replaced by a new one."
+  },
+  "subkeys_replacing_label": {
+    "message": "将被替换",
+    "description": "Label above the subkey being replaced, on the Replace encryption subkey page."
   },
   "subkeys_retire_hint": {
     "message": "将 $algorithm$ …$id$ 标记为已替换。你仍可解密之前发给它的消息。",
@@ -4327,9 +4396,21 @@
     "message": "已吊销子密钥",
     "description": "Toast after a subkey was revoked."
   },
-  "subkeys_share_update": {
-    "message": "请将更新后的公钥发送给他人。",
-    "description": "Second line of the toast after any subkey change."
+  "subkeys_share_body": {
+    "message": "你更改了此密钥。持有旧副本的人在你发送此副本之前看不到更改。",
+    "description": "Body of the reminder to send people your updated public key."
+  },
+  "subkeys_share_dismiss": {
+    "message": "已分享",
+    "description": "Button that hides the share-your-update reminder without copying or downloading the key."
+  },
+  "subkeys_share_pill": {
+    "message": "分享更新",
+    "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_share_title": {
+    "message": "发送更新后的密钥",
+    "description": "Title of the reminder shown on your own key after you changed it, until you copy or download its public key."
   },
   "workspace_add_a_contact": {
     "message": "添加联系人"

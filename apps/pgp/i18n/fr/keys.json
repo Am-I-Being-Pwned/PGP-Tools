@@ -595,5 +595,8 @@
   },
   "keys_check_revocation_needs_review": {
     "message": "La clé de $name$ sur le serveur de clés a de nouveaux noms ou adresses. Vérifiez-les avant leur enregistrement."
+  },
+  "keys_banner_expired_own_extend": {
+    "message": "Prolongez-la pour continuer à l'utiliser."
   }
 }

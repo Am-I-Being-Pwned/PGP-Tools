@@ -1,36 +1,43 @@
 import { useEffect, useState } from "react";
-import { TriangleAlertIcon } from "lucide-react";
+import { LoaderIcon, TriangleAlertIcon } from "lucide-react";
 
 import {
-  Block,
   BlockLabel,
   BlockStack,
   cn,
   Input,
   Segmented,
+  SwitchRow,
 } from "@amibeingpwned/ui";
 
 import { SubPage } from "~/components/shared/SubPage";
-import { useCopyToClipboard, useKeyring, useVault } from "~/hooks";
+import { useKeyring, useVault } from "~/hooks";
 import { t } from "~/lib/i18n";
+import { formatDate } from "~/lib/i18n/format";
+import { markKeyChanged } from "~/lib/keys/share-reminder";
 import { runSubkeyEdit, type SubkeyEdit } from "~/lib/keys/subkey-edit";
 import type { KeyInfo, SubkeyDetail } from "~/lib/pgp/types";
 import { parseKey, parseKeyDetails } from "~/lib/pgp/wasm";
 import { replaceKeyMaterial } from "~/lib/storage/keyring";
 import { toast } from "~/lib/toast";
 import { formatAlgorithm } from "~/lib/utils/formatting";
-import { fingerprintLines } from "./fingerprint-lines";
-import { isLiveEncryptionSubkey } from "./subkey-rules";
+import { SubkeyRow } from "./KeyPreviewBody";
+import { isLiveEncryptionSubkey, replacementAlgorithm } from "./subkey-rules";
 import {
   expiryToUnix,
   SubkeyExpiryField,
+  tomorrow,
   type SubkeyExpiry,
 } from "./SubkeyExpiryField";
 
 export type SubkeyEditMode =
-  | { kind: "add"; retire?: string }
+  | { kind: "add" }
+  /** Add a subkey of the same family and retire this one as superseded. */
+  | { kind: "replace"; fingerprint: string }
   | { kind: "expiry"; fingerprint: string }
-  | { kind: "revoke"; fingerprint: string };
+  | { kind: "revoke"; fingerprint: string }
+  /** The whole key's expiry, optionally moving its subkeys along. */
+  | { kind: "key-expiry" };
 
 type NewAlgorithm = Extract<SubkeyEdit, { op: "add" }>["algorithm"];
 type RevokeReason = Extract<SubkeyEdit, { op: "revoke" }>["reason"];
@@ -61,33 +68,118 @@ const REASON_HINT = {
   compromised: "subkeys_reason_hint_compromised",
 } as const satisfies Record<RevokeReason, string>;
 
-/** Add, change expiry, or revoke: one page, since all three end in the
- *  same credential prompt and re-seal. */
+const COPY = {
+  add: {
+    title: "subkeys_add_title",
+    action: "subkeys_add_action",
+    toast: "subkeys_added_toast",
+  },
+  replace: {
+    title: "subkeys_replace_title",
+    action: "subkeys_replace_action",
+    toast: "subkeys_replaced_toast",
+  },
+  expiry: {
+    title: "subkeys_expiry_title",
+    action: "subkeys_expiry_action",
+    toast: "subkeys_expiry_toast",
+  },
+  revoke: {
+    title: "subkeys_revoke_title",
+    action: "subkeys_revoke_action",
+    toast: "subkeys_revoked_toast",
+  },
+  "key-expiry": {
+    title: "subkeys_key_expiry_title",
+    action: "subkeys_expiry_action",
+    toast: "subkeys_key_expiry_toast",
+  },
+} as const satisfies Record<
+  SubkeyEditMode["kind"],
+  { title: string; action: string; toast: string }
+>;
+
+const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+
+/** Where "Change expiry" starts: the subkey's own date while it's still
+ *  ahead, otherwise a year out (capped at the key's own expiry), since an
+ *  expired subkey is opened to bring it back. */
+function initialExpiry(
+  row: SubkeyDetail,
+  keyExpiresAt: number | null,
+  now: number,
+): SubkeyExpiry {
+  if (row.expiresAt === null) return null;
+  if (row.expiresAt > now) return new Date(row.expiresAt);
+  const inAYear = tomorrow(now);
+  inAYear.setFullYear(inAYear.getFullYear() + 1);
+  return keyExpiresAt && keyExpiresAt < inAYear.getTime()
+    ? new Date(keyExpiresAt)
+    : inAYear;
+}
+
+/** Where "Change key expiry" starts: two years from today, the keygen
+ *  default, unless the key already runs longer than that. */
+function initialKeyExpiry(
+  keyExpiresAt: number | null,
+  now: number,
+): SubkeyExpiry {
+  if (keyExpiresAt === null) return null;
+  const inTwoYears = tomorrow(now);
+  inTwoYears.setFullYear(inTwoYears.getFullYear() + 2);
+  return keyExpiresAt > inTwoYears.getTime()
+    ? new Date(keyExpiresAt)
+    : inTwoYears;
+}
+
+/** Rows that are new, or whose status or expiry differs, after an edit. */
+function changedRows(
+  before: readonly SubkeyDetail[],
+  after: readonly SubkeyDetail[],
+): string[] {
+  const old = new Map(before.map((r) => [r.fingerprint, r]));
+  return after
+    .filter((r) => {
+      const was = old.get(r.fingerprint);
+      return was?.status !== r.status || was.expiresAt !== r.expiresAt;
+    })
+    .map((r) => r.fingerprint);
+}
+
+/** Add, replace, change expiry, revoke, or change the key's own expiry:
+ *  one page, since all of them end in the same credential prompt and
+ *  re-seal. */
 export function SubkeyEditPage({
   keyId,
   mode: initialMode,
   onClose,
+  onDone,
 }: {
   keyId: string;
   mode: SubkeyEditMode;
   onClose: () => void;
+  /** After the edit is stored: the fingerprints it changed. */
+  onDone?: (changed: string[]) => void;
 }) {
   const { keys } = useKeyring();
   const { session } = useVault();
-  const { copy } = useCopyToClipboard();
   const blob = keys.find((k) => k.keyId === keyId);
   const armored = blob?.publicKeyArmored;
 
   const [mode, setMode] = useState(initialMode);
   const [info, setInfo] = useState<KeyInfo | null>(null);
-  const [rows, setRows] = useState<SubkeyDetail[] | null>(null);
-  const [algorithm, setAlgorithm] = useState<NewAlgorithm>("mlkem768");
+  // Every component key, the primary included; `rows` are the subkeys.
+  const [allRows, setAllRows] = useState<SubkeyDetail[] | null>(null);
+  const rows = allRows?.filter((r) => !r.isPrimary) ?? null;
+  // Unset until the user picks: the defaults depend on the parsed key.
+  const [picked, setPicked] = useState<NewAlgorithm | undefined>();
   const [expiry, setExpiry] = useState<SubkeyExpiry | undefined>();
-  const [retire, setRetire] = useState(
-    initialMode.kind === "add" ? initialMode.retire : undefined,
-  );
+  const [retireOnly, setRetireOnly] = useState(false);
+  const [withSubkeys, setWithSubkeys] = useState(true);
   const [reason, setReason] = useState<RevokeReason>("superseded");
   const [password, setPassword] = useState("");
+  // Captured once: the page is short-lived, and render must stay pure.
+  const [now] = useState(() => Date.now());
 
   useEffect(() => {
     if (!armored) return;
@@ -96,7 +188,7 @@ export function SubkeyEditPage({
       ([i, d]) => {
         if (cancelled) return;
         setInfo(i);
-        setRows(d.keys.filter((r) => !r.isPrimary));
+        setAllRows(d.keys);
       },
     );
     return () => {
@@ -105,36 +197,62 @@ export function SubkeyEditPage({
   }, [armored]);
 
   const target =
-    mode.kind === "add"
+    mode.kind === "add" || mode.kind === "key-expiry"
       ? undefined
       : rows?.find((r) => r.fingerprint === mode.fingerprint);
+  // Subkeys with their own date, which "Move subkeys too" would carry.
+  const datedSubkeys =
+    rows?.filter((r) => r.status !== "revoked" && r.expiresAt !== null) ?? [];
   const liveEncryption = rows?.filter(isLiveEncryptionSubkey) ?? [];
-  // A key with one encryption subkey offers to retire it; with several,
-  // retiring goes through each row's own Replace.
-  const retireCandidate =
-    mode.kind === "add"
-      ? (liveEncryption.find((r) => r.fingerprint === retire) ??
-        (liveEncryption.length === 1 ? liveEncryption[0] : undefined))
+  // Adding beside a key's only encryption subkey offers to retire it; with
+  // several, retiring goes through each row's own Replace.
+  const onlyEncryption =
+    mode.kind === "add" && liveEncryption.length === 1
+      ? liveEncryption[0]
       : undefined;
   const lastEncryption =
     mode.kind === "revoke" &&
     liveEncryption.length === 1 &&
     liveEncryption[0].fingerprint === mode.fingerprint;
 
+  const algorithm: NewAlgorithm =
+    picked ??
+    (mode.kind === "replace" && target
+      ? replacementAlgorithm(target)
+      : "mlkem768");
+
   const keyExpiresAt = info?.expiresAt ?? null;
   const expiryValue: SubkeyExpiry =
     expiry !== undefined
       ? expiry
       : mode.kind === "expiry" && target
-        ? target.expiresAt
-          ? new Date(target.expiresAt)
-          : null
-        : keyExpiresAt
-          ? new Date(keyExpiresAt)
-          : null;
+        ? initialExpiry(target, keyExpiresAt, now)
+        : mode.kind === "key-expiry"
+          ? initialKeyExpiry(keyExpiresAt, now)
+          : keyExpiresAt
+            ? new Date(keyExpiresAt)
+            : null;
+  // Saving the date it already has would only add a signature.
+  const isSameExpiry = (current: number | null) =>
+    expiryValue === null
+      ? current === null
+      : current !== null && sameDay(expiryValue, new Date(current));
+  const expiryUnchanged =
+    (mode.kind === "expiry" &&
+      !!target &&
+      target.status === "active" &&
+      isSameExpiry(target.expiresAt)) ||
+    (mode.kind === "key-expiry" &&
+      !!info &&
+      (info.expiresAt === null || info.expiresAt > now) &&
+      isSameExpiry(info.expiresAt));
 
   const isPassword = blob?.protection.method === "password";
-  const ready = !!blob && !!info && !!rows && (mode.kind === "add" || !!target);
+  const ready =
+    !!blob &&
+    !!info &&
+    !!rows &&
+    (mode.kind === "add" || mode.kind === "key-expiry" || !!target);
 
   const edit = (): SubkeyEdit => {
     switch (mode.kind) {
@@ -143,7 +261,16 @@ export function SubkeyEditPage({
           op: "add",
           algorithm,
           expiresAt: expiryToUnix(expiryValue),
-          ...(retire && retireCandidate ? { retire } : {}),
+          ...(retireOnly && onlyEncryption
+            ? { retire: onlyEncryption.fingerprint }
+            : {}),
+        };
+      case "replace":
+        return {
+          op: "add",
+          algorithm,
+          expiresAt: expiryToUnix(expiryValue),
+          retire: mode.fingerprint,
         };
       case "expiry":
         return {
@@ -153,6 +280,12 @@ export function SubkeyEditPage({
         };
       case "revoke":
         return { op: "revoke", fingerprint: mode.fingerprint, reason };
+      case "key-expiry":
+        return {
+          op: "keyExpiry",
+          expiresAt: expiryToUnix(expiryValue),
+          withSubkeys: withSubkeys && datedSubkeys.length > 0,
+        };
     }
   };
 
@@ -174,231 +307,246 @@ export function SubkeyEditPage({
       },
     );
     setPassword("");
-    toast.success(
-      mode.kind === "add"
-        ? t("subkeys_added_toast")
-        : mode.kind === "expiry"
-          ? t("subkeys_expiry_toast")
-          : t("subkeys_revoked_toast"),
-      {
-        id: "subkey-edited",
-        description: t("subkeys_share_update"),
-        action: {
-          label: t("keys_copy_public_key"),
-          onClick: () => void copy(updated, { label: t("common_public_key") }),
-        },
-      },
-    );
+    markKeyChanged(blob.keyId);
+    // The details page now carries a lasting "send your update" reminder.
+    toast.success(t(COPY[mode.kind].toast), { id: "subkey-edited" });
+    if (onDone && allRows) {
+      // Display only: a parse failure just means no highlight.
+      const after = await parseKeyDetails(updated).catch(() => null);
+      if (after) onDone(changedRows(allRows, after.keys));
+    }
   };
-
-  const title =
-    mode.kind === "add"
-      ? t("subkeys_add_title")
-      : mode.kind === "expiry"
-        ? t("subkeys_expiry_title")
-        : t("subkeys_revoke_title");
-  const actionText =
-    mode.kind === "add"
-      ? t("subkeys_add_action")
-      : mode.kind === "expiry"
-        ? t("subkeys_expiry_action")
-        : t("subkeys_revoke_action");
 
   return (
     <SubPage
-      title={title}
+      title={t(COPY[mode.kind].title)}
       onClose={onClose}
       actions={[
         {
           type: mode.kind === "revoke" ? "destructive" : "primary",
-          text: actionText,
+          text: t(COPY[mode.kind].action),
           busyText: t("shared_saving"),
-          disabled: !ready || (isPassword && !password),
+          disabled:
+            !ready || expiryUnchanged || (isPassword && password.length === 0),
           onClick: submit,
           closeOnSuccess: true,
         },
         { type: "outline", text: t("common_cancel") },
       ]}
     >
-      {(api) => (
-        <div className="space-y-4">
-          {target && <SubkeySummary row={target} />}
-
-          {mode.kind === "add" && (
-            <div className="space-y-1.5">
-              <BlockLabel>{t("subkeys_algorithm_label")}</BlockLabel>
-              <BlockStack
-                role="radiogroup"
-                aria-label={t("subkeys_algorithm_label")}
-              >
-                {ALGORITHMS.map((a) => (
-                  <Block key={a.value} className="p-0">
-                    <label className="flex cursor-pointer items-start gap-3 px-3.5 py-2.5">
-                      <input
-                        type="radio"
-                        name="subkey-algorithm"
-                        className="accent-good mt-0.5"
-                        checked={algorithm === a.value}
-                        onChange={() => setAlgorithm(a.value)}
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-1.5 text-xs font-medium">
-                          {a.name}
-                          {a.value === "mlkem768" && (
-                            <span className="text-good bg-good/10 rounded px-1.5 py-px text-[10px] font-medium">
-                              {t("subkeys_recommended")}
-                            </span>
-                          )}
-                        </span>
-                        <span className="text-muted-foreground mt-0.5 block text-[11px]">
-                          {t(a.hint)}
-                        </span>
-                      </span>
-                    </label>
-                  </Block>
-                ))}
-              </BlockStack>
-            </div>
-          )}
-
-          {(mode.kind === "add" || mode.kind === "expiry") && info && (
-            <SubkeyExpiryField
-              value={expiryValue}
-              onChange={setExpiry}
-              keyExpiresAt={keyExpiresAt}
-            />
-          )}
-
-          {retireCandidate && (
-            <BlockStack>
-              <Block className="p-0">
-                <label className="flex cursor-pointer items-center gap-3 px-3.5 py-2.5">
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-medium">
-                      {t("subkeys_retire_label")}
-                    </span>
-                    <span className="text-muted-foreground mt-0.5 block text-[11px]">
-                      {t("subkeys_retire_hint", {
-                        algorithm: formatAlgorithm(retireCandidate.algorithm),
-                        id: retireCandidate.fingerprint.slice(-4),
-                      })}
-                    </span>
-                  </span>
-                  <input
-                    type="checkbox"
-                    className="accent-good h-4 w-4"
-                    checked={retire === retireCandidate.fingerprint}
-                    onChange={(e) =>
-                      setRetire(
-                        e.target.checked
-                          ? retireCandidate.fingerprint
-                          : undefined,
-                      )
-                    }
-                  />
-                </label>
-              </Block>
-            </BlockStack>
-          )}
-
-          {mode.kind === "revoke" && (
-            <>
+      {(api) =>
+        !ready ? (
+          <div className="flex flex-1 items-center justify-center py-10">
+            <LoaderIcon className="text-muted-foreground h-5 w-5 animate-spin" />
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {target && (
               <div className="space-y-1.5">
-                <BlockLabel>{t("subkeys_reason_label")}</BlockLabel>
-                <Segmented
-                  fill
-                  activation="manual"
-                  ariaLabel={t("subkeys_reason_label")}
-                  value={reason}
-                  onValueChange={setReason}
-                  options={[
-                    {
-                      value: "superseded",
-                      label: t("subkeys_reason_superseded"),
-                    },
-                    {
-                      value: "compromised",
-                      label: t("subkeys_reason_compromised"),
-                    },
-                    { value: "retired", label: t("subkeys_reason_retired") },
-                  ]}
-                />
-                <p className="text-muted-foreground px-1 text-[11px]">
-                  {t(REASON_HINT[reason])}
-                </p>
+                {mode.kind === "replace" && (
+                  <BlockLabel>{t("subkeys_replacing_label")}</BlockLabel>
+                )}
+                <BlockStack>
+                  <SubkeyRow row={target} />
+                </BlockStack>
+                {mode.kind === "replace" && (
+                  <p className="text-muted-foreground px-1 text-[11px]">
+                    {t("subkeys_retire_hint", {
+                      algorithm: formatAlgorithm(target.algorithm),
+                      id: target.fingerprint.slice(-4),
+                    })}
+                  </p>
+                )}
               </div>
-              {lastEncryption && (
-                <div
-                  className="bg-warn/10 flex gap-2.5 rounded-xl px-3.5 py-3"
-                  role="note"
-                >
-                  <TriangleAlertIcon className="text-warn mt-0.5 h-4 w-4 shrink-0" />
-                  <div className="space-y-1">
-                    <p className="text-warn text-xs font-medium">
-                      {t("subkeys_last_encryption_title")}
-                    </p>
-                    <p className="text-muted-foreground text-[11px]">
-                      {t("subkeys_last_encryption_body")}
-                    </p>
-                    <button
-                      type="button"
-                      className="text-foreground text-xs font-medium underline underline-offset-2"
-                      onClick={() => {
-                        setRetire(mode.fingerprint);
-                        setMode({ kind: "add", retire: mode.fingerprint });
-                      }}
-                    >
-                      {t("subkeys_replace_instead")}
-                    </button>
-                  </div>
-                </div>
-              )}
-              <p className="bg-card text-muted-foreground rounded-xl px-3.5 py-3 text-[11px]">
-                {t("subkeys_revoke_permanent")}
-              </p>
-            </>
-          )}
+            )}
 
-          {isPassword ? (
-            <div className="space-y-1.5">
-              <BlockLabel>{t("subkeys_password_label")}</BlockLabel>
-              <Input
-                type="password"
-                autoComplete="current-password"
-                placeholder={t("keygen_key_password_placeholder")}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key !== "Enter") return;
-                  e.preventDefault();
-                  api.runAction(0);
-                }}
+            {(mode.kind === "add" || mode.kind === "replace") && (
+              <AlgorithmPicker value={algorithm} onChange={setPicked} />
+            )}
+
+            {mode.kind === "key-expiry" && (
+              <p className="text-muted-foreground px-1 text-[11px]">
+                {keyExpiresAt === null
+                  ? t("subkeys_key_expiry_now_never")
+                  : keyExpiresAt < now
+                    ? t("subkeys_key_expiry_now_expired", {
+                        date: formatDate(keyExpiresAt),
+                      })
+                    : t("subkeys_key_expiry_now", {
+                        date: formatDate(keyExpiresAt),
+                      })}
+              </p>
+            )}
+
+            {mode.kind !== "revoke" && (
+              <SubkeyExpiryField
+                value={expiryValue}
+                onChange={setExpiry}
+                // The key's own date is the cap for a subkey, not for itself.
+                keyExpiresAt={mode.kind === "key-expiry" ? null : keyExpiresAt}
+                defaultOpen={mode.kind === "expiry"}
               />
-            </div>
-          ) : (
-            <p className="text-muted-foreground px-1 text-[11px]">
-              {t("subkeys_passkey_hint")}
-            </p>
-          )}
-        </div>
-      )}
+            )}
+
+            {mode.kind === "key-expiry" && datedSubkeys.length > 0 && (
+              <SwitchRow
+                title={t("subkeys_key_expiry_with_subkeys")}
+                description={t("subkeys_key_expiry_with_subkeys_hint")}
+                checked={withSubkeys}
+                onCheckedChange={setWithSubkeys}
+              />
+            )}
+
+            {onlyEncryption && (
+              <SwitchRow
+                title={t("subkeys_retire_label")}
+                description={t("subkeys_retire_hint", {
+                  algorithm: formatAlgorithm(onlyEncryption.algorithm),
+                  id: onlyEncryption.fingerprint.slice(-4),
+                })}
+                checked={retireOnly}
+                onCheckedChange={setRetireOnly}
+              />
+            )}
+
+            {mode.kind === "revoke" && (
+              <>
+                <div className="space-y-1.5">
+                  <BlockLabel>{t("subkeys_reason_label")}</BlockLabel>
+                  <Segmented
+                    fill
+                    activation="manual"
+                    ariaLabel={t("subkeys_reason_label")}
+                    value={reason}
+                    onValueChange={setReason}
+                    options={[
+                      {
+                        value: "superseded",
+                        label: t("subkeys_reason_superseded"),
+                      },
+                      {
+                        value: "compromised",
+                        label: t("subkeys_reason_compromised"),
+                      },
+                      { value: "retired", label: t("subkeys_reason_retired") },
+                    ]}
+                  />
+                  <p className="text-muted-foreground px-1 text-[11px]">
+                    {t(REASON_HINT[reason])}
+                  </p>
+                </div>
+                {lastEncryption && (
+                  <div
+                    className="bg-warn/10 flex gap-2.5 rounded-xl px-3.5 py-3"
+                    role="note"
+                  >
+                    <TriangleAlertIcon className="text-warn mt-0.5 h-4 w-4 shrink-0" />
+                    <div className="space-y-1">
+                      <p className="text-warn text-xs font-medium">
+                        {t("subkeys_last_encryption_title")}
+                      </p>
+                      <p className="text-muted-foreground text-[11px]">
+                        {t("subkeys_last_encryption_body")}
+                      </p>
+                      <button
+                        type="button"
+                        className="text-foreground text-xs font-medium underline underline-offset-2"
+                        onClick={() => {
+                          setPicked(undefined);
+                          setExpiry(undefined);
+                          setMode({
+                            kind: "replace",
+                            fingerprint: mode.fingerprint,
+                          });
+                        }}
+                      >
+                        {t("subkeys_replace_instead")}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <p className="text-muted-foreground px-1 text-[11px]">
+                  {t("subkeys_revoke_permanent")}
+                </p>
+              </>
+            )}
+
+            {isPassword ? (
+              <div className="space-y-1.5">
+                <BlockLabel>{t("subkeys_password_label")}</BlockLabel>
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder={t("keygen_key_password_placeholder")}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter") return;
+                    e.preventDefault();
+                    api.runAction(0);
+                  }}
+                />
+              </div>
+            ) : (
+              <p className="text-muted-foreground px-1 text-[11px]">
+                {t("subkeys_passkey_hint")}
+              </p>
+            )}
+          </div>
+        )
+      }
     </SubPage>
   );
 }
 
-function SubkeySummary({ row }: { row: SubkeyDetail }) {
+/** Same look as the security preset picker: the selected row fills. */
+function AlgorithmPicker({
+  value,
+  onChange,
+}: {
+  value: NewAlgorithm;
+  onChange: (next: NewAlgorithm) => void;
+}) {
   return (
-    <div className={cn("bg-card rounded-xl px-3.5 py-3")}>
-      <p className="text-muted-foreground font-mono text-[10px] leading-relaxed">
-        {fingerprintLines(row.fingerprint).map((line) => (
-          <span key={line} className="block">
-            {line}
-          </span>
-        ))}
-      </p>
-      <p className="text-muted-foreground mt-0.5 text-[11px]">
-        {formatAlgorithm(row.algorithm)}
-      </p>
+    <div className="space-y-1.5">
+      <BlockLabel>{t("subkeys_algorithm_label")}</BlockLabel>
+      <BlockStack role="radiogroup" aria-label={t("subkeys_algorithm_label")}>
+        {ALGORITHMS.map((a) => {
+          const selected = value === a.value;
+          return (
+            <button
+              key={a.value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onChange(a.value)}
+              className={cn(
+                "focus-visible:ring-ring/50 w-full rounded-[3px] px-3.5 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
+                selected ? "bg-on" : "bg-card hover:bg-accent",
+              )}
+            >
+              <span className="flex items-center gap-1.5">
+                <span
+                  className={cn(
+                    "text-xs font-medium",
+                    selected && "text-on-foreground",
+                  )}
+                >
+                  {a.name}
+                </span>
+                {a.value === "mlkem768" && (
+                  <span className="bg-good/12 text-good rounded px-1.5 py-px text-[10px] font-medium">
+                    {t("subkeys_recommended")}
+                  </span>
+                )}
+              </span>
+              <span className="text-muted-foreground mt-0.5 block text-[11px]">
+                {t(a.hint)}
+              </span>
+            </button>
+          );
+        })}
+      </BlockStack>
     </div>
   );
 }

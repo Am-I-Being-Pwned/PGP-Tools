@@ -2204,6 +2204,9 @@
   "keys_banner_expired_own": {
     "message": "新しい鍵を生成またはインポートしてください。"
   },
+  "keys_banner_expired_own_extend": {
+    "message": "使い続けるには有効期限を延長してください。"
+  },
   "keys_banner_expired_title": {
     "message": "この鍵は $when$ に期限切れになりました",
     "placeholders": {
@@ -4164,6 +4167,10 @@
       }
     }
   },
+  "subkeys_expires_change": {
+    "message": "変更",
+    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
+  },
   "subkeys_expires_in_days_one": {
     "message": "あと $count$ 日で期限切れ",
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
@@ -4207,6 +4214,10 @@
     "message": "鍵と同じ",
     "description": "Button that sets the subkey's expiry to the primary key's expiry date."
   },
+  "subkeys_expires_today": {
+    "message": "今日で期限切れ",
+    "description": "Pill on a subkey row that expires later today."
+  },
   "subkeys_expiry_action": {
     "message": "有効期限を保存",
     "description": "Primary button on the Change subkey expiry page."
@@ -4218,6 +4229,48 @@
   "subkeys_expiry_toast": {
     "message": "副鍵の有効期限を変更しました",
     "description": "Toast after a subkey's expiry was changed."
+  },
+  "subkeys_extend_key": {
+    "message": "鍵を延長",
+    "description": "Button inside the expired / expiring-soon warning on your own key: opens the page to change the key's expiry."
+  },
+  "subkeys_key_expiry_now": {
+    "message": "現在の有効期限は $date$ です。",
+    "description": "Line at the top of the Change key expiry page. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_expired": {
+    "message": "$date$ に期限切れになりました。再び使うには新しい日付を選んでください。",
+    "description": "Line at the top of the Change key expiry page when the key has already expired. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_never": {
+    "message": "現在は無期限です。",
+    "description": "Line at the top of the Change key expiry page when the key has no expiry date."
+  },
+  "subkeys_key_expiry_title": {
+    "message": "鍵の有効期限を変更",
+    "description": "Title of the page that changes when your whole key expires."
+  },
+  "subkeys_key_expiry_toast": {
+    "message": "鍵の有効期限を変更しました",
+    "description": "Toast after the key's expiry date was changed."
+  },
+  "subkeys_key_expiry_with_subkeys": {
+    "message": "副鍵も合わせる",
+    "description": "Switch on the Change key expiry page: give the subkeys the same new date."
+  },
+  "subkeys_key_expiry_with_subkeys_hint": {
+    "message": "鍵と同時に期限切れになる副鍵は同じ日付になります。先に単独で期限切れになった副鍵はそのままです。",
+    "description": "Hint under the switch that also moves subkeys to the key's new expiry date."
   },
   "subkeys_last_encryption_body": {
     "message": "失効させると、この鍵に対して誰も暗号化できなくなります。先に新しい暗号化用副鍵を追加するか、代わりにこの副鍵を置き換えてください。",
@@ -4291,9 +4344,25 @@
     "message": "おすすめ",
     "description": "Tag on the recommended algorithm."
   },
+  "subkeys_replace_action": {
+    "message": "副鍵を置き換え",
+    "description": "Primary button on the Replace encryption subkey page."
+  },
   "subkeys_replace_instead": {
     "message": "代わりに置き換える",
     "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
+  },
+  "subkeys_replace_title": {
+    "message": "暗号化用の副鍵を置き換え",
+    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+  },
+  "subkeys_replaced_toast": {
+    "message": "副鍵を置き換えました",
+    "description": "Toast after a subkey was replaced by a new one."
+  },
+  "subkeys_replacing_label": {
+    "message": "置き換える副鍵",
+    "description": "Label above the subkey being replaced, on the Replace encryption subkey page."
   },
   "subkeys_retire_hint": {
     "message": "$algorithm$ …$id$ を置き換え済みとしてマークします。この副鍵宛ての古いメッセージは引き続き復号できます。",
@@ -4327,9 +4396,21 @@
     "message": "副鍵を失効させました",
     "description": "Toast after a subkey was revoked."
   },
-  "subkeys_share_update": {
-    "message": "更新した公開鍵を相手に送ってください。",
-    "description": "Second line of the toast after any subkey change."
+  "subkeys_share_body": {
+    "message": "この鍵を変更しました。古いコピーを持っている人には、この鍵を送るまで変更が反映されません。",
+    "description": "Body of the reminder to send people your updated public key."
+  },
+  "subkeys_share_dismiss": {
+    "message": "共有済み",
+    "description": "Button that hides the share-your-update reminder without copying or downloading the key."
+  },
+  "subkeys_share_pill": {
+    "message": "更新を共有",
+    "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_share_title": {
+    "message": "更新した鍵を送ってください",
+    "description": "Title of the reminder shown on your own key after you changed it, until you copy or download its public key."
   },
   "workspace_add_a_contact": {
     "message": "連絡先を追加"

@@ -171,10 +171,6 @@
     "message": "Subclave revocada",
     "description": "Toast after a subkey was revoked."
   },
-  "subkeys_share_update": {
-    "message": "Envíe su clave pública actualizada a sus contactos.",
-    "description": "Second line of the toast after any subkey change."
-  },
   "subkeys_expires_in_days_one": {
     "message": "Caduca en $count$ día",
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
@@ -182,5 +178,77 @@
   "subkeys_expires_in_days_other": {
     "message": "Caduca en $count$ días",
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
+  },
+  "subkeys_replace_title": {
+    "message": "Reemplazar subclave de cifrado",
+    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+  },
+  "subkeys_replace_action": {
+    "message": "Reemplazar subclave",
+    "description": "Primary button on the Replace encryption subkey page."
+  },
+  "subkeys_replacing_label": {
+    "message": "Se reemplaza",
+    "description": "Label above the subkey being replaced, on the Replace encryption subkey page."
+  },
+  "subkeys_replaced_toast": {
+    "message": "Subclave reemplazada",
+    "description": "Toast after a subkey was replaced by a new one."
+  },
+  "subkeys_expires_today": {
+    "message": "Caduca hoy",
+    "description": "Pill on a subkey row that expires later today."
+  },
+  "subkeys_expires_change": {
+    "message": "Cambiar",
+    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
+  },
+  "subkeys_key_expiry_title": {
+    "message": "Cambiar caducidad de la clave",
+    "description": "Title of the page that changes when your whole key expires."
+  },
+  "subkeys_key_expiry_toast": {
+    "message": "Caducidad de la clave cambiada",
+    "description": "Toast after the key's expiry date was changed."
+  },
+  "subkeys_key_expiry_now": {
+    "message": "Caduca actualmente el $date$.",
+    "description": "Line at the top of the Change key expiry page. $date$ is a localised long date."
+  },
+  "subkeys_key_expiry_now_expired": {
+    "message": "Caducó el $date$. Elige una fecha nueva para volver a usarla.",
+    "description": "Line at the top of the Change key expiry page when the key has already expired. $date$ is a localised long date."
+  },
+  "subkeys_key_expiry_now_never": {
+    "message": "Actualmente no caduca nunca.",
+    "description": "Line at the top of the Change key expiry page when the key has no expiry date."
+  },
+  "subkeys_key_expiry_with_subkeys": {
+    "message": "Mover también las subclaves",
+    "description": "Switch on the Change key expiry page: give the subkeys the same new date."
+  },
+  "subkeys_key_expiry_with_subkeys_hint": {
+    "message": "Las subclaves que caducan con la clave reciben la misma fecha. Las que caducaron antes por su cuenta siguen caducadas.",
+    "description": "Hint under the switch that also moves subkeys to the key's new expiry date."
+  },
+  "subkeys_extend_key": {
+    "message": "Ampliar clave",
+    "description": "Button inside the expired / expiring-soon warning on your own key: opens the page to change the key's expiry."
+  },
+  "subkeys_share_title": {
+    "message": "Envía tu clave actualizada",
+    "description": "Title of the reminder shown on your own key after you changed it, until you copy or download its public key."
+  },
+  "subkeys_share_body": {
+    "message": "Has cambiado esta clave. Quien tenga la copia antigua no verá el cambio hasta que le envíes esta.",
+    "description": "Body of the reminder to send people your updated public key."
+  },
+  "subkeys_share_dismiss": {
+    "message": "Ya compartida",
+    "description": "Button that hides the share-your-update reminder without copying or downloading the key."
+  },
+  "subkeys_share_pill": {
+    "message": "Compartir cambio",
+    "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
   }
 }

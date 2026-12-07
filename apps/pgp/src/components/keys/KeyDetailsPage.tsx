@@ -23,6 +23,7 @@ import {
   type IdentityHolder,
 } from "~/lib/identity/binding";
 import { downloadPublicKey } from "~/lib/keys/export-bundle";
+import { markKeyShared } from "~/lib/keys/share-reminder";
 import type { KeyDetails, KeyInfo } from "~/lib/pgp/types";
 import { parseKey, parseKeyDetails } from "~/lib/pgp/wasm";
 import {
@@ -253,13 +254,17 @@ export function KeyDetailsPage({
 
   // Only your own OpenPGP keys, and only once they're in the keyring.
   const manageSubkeys = isOwn && !isSsh && !!liveOwn;
-  const subkeyControls = useSubkeyManagement(
-    record.keyId,
-    manageSubkeys ? (facts?.components?.rows ?? null) : null,
-  );
+  const subkeyControls = useSubkeyManagement({
+    keyId: record.keyId,
+    rows: manageSubkeys ? (facts?.components?.rows ?? null) : null,
+    armored,
+    fileName: name || realName || target.kind,
+  });
 
   const handleCopyPublicKey = () => {
-    void copy(armored, { label: t("common_public_key") });
+    void copy(armored, { label: t("common_public_key") }).then(
+      (ok) => ok && isOwn && markKeyShared(record.keyId),
+    );
   };
 
   const handleDownloadPublicKey = () => {
@@ -272,6 +277,7 @@ export function KeyDetailsPage({
       name || realName || target.kind,
       isSsh ? "pub" : "asc",
     );
+    if (isOwn) markKeyShared(record.keyId);
   };
 
   return (
@@ -370,7 +376,12 @@ export function KeyDetailsPage({
             isOwn={isOwn}
             securityWarning={securityWarning}
             statusStrip={
-              clash && <ClashBand clash={clash} onShowHolder={onShowHolder} />
+              <>
+                {clash && (
+                  <ClashBand clash={clash} onShowHolder={onShowHolder} />
+                )}
+                {subkeyControls.shareReminder}
+              </>
             }
             addedAt={addedAt}
             lastUsedAt={isOwn ? lastUsedAt : undefined}
@@ -383,6 +394,9 @@ export function KeyDetailsPage({
             }
             subkeysHeader={manageSubkeys ? subkeyControls.header : undefined}
             subkeysFooter={manageSubkeys ? subkeyControls.footer : undefined}
+            expiryAction={subkeyControls.expiryAction}
+            expiryBannerAction={subkeyControls.expiryBannerAction}
+            highlight={subkeyControls.highlight}
             fingerprintFooter={
               onSetVerified && (
                 <VerifySection

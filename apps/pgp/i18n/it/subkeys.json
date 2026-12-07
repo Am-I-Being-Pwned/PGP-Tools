@@ -171,10 +171,6 @@
     "message": "Sottochiave revocata",
     "description": "Toast after a subkey was revoked."
   },
-  "subkeys_share_update": {
-    "message": "Invia agli altri la tua chiave pubblica aggiornata.",
-    "description": "Second line of the toast after any subkey change."
-  },
   "subkeys_expires_in_days_one": {
     "message": "Scade tra $count$ giorno",
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
@@ -182,5 +178,77 @@
   "subkeys_expires_in_days_other": {
     "message": "Scade tra $count$ giorni",
     "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
+  },
+  "subkeys_replace_title": {
+    "message": "Sostituisci sottochiave di cifratura",
+    "description": "Title of the page that adds a new encryption subkey and retires the chosen one in the same step."
+  },
+  "subkeys_replace_action": {
+    "message": "Sostituisci sottochiave",
+    "description": "Primary button on the Replace encryption subkey page."
+  },
+  "subkeys_replacing_label": {
+    "message": "Da sostituire",
+    "description": "Label above the subkey being replaced, on the Replace encryption subkey page."
+  },
+  "subkeys_replaced_toast": {
+    "message": "Sottochiave sostituita",
+    "description": "Toast after a subkey was replaced by a new one."
+  },
+  "subkeys_expires_today": {
+    "message": "Scade oggi",
+    "description": "Pill on a subkey row that expires later today."
+  },
+  "subkeys_expires_change": {
+    "message": "Cambia",
+    "description": "Button on the subkey expiry date row (a verb): shows or hides the calendar to pick another date."
+  },
+  "subkeys_key_expiry_title": {
+    "message": "Cambia scadenza della chiave",
+    "description": "Title of the page that changes when your whole key expires."
+  },
+  "subkeys_key_expiry_toast": {
+    "message": "Scadenza della chiave cambiata",
+    "description": "Toast after the key's expiry date was changed."
+  },
+  "subkeys_key_expiry_now": {
+    "message": "Attualmente scade il $date$.",
+    "description": "Line at the top of the Change key expiry page. $date$ is a localised long date."
+  },
+  "subkeys_key_expiry_now_expired": {
+    "message": "Scaduta il $date$. Scegli una nuova data per tornare a usarla.",
+    "description": "Line at the top of the Change key expiry page when the key has already expired. $date$ is a localised long date."
+  },
+  "subkeys_key_expiry_now_never": {
+    "message": "Attualmente non scade mai.",
+    "description": "Line at the top of the Change key expiry page when the key has no expiry date."
+  },
+  "subkeys_key_expiry_with_subkeys": {
+    "message": "Sposta anche le sottochiavi",
+    "description": "Switch on the Change key expiry page: give the subkeys the same new date."
+  },
+  "subkeys_key_expiry_with_subkeys_hint": {
+    "message": "Le sottochiavi che scadono con la chiave ricevono la stessa data. Quelle scadute prima per conto loro restano scadute.",
+    "description": "Hint under the switch that also moves subkeys to the key's new expiry date."
+  },
+  "subkeys_extend_key": {
+    "message": "Estendi chiave",
+    "description": "Button inside the expired / expiring-soon warning on your own key: opens the page to change the key's expiry."
+  },
+  "subkeys_share_title": {
+    "message": "Invia la chiave aggiornata",
+    "description": "Title of the reminder shown on your own key after you changed it, until you copy or download its public key."
+  },
+  "subkeys_share_body": {
+    "message": "Hai modificato questa chiave. Chi ha la vecchia copia non vedrà la modifica finché non gli invii questa.",
+    "description": "Body of the reminder to send people your updated public key."
+  },
+  "subkeys_share_dismiss": {
+    "message": "Già condivisa",
+    "description": "Button that hides the share-your-update reminder without copying or downloading the key."
+  },
+  "subkeys_share_pill": {
+    "message": "Condividi aggiornamento",
+    "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
   }
 }

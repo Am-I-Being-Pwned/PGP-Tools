@@ -34,6 +34,7 @@ function fullPrefs(overrides: Partial<PgpPreferences> = {}): PgpPreferences {
     defaultKeyId: null,
     unlockKeysOnOpen: false,
     postQuantumOfferDismissed: [],
+    unsharedKeyChanges: [],
     ...overrides,
   };
 }

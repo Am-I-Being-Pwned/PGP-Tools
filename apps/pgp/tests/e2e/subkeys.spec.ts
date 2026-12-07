@@ -63,29 +63,34 @@ test("replacing the ML-KEM subkey while unlocked keeps the key working", async (
     .getByRole("menuitem", { name: "Replace with a new one…" })
     .click();
   await expect(
-    panel.getByRole("heading", { name: "Add encryption subkey" }),
+    panel.getByRole("heading", { name: "Replace encryption subkey" }),
   ).toBeVisible();
-  await expect(
-    panel.getByRole("checkbox", {
-      name: /Retire the current encryption subkey/,
-    }),
-  ).toBeChecked();
+  // A replacement defaults to the replaced subkey's family.
   await expect(panel.getByRole("radio", { name: /ML-KEM-768/ })).toBeChecked();
 
-  await confirmWithPassword(panel, "Add encryption subkey", "Add subkey");
-  await expect(panel.getByText("Subkey added").first()).toBeVisible({
+  await confirmWithPassword(
+    panel,
+    "Replace encryption subkey",
+    "Replace subkey",
+  );
+  await expect(panel.getByText("Subkey replaced").first()).toBeVisible({
     timeout: 30_000,
   });
   await expect(
     panel.getByRole("heading", { name: "Subkeys (5)" }),
   ).toBeVisible();
+  // The retired subkey's section opens on its own, to show where it went.
   await expect(
     panel.getByRole("button", { name: "1 revoked subkey" }),
+  ).toHaveAttribute("aria-expanded", "true");
+  // ...and the change waits to be shared.
+  await expect(
+    panel.getByRole("status", { name: "Send people your updated key" }),
   ).toBeVisible();
 
   await test.step("the key is still unlocked and decrypts to the new subkey", async () => {
     await expect(
-      panel.getByRole("region", { name: "Add encryption subkey" }),
+      panel.getByRole("region", { name: "Replace encryption subkey" }),
     ).toBeHidden();
     await panel
       .getByRole("region", { name: /^Key details for/ })
@@ -154,4 +159,63 @@ test("change a subkey's expiry, then revoke it", async ({ panel }) => {
   await expect(
     panel.getByRole("button", { name: "1 revoked subkey" }),
   ).toBeVisible();
+});
+
+/** `formatDate` in English: "December 8, 2028". */
+function longDate(d: Date): string {
+  return d.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+test("extend the whole key, then share the update", async ({ panel }) => {
+  await onboardWithPassword(panel, PASSWORD);
+  await openOnlyKeyDetails(panel);
+  const details = panel.getByRole("region", { name: /^Key details for/ });
+
+  await details.getByRole("button", { name: "Change", exact: true }).click();
+  const page = panel.getByRole("region", { name: "Change key expiry" });
+  await expect(page).toBeVisible();
+  // Starts two years from tomorrow, and carries the subkeys along.
+  const target = new Date();
+  target.setDate(target.getDate() + 1);
+  target.setFullYear(target.getFullYear() + 2);
+  await expect(page.getByText(`Expires ${longDate(target)}`)).toBeVisible();
+  await expect(
+    page.getByRole("switch", { name: /Move subkeys too/ }),
+  ).toBeChecked();
+
+  await confirmWithPassword(panel, "Change key expiry", "Save expiry");
+  await expect(panel.getByText("Key expiry changed").first()).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page).toBeHidden();
+  await expect(details.getByText(longDate(target)).first()).toBeVisible();
+  // Every subkey row moved with it.
+  const short = target.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+  await expect(details.getByText(`expires ${short}`)).toHaveCount(4);
+
+  await test.step("the reminder stays until the key is shared", async () => {
+    const reminder = panel.getByRole("status", {
+      name: "Send people your updated key",
+    });
+    await expect(reminder).toBeVisible();
+    await details.getByRole("button", { name: "Back" }).click();
+    await goToKeys(panel);
+    await expect(panel.getByText("Share update")).toBeVisible();
+    await panel.getByRole("button", { name: "Key details" }).first().click();
+    await panel
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"]);
+    await reminder.getByRole("button", { name: "Copy public key" }).click();
+    await expect(reminder).toBeHidden();
+    await details.getByRole("button", { name: "Back" }).click();
+    await expect(panel.getByText("Share update")).toHaveCount(0);
+  });
 });

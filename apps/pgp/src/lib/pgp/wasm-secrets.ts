@@ -286,7 +286,8 @@ export async function reprotectKeyWithPrf(
 
 // ── subkey edits (open + edit + re-seal in one call) ─────────────────
 
-/** Add an encryption subkey, change a subkey's expiry, or revoke one. */
+/** Add an encryption subkey, change a subkey's expiry, revoke one, or
+ *  change the whole key's expiry. */
 export type SubkeyEdit =
   | {
       op: "add";
@@ -301,6 +302,13 @@ export type SubkeyEdit =
       op: "revoke";
       fingerprint: string;
       reason: "superseded" | "retired" | "compromised";
+    }
+  | {
+      /** The whole key's expiry. `withSubkeys` moves the subkeys that
+       *  expire with it to the same date. */
+      op: "keyExpiry";
+      expiresAt: number | null;
+      withSubkeys: boolean;
     };
 
 export type SubkeyEditResult = MetaBlob<ProtectResultMeta & { keyId: string }>;

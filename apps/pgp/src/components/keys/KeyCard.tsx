@@ -7,6 +7,7 @@ import {
   LockIcon,
   LockOpenIcon,
   PencilIcon,
+  SendIcon,
   Trash2Icon,
   TriangleAlertIcon,
 } from "lucide-react";
@@ -60,6 +61,8 @@ export interface KeyCardModel {
   isDefault?: boolean;
   protectionMethod: "password" | "passkey";
   securityWarning?: string;
+  /** Edited since its public key was last copied or downloaded. */
+  unsharedChanges?: boolean;
   session?: KeyCardSession;
   exporter: PrivateKeyExporter | null;
   onCopyPublicKey: () => void;
@@ -140,6 +143,15 @@ export function KeyCard({ model }: { model: KeyCardModel }) {
                 icon={<TriangleAlertIcon className="h-2.5 w-2.5" />}
               >
                 {t("keys_weak_sha1")}
+              </Pill>
+            )}
+            {model.unsharedChanges && (
+              <Pill
+                tone="good"
+                title={t("subkeys_share_title")}
+                icon={<SendIcon className="h-2.5 w-2.5" />}
+              >
+                {t("subkeys_share_pill")}
               </Pill>
             )}
             {model.badge && <Pill>{model.badge}</Pill>}

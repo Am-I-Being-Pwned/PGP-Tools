@@ -8,6 +8,7 @@ import { publicKeyDerToPem, type CrxSigningKeyBlob } from "~/lib/crx/types";
 import { t } from "~/lib/i18n";
 import { downloadPublicKey } from "~/lib/keys/export-bundle";
 import { crxKeyExporter, pgpKeyExporter } from "~/lib/keys/exporters";
+import { hasUnsharedChanges, markKeyShared } from "~/lib/keys/share-reminder";
 import { isPgpRecord, isSshRecord } from "~/lib/storage/key-kind";
 import type { ProtectedKeyBlob } from "~/lib/storage/keyring";
 import { formatAlgorithm, formatFingerprint } from "~/lib/utils/formatting";
@@ -27,7 +28,7 @@ export function useKeyCardModels(
 ): KeyCardModel[] {
   const keyring = useKeyring();
   const { session } = useVault();
-  const { defaultKeyId } = usePreferences();
+  const { defaultKeyId, unsharedKeyChanges } = usePreferences();
   const { copy } = useCopyToClipboard();
 
   const ownModel = (blob: ProtectedKeyBlob): KeyCardModel => {
@@ -57,15 +58,22 @@ export function useKeyCardModels(
         lock: () => session.lock(blob.keyId),
       },
       exporter: ssh ? null : pgpKeyExporter(blob, session.getKeyHandle),
+      unsharedChanges:
+        !ssh && hasUnsharedChanges(unsharedKeyChanges, blob.keyId),
       // No label: KeyCard shows its own inline "copied" note.
-      onCopyPublicKey: () => void copy(blob.publicKeyArmored),
+      onCopyPublicKey: () =>
+        void copy(blob.publicKeyArmored).then(
+          (ok) => ok && markKeyShared(blob.keyId),
+        ),
       // An SSH recipient line downloads as `.pub`, what other tools expect.
-      onDownloadPublicKey: () =>
+      onDownloadPublicKey: () => {
         downloadPublicKey(
           blob.publicKeyArmored,
           blob.alias ?? realName,
           ssh ? "pub" : "asc",
-        ),
+        );
+        markKeyShared(blob.keyId);
+      },
       onDelete: () =>
         push({
           page: "confirm-delete",

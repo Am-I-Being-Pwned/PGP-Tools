@@ -19,6 +19,7 @@ import { formatAlgorithm } from "~/lib/utils/formatting";
 import { fingerprintLines } from "./fingerprint-lines";
 import type { ComponentKeyRow, KeyFacts, KeyHealth } from "./key-facts";
 import { daysUntilExpiry } from "./subkey-rules";
+import { useJustChanged } from "./useJustImported";
 
 /**
  * The read-only body of a key, presentational over `KeyFacts`, so the
@@ -73,6 +74,7 @@ function deriveBanner(
   expiresAt: number | null,
   primaryRow: ComponentKeyRow | null,
   isOwn: boolean,
+  canExtend: boolean,
 ): Banner | null {
   const now = Date.now();
 
@@ -95,7 +97,11 @@ function deriveBanner(
       }),
       lines: [
         t("keys_banner_expired_on", { date: formatDate(expiresAt) }),
-        isOwn ? t("keys_banner_expired_own") : t("keys_banner_expired_contact"),
+        !isOwn
+          ? t("keys_banner_expired_contact")
+          : canExtend
+            ? t("keys_banner_expired_own_extend")
+            : t("keys_banner_expired_own"),
       ],
     };
   }
@@ -140,7 +146,13 @@ const BANNER_STYLES: Record<Banner["tone"], { box: string; title: string }> = {
   bad: { box: "bg-[#2a1517]", title: "text-bad" },
 };
 
-function StatusBanner({ banner }: { banner: Banner }) {
+function StatusBanner({
+  banner,
+  action,
+}: {
+  banner: Banner;
+  action?: React.ReactNode;
+}) {
   const styles = BANNER_STYLES[banner.tone];
   const Icon = banner.tone === "warn" ? TriangleAlertIcon : XCircleIcon;
   return (
@@ -160,6 +172,7 @@ function StatusBanner({ banner }: { banner: Banner }) {
           ))}
         </div>
       )}
+      {action && <div className="mt-2 pl-5">{action}</div>}
     </Block>
   );
 }
@@ -170,12 +183,18 @@ function StatusBanner({ banner }: { banner: Banner }) {
 function InfoRow({
   label,
   children,
+  highlight,
 }: {
   label: string;
   children: React.ReactNode;
+  highlight?: boolean;
 }) {
+  const [ref, changedClass] = useJustChanged(highlight);
   return (
-    <Block className="flex gap-3 px-3.5 py-2.5 text-xs">
+    <Block
+      ref={ref}
+      className={cn("flex gap-3 px-3.5 py-2.5 text-xs", changedClass)}
+    >
       <span className="text-muted-foreground w-20 shrink-0">{label}</span>
       <span className="min-w-0 flex-1">{children}</span>
     </Block>
@@ -255,10 +274,11 @@ function FingerprintText({
   );
 }
 
-function SubkeyRow({
+export function SubkeyRow({
   row,
   label = t("keys_subkey_label"),
   action,
+  highlight,
 }: {
   row: ComponentKeyRow;
   label?: string;
@@ -267,7 +287,10 @@ function SubkeyRow({
    *  import preview -- renders nothing, so the two screens keep sharing
    *  one component instead of forking. */
   action?: React.ReactNode;
+  /** Just changed by an edit: scrolls into view and pulses once. */
+  highlight?: boolean;
 }) {
+  const [ref, changedClass] = useJustChanged(highlight);
   const caps = capabilities(row);
   const expiresInDays = row.isPrimary ? null : daysUntilExpiry(row);
   // An engine whose keys carry no dates (SSH) supplies neither, and the
@@ -288,7 +311,7 @@ function SubkeyRow({
     dateParts.push(t("keys_row_never_expires"));
   const dates = dateParts.map((p) => ` \u00b7 ${p}`).join("");
   return (
-    <Block className="px-3.5 py-2.5">
+    <Block ref={ref} className={cn("px-3.5 py-2.5", changedClass)}>
       <div className="flex items-start gap-1.5">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           <span className="text-xs font-medium">{label}</span>
@@ -299,7 +322,9 @@ function SubkeyRow({
           )}
           {expiresInDays !== null && (
             <span className={cn(PILL, STATUS_STYLES.expired)}>
-              {tn("subkeys_expires_in_days", expiresInDays)}
+              {expiresInDays === 0
+                ? t("subkeys_expires_today")
+                : tn("subkeys_expires_in_days", expiresInDays)}
             </span>
           )}
           {caps.map((cap) => (
@@ -389,6 +414,13 @@ export interface KeyPreviewBodyProps {
    *  post-quantum offer and its "Add subkey" row. */
   subkeysHeader?: React.ReactNode;
   subkeysFooter?: React.ReactNode;
+  /** Trailing control on the Expires row: your own key's "Change". */
+  expiryAction?: React.ReactNode;
+  /** Under an expired / expiring-soon banner: your own key's "Extend". */
+  expiryBannerAction?: React.ReactNode;
+  /** Fingerprints an edit just changed. The primary's lights up the
+   *  Expires row; a subkey that went inactive opens the inactive list. */
+  highlight?: ReadonlySet<string>;
 }
 
 export function KeyPreviewBody({
@@ -411,6 +443,9 @@ export function KeyPreviewBody({
   rowAction,
   subkeysHeader,
   subkeysFooter,
+  expiryAction,
+  expiryBannerAction,
+  highlight,
 }: KeyPreviewBodyProps) {
   const [showInactive, setShowInactive] = useState(false);
   const [copiedFp, setCopiedFp] = useState(false);
@@ -431,6 +466,15 @@ export function KeyPreviewBody({
   const subkeys = rows?.filter((r) => !r.isPrimary) ?? [];
   const activeSubkeys = subkeys.filter((r) => r.status === "active");
   const inactiveSubkeys = subkeys.filter((r) => r.status !== "active");
+  // An edit that just retired a subkey shows where it went.
+  const [revealedFor, setRevealedFor] = useState(highlight);
+  if (highlight !== revealedFor) {
+    setRevealedFor(highlight);
+    if (inactiveSubkeys.some((r) => highlight?.has(r.fingerprint)))
+      setShowInactive(true);
+  }
+  const primaryChanged =
+    !!primaryRow && !!highlight?.has(primaryRow.fingerprint);
   const inactiveLabel = inactiveSubkeys.every((r) => r.status === "expired")
     ? tn("keys_inactive_subkeys_expired", inactiveSubkeys.length)
     : inactiveSubkeys.every((r) => r.status === "revoked")
@@ -441,7 +485,13 @@ export function KeyPreviewBody({
   const [now] = useState(() => Date.now());
   const expiresAt = facts?.expiresAt ?? null;
   const banner = facts?.health
-    ? deriveBanner(facts.health, expiresAt, primaryRow, isOwn)
+    ? deriveBanner(
+        facts.health,
+        expiresAt,
+        primaryRow,
+        isOwn,
+        expiryBannerAction != null,
+      )
     : null;
   const keyExpired = expiresAt !== null && expiresAt < now;
   const keyExpiringSoon =
@@ -548,7 +598,16 @@ export function KeyPreviewBody({
 
         {statusStrip}
 
-        {banner && <StatusBanner banner={banner} />}
+        {banner && (
+          <StatusBanner
+            banner={banner}
+            action={
+              expiresAt !== null && expiresAt - now < EXPIRING_SOON_MS
+                ? expiryBannerAction
+                : undefined
+            }
+          />
+        )}
 
         {securityWarning && (
           <Block className="flex items-start gap-1.5 bg-[#252012] px-3.5 py-2.5">
@@ -614,7 +673,10 @@ export function KeyPreviewBody({
             </InfoRow>
           )}
           {facts.expiresAt !== undefined && (
-            <InfoRow label={t("keys_fact_expires")}>
+            <InfoRow label={t("keys_fact_expires")} highlight={primaryChanged}>
+              {expiryAction && (
+                <span className="float-right -my-1 ml-2">{expiryAction}</span>
+              )}
               {expiresAt === null ? (
                 t("keys_never")
               ) : (
@@ -691,6 +753,7 @@ export function KeyPreviewBody({
                   row={row}
                   label={facts.components?.rowLabel}
                   action={rowAction?.(row)}
+                  highlight={highlight?.has(row.fingerprint)}
                 />
               ))}
               {subkeysFooter}
@@ -719,6 +782,7 @@ export function KeyPreviewBody({
                       row={row}
                       label={facts.components?.rowLabel}
                       action={rowAction?.(row)}
+                      highlight={highlight?.has(row.fingerprint)}
                     />
                   ))}
                 </BlockStack>
