@@ -110,7 +110,7 @@ export interface GenerateKeyOptions {
   /** Omit for a UID with no address (`Name` or `Name (comment)`). */
   email?: string;
   comment?: string;
-  type?: "ecc" | "rsa" | "pq";
+  type?: "ecc" | "rsa";
   expiresIn?: number;
 }
 

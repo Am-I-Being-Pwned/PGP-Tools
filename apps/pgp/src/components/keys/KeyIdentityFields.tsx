@@ -17,7 +17,7 @@ import {
 import { t } from "~/lib/i18n";
 import type { ExpiryOption } from "~/lib/keys/expiry";
 
-export type KeyAlgorithm = "ecc" | "rsa" | "pq";
+export type KeyAlgorithm = "ecc" | "rsa";
 
 export interface KeyIdentity {
   name: string;
@@ -67,14 +67,11 @@ interface KeyIdentityFieldsProps {
   expiry: ExpiryOption;
   onExpiryChange: (expiry: ExpiryOption) => void;
   allowCustomExpiry?: boolean;
-  /** Offer the ML-KEM option. Off in onboarding: a first key stays simple. */
-  offerPostQuantum?: boolean;
 }
 
 const ALGORITHM_HINT = {
   ecc: "keygen_algorithm_hint_ecc",
   rsa: "keygen_algorithm_hint_rsa",
-  pq: "keygen_algorithm_hint_pq",
 } as const satisfies Record<KeyAlgorithm, string>;
 
 export function KeyIdentityFields({
@@ -85,7 +82,6 @@ export function KeyIdentityFields({
   expiry,
   onExpiryChange,
   allowCustomExpiry,
-  offerPostQuantum,
 }: KeyIdentityFieldsProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const field = (key: keyof KeyIdentity) => ({
@@ -142,12 +138,9 @@ export function KeyIdentityFields({
               onValueChange={onAlgorithmChange}
               options={[
                 // i18n-ignore
-                { value: "ecc", label: "ECC (Ed25519)" },
+                { value: "ecc", label: "ECC (P-384)" },
                 // i18n-ignore
                 { value: "rsa", label: "RSA" },
-                ...(offerPostQuantum
-                  ? [{ value: "pq" as const, label: t("keygen_algorithm_pq") }]
-                  : []),
               ]}
             />
             <p className="text-muted-foreground/60 px-1 text-[10px]">

@@ -355,17 +355,12 @@ fn test_encrypt_decrypt_binary() {
 }
 
 #[test]
-fn test_ed25519_full_round_trip() {
+fn test_default_key_full_round_trip() {
     let opts = r#"{"name":"Ed User","email":"ed@test.com","type":"ecc"}"#;
     let json = generate_key(opts).unwrap();
     let gen: serde_json::Value = serde_json::from_str(&json).unwrap();
 
-    let algo = gen["keyInfo"]["algorithm"].as_str().unwrap();
-    assert!(
-        algo.contains("Ed") || algo.contains("25519") || algo.contains("EdDSA"),
-        "Expected Ed25519-based algo, got: {}",
-        algo
-    );
+    assert_eq!(gen["keyInfo"]["algorithm"], "ECDSA");
 
     let pub_armor = gen["publicKeyArmored"].as_str().unwrap();
     let priv_armor = gen["privateKeyArmored"].as_str().unwrap();
@@ -1027,7 +1022,7 @@ fn test_parse_key_details_breakdown() {
     assert_eq!(details["truncated"], false);
     let rows = details["keys"].as_array().unwrap();
 
-    assert_eq!(rows.len(), 4);
+    assert_eq!(rows.len(), 5);
 
     assert_eq!(rows[0]["isPrimary"], true);
     assert_eq!(rows[0]["canCertify"], true);
@@ -1040,12 +1035,12 @@ fn test_parse_key_details_breakdown() {
     assert!(subkeys.iter().all(|r| r["isPrimary"] == false));
     assert!(subkeys.iter().all(|r| r["status"] == "active"));
     assert_eq!(subkeys.iter().filter(|r| r["canSign"] == true).count(), 1);
-    assert_eq!(subkeys.iter().filter(|r| r["canEncrypt"] == true).count(), 2);
+    assert_eq!(subkeys.iter().filter(|r| r["canEncrypt"] == true).count(), 3);
 
     let mut fps: Vec<&str> = rows.iter().map(|r| r["fingerprint"].as_str().unwrap()).collect();
     fps.sort_unstable();
     fps.dedup();
-    assert_eq!(fps.len(), 4);
+    assert_eq!(fps.len(), 5);
     assert!(rows.iter().all(|r| r["createdAt"].as_f64().unwrap() > 0.0));
 }
 
@@ -1057,7 +1052,7 @@ fn test_parse_key_details_accepts_private_armor() {
 
     let details: serde_json::Value =
         serde_json::from_str(&parse_key_details(priv_armor).unwrap()).unwrap();
-    assert_eq!(details["keys"].as_array().unwrap().len(), 4);
+    assert_eq!(details["keys"].as_array().unwrap().len(), 5);
 }
 
 #[test]
@@ -1072,7 +1067,7 @@ fn test_parse_key_details_expired() {
     let details: serde_json::Value =
         serde_json::from_str(&parse_key_details(pub_armor).unwrap()).unwrap();
     let rows = details["keys"].as_array().unwrap();
-    assert_eq!(rows.len(), 4);
+    assert_eq!(rows.len(), 5);
     for row in rows {
         assert_eq!(row["status"], "expired", "row: {row}");
         assert!(row["expiresAt"].as_f64().is_some());
@@ -1095,7 +1090,7 @@ fn test_parse_key_details_cert_revocation_propagates_to_subkeys() {
     let details: serde_json::Value =
         serde_json::from_str(&parse_key_details(&revoked_armor).unwrap()).unwrap();
     let rows = details["keys"].as_array().unwrap();
-    assert_eq!(rows.len(), 4);
+    assert_eq!(rows.len(), 5);
 
     // Every row must read revoked; a subkey cannot outlive its certificate.
     for row in rows {

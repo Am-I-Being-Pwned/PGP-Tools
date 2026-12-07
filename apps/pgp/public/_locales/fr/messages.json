@@ -1728,19 +1728,13 @@
     "message": "Options avancées"
   },
   "keygen_algorithm_hint_ecc": {
-    "message": "Moderne, rapide, clés compactes. Recommandé dans la plupart des cas."
-  },
-  "keygen_algorithm_hint_pq": {
-    "message": "Le chiffrement résiste aussi aux futurs ordinateurs quantiques (ML-KEM-768 + X25519). La signature reste en Ed25519. GnuPG et la plupart des autres outils OpenPGP ne peuvent pas encore chiffrer pour cette clé."
+    "message": "Recommandé. Fonctionne avec GnuPG et les autres applications OpenPGP, et ajoute ML-KEM-768 pour que les messages des applications qui le prennent en charge résistent aussi aux ordinateurs quantiques."
   },
   "keygen_algorithm_hint_rsa": {
-    "message": "Très compatible, mais plus lent, et son code RSA a un canal auxiliaire temporel connu (Marvin). Préférez ECC sauf si vous avez besoin de RSA."
+    "message": "Uniquement pour les anciens systèmes : plus lent, sans protection post-quantique, et son code RSA présente un canal auxiliaire temporel connu (Marvin). Préférez ECC sauf si vous avez besoin de RSA."
   },
   "keygen_algorithm_label": {
     "message": "Algorithme"
-  },
-  "keygen_algorithm_pq": {
-    "message": "Post-quantique"
   },
   "keygen_comment_label": {
     "message": "Commentaire"

@@ -255,7 +255,6 @@ export function GenerateKeyPage({
                   expiry={expiryOption}
                   onExpiryChange={setExpiryOption}
                   allowCustomExpiry
-                  offerPostQuantum
                 />
               )}
             </div>

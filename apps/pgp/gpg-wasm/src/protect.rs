@@ -8,7 +8,10 @@ use openpgp::cert::{CertBuilder, CipherSuite};
 use openpgp::parse::Parse;
 use openpgp::serialize::Serialize as _;
 use openpgp::serialize::SerializeInto as _;
-use openpgp::types::PublicKeyAlgorithmSpecification;
+use openpgp::packet::key::{SecretParts, SubordinateRole};
+use openpgp::packet::signature::SignatureBuilder;
+use openpgp::packet::{Key, Packet};
+use openpgp::types::{HashAlgorithm, KeyFlags, PublicKeyAlgorithmSpecification, SignatureType};
 use sequoia_openpgp as openpgp;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
@@ -66,23 +69,21 @@ pub(crate) fn build_cert_from_options(
         .add_transport_encryption_subkey()
         .add_storage_encryption_subkey();
 
-    builder = match opts.key_type.as_deref() {
-        Some("rsa") => builder.set_cipher_suite(CipherSuite::RSA4k),
-        // v4 Ed25519 signing (readable everywhere) with RFC 9980
-        // ML-KEM-768+X25519 encryption subkeys. ML-DSA would force v6.
-        Some("pq") => builder
-            .set_cipher_suite(CipherSuite::Cv25519)
-            .set_encryption_algorithm(PublicKeyAlgorithmSpecification::mlkem768_x25519()),
-        _ => builder.set_cipher_suite(CipherSuite::Cv25519),
-    };
+    // Default: P-384, the classical curve that holds up best in the 2026
+    // guidance, for signing and for senders without post-quantum support
+    // (GnuPG, OpenPGP.js), plus an ML-KEM-768+X25519 subkey that `encrypt`
+    // prefers. Both stay v4: ML-KEM-1024 and ML-DSA require v6 keys, which
+    // GnuPG can't import. "pq" (the old ML-KEM-only option) maps here too.
+    let rsa = opts.key_type.as_deref() == Some("rsa");
+    builder = builder.set_cipher_suite(if rsa { CipherSuite::RSA4k } else { CipherSuite::P384 });
 
-    if let Some(seconds) = opts.expires_in {
-        if seconds > 0 {
-            builder = builder.set_validity_period(Duration::from_secs(seconds));
-        }
+    let validity = opts.expires_in.filter(|&s| s > 0).map(Duration::from_secs);
+    if let Some(validity) = validity {
+        builder = builder.set_validity_period(validity);
     }
 
     let (cert, revocation) = builder.generate().str_err()?;
+    let cert = if rsa { cert } else { add_post_quantum_subkey(cert, validity)? };
 
     let rev_packet: openpgp::Packet = revocation.into();
     let mut rev_buf = Vec::with_capacity(rev_packet.serialized_len() + 256);
@@ -92,6 +93,36 @@ pub(crate) fn build_cert_from_options(
     rev_writer.finalize().str_err()?;
 
     Ok((cert, String::from_utf8(rev_buf).str_err()?))
+}
+
+/// Bind an ML-KEM-768+X25519 transport and storage subkey to a freshly
+/// generated cert, matching CertBuilder's own subkeys: same creation time,
+/// SHA-512 binding, same validity.
+fn add_post_quantum_subkey(
+    cert: openpgp::Cert,
+    validity: Option<Duration>,
+) -> Result<openpgp::Cert, String> {
+    let primary = cert.primary_key().key();
+    let created = primary.creation_time();
+    let mut signer = primary.clone().parts_into_secret().str_err()?.into_keypair().str_err()?;
+    let mut subkey: Key<SecretParts, SubordinateRole> = PublicKeyAlgorithmSpecification::mlkem768_x25519()
+        .generate_key(openpgp::Profile::RFC4880)
+        .str_err()?
+        .role_into_subordinate();
+    subkey.set_creation_time(created).str_err()?;
+    let binding = SignatureBuilder::new(SignatureType::SubkeyBinding)
+        .set_hash_algo(HashAlgorithm::SHA512)
+        .set_signature_creation_time(created)
+        .str_err()?
+        .set_key_flags(KeyFlags::empty().set_transport_encryption().set_storage_encryption())
+        .str_err()?
+        .set_key_validity_period(validity)
+        .str_err()?;
+    let binding = subkey.bind(&mut signer, &cert, binding).str_err()?;
+    let (cert, _) = cert
+        .insert_packets([Packet::from(subkey), binding.into()])
+        .str_err()?;
+    Ok(cert)
 }
 
 /// Serialize a cert with secrets (binary) into a `Zeroizing` buffer.
