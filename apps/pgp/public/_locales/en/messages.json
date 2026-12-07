@@ -2177,13 +2177,29 @@
     "message": "Main name and email changed",
     "description": "Toast after the main user ID changed."
   },
-  "keyedit_protection_action": {
-    "message": "Change",
-    "description": "Confirm button on that page."
+  "keyedit_protection_action_new_passkey": {
+    "message": "Use new passkey",
+    "description": "Confirm button when replacing one passkey with another."
   },
-  "keyedit_protection_current_label": {
+  "keyedit_protection_action_new_password": {
+    "message": "Change password",
+    "description": "Confirm button when replacing a password with a new one."
+  },
+  "keyedit_protection_action_to_passkey": {
+    "message": "Switch to passkey",
+    "description": "Confirm button when moving from a password to a passkey."
+  },
+  "keyedit_protection_action_to_password": {
+    "message": "Switch to password",
+    "description": "Confirm button when moving from a passkey to a password."
+  },
+  "keyedit_protection_confirm_label": {
+    "message": "Confirm it's you",
+    "description": "Label above the card showing the key's current protection, where the user enters the current password."
+  },
+  "keyedit_protection_current_badge": {
     "message": "Current",
-    "description": "Label above the current password (or passkey note)."
+    "description": "Tag on the protection option the key uses now."
   },
   "keyedit_protection_current_passkey": {
     "message": "You'll confirm with your current passkey first.",
@@ -2194,12 +2210,12 @@
     "description": "Placeholder of the current password field."
   },
   "keyedit_protection_hint": {
-    "message": "Only this device's copy changes. Your public key stays the same, so there's nothing to share.",
-    "description": "Hint at the bottom of the change protection page."
+    "message": "Only this device's copy changes. Nothing is sent anywhere, and your public key stays the same, so there's nothing to share.",
+    "description": "Note at the bottom of the change protection page."
   },
   "keyedit_protection_new_label": {
-    "message": "New",
-    "description": "Label above the new protection choice."
+    "message": "Protect it with",
+    "description": "Label above the choice of new protection."
   },
   "keyedit_protection_now_passkey": {
     "message": "Protected by a passkey",
@@ -2225,24 +2241,32 @@
     "message": "Revoke key",
     "description": "Confirm button on that page."
   },
+  "keyedit_revoke_key_local_body": {
+    "message": "The key is revoked on this device only. People find out when you send them your updated public key, or if you upload it to a keyserver yourself. You'll get a reminder to share it.",
+    "description": "Body of that note."
+  },
+  "keyedit_revoke_key_local_title": {
+    "message": "Nothing is sent anywhere",
+    "description": "Title of the note on the revoke key page explaining revoking is local."
+  },
   "keyedit_revoke_key_row": {
     "message": "Revoke this key",
     "description": "Row on your key's details page that opens the revoke key page."
   },
   "keyedit_revoke_key_row_hint": {
-    "message": "Tell everyone to stop using it",
-    "description": "Hint under 'Revoke this key'."
+    "message": "Retire it for good. Nothing is sent anywhere.",
+    "description": "Hint under 'Revoke this key'. Must make clear revoking doesn't contact any server."
   },
   "keyedit_revoke_key_title": {
     "message": "Revoke key",
     "description": "Title of the page that revokes your whole key."
   },
   "keyedit_revoke_key_toast": {
-    "message": "Key revoked",
-    "description": "Toast after the key was revoked."
+    "message": "Key revoked on this device",
+    "description": "Toast after the key was revoked locally."
   },
   "keyedit_revoke_key_warning_body": {
-    "message": "Once people have your updated public key, they can't encrypt to it, and won't trust new signatures from it. You can still decrypt old messages here. Made a new key? Pick Replaced.",
+    "message": "Once people have your updated public key, they can't encrypt to it and won't trust new signatures from it. You can still decrypt old messages here. Made a new key? Pick Replaced.",
     "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
   },
   "keyedit_revoke_key_warning_title": {

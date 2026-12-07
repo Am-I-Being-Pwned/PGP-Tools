@@ -356,8 +356,12 @@ export interface MessageArgs {
   "keyedit_primary_uid_hint": undefined;
   "keyedit_primary_uid_title": undefined;
   "keyedit_primary_uid_toast": undefined;
-  "keyedit_protection_action": undefined;
-  "keyedit_protection_current_label": undefined;
+  "keyedit_protection_action_new_passkey": undefined;
+  "keyedit_protection_action_new_password": undefined;
+  "keyedit_protection_action_to_passkey": undefined;
+  "keyedit_protection_action_to_password": undefined;
+  "keyedit_protection_confirm_label": undefined;
+  "keyedit_protection_current_badge": undefined;
   "keyedit_protection_current_passkey": undefined;
   "keyedit_protection_current_placeholder": undefined;
   "keyedit_protection_hint": undefined;
@@ -368,6 +372,8 @@ export interface MessageArgs {
   "keyedit_protection_title": undefined;
   "keyedit_protection_toast": undefined;
   "keyedit_revoke_key_action": undefined;
+  "keyedit_revoke_key_local_body": undefined;
+  "keyedit_revoke_key_local_title": undefined;
   "keyedit_revoke_key_row": undefined;
   "keyedit_revoke_key_row_hint": undefined;
   "keyedit_revoke_key_title": undefined;

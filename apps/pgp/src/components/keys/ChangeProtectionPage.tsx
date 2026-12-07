@@ -1,7 +1,12 @@
 import { useState } from "react";
-import { LoaderIcon } from "lucide-react";
+import {
+  FingerprintIcon,
+  KeyRoundIcon,
+  LoaderIcon,
+  ShieldCheckIcon,
+} from "lucide-react";
 
-import { BlockLabel, Input } from "@amibeingpwned/ui";
+import { Block, BlockLabel, Input } from "@amibeingpwned/ui";
 
 import { SubPage } from "~/components/shared/SubPage";
 import { useKeyring, useVault } from "~/hooks";
@@ -33,6 +38,15 @@ export function ChangeProtectionPage({
     masterSealSalt: vault.masterSealSalt,
   });
   const isPassword = blob?.protection.method === "password";
+  // Say what the button will do, not just "Change".
+  const actionText =
+    choice.method === "passkey"
+      ? isPassword
+        ? t("keyedit_protection_action_to_passkey")
+        : t("keyedit_protection_action_new_passkey")
+      : isPassword
+        ? t("keyedit_protection_action_new_password")
+        : t("keyedit_protection_action_to_password");
   const invalid = choice.validate();
   // Only once both boxes are filled: a half-typed password isn't an error.
   const shownError =
@@ -70,7 +84,7 @@ export function ChangeProtectionPage({
       actions={[
         {
           type: "primary",
-          text: t("keyedit_protection_action"),
+          text: actionText,
           busyText: t("shared_saving"),
           disabled:
             !blob || invalid !== null || (isPassword && current.length === 0),
@@ -86,38 +100,55 @@ export function ChangeProtectionPage({
             <LoaderIcon className="text-muted-foreground h-5 w-5 animate-spin" />
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div className="space-y-1.5">
-              <BlockLabel>{t("keyedit_protection_current_label")}</BlockLabel>
-              {isPassword ? (
-                <Input
-                  type="password"
-                  autoComplete="current-password"
-                  autoFocus
-                  placeholder={t("keyedit_protection_current_placeholder")}
-                  aria-label={t("keyedit_protection_current_placeholder")}
-                  value={current}
-                  onChange={(e) => setCurrent(e.target.value)}
-                />
-              ) : (
-                <p className="text-muted-foreground px-1 text-[11px]">
-                  {t("keyedit_protection_current_passkey")}
-                </p>
-              )}
+              <BlockLabel>{t("keyedit_protection_confirm_label")}</BlockLabel>
+              <Block className="space-y-3 p-3.5">
+                <div className="flex items-center gap-3">
+                  <span className="bg-secondary text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-full [&>svg]:size-4">
+                    {isPassword ? <KeyRoundIcon /> : <FingerprintIcon />}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">
+                      {isPassword
+                        ? t("keyedit_protection_now_password")
+                        : t("keyedit_protection_now_passkey")}
+                    </p>
+                    {!isPassword && (
+                      <p className="text-muted-foreground text-xs">
+                        {t("keyedit_protection_current_passkey")}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                {isPassword && (
+                  <Input
+                    type="password"
+                    autoComplete="current-password"
+                    autoFocus
+                    placeholder={t("keyedit_protection_current_placeholder")}
+                    aria-label={t("keyedit_protection_current_placeholder")}
+                    value={current}
+                    onChange={(e) => setCurrent(e.target.value)}
+                  />
+                )}
+              </Block>
             </div>
             <div className="space-y-1.5">
               <BlockLabel>{t("keyedit_protection_new_label")}</BlockLabel>
               <ProtectionMethodPicker
                 {...choice.pickerProps}
                 embedded
+                currentMethod={blob.protection.method}
                 error={shownError}
                 onSubmit={() => api.runAction(0)}
                 submitting={api.busy}
               />
             </div>
-            <p className="text-muted-foreground px-1 text-[11px]">
-              {t("keyedit_protection_hint")}
-            </p>
+            <div className="text-muted-foreground flex gap-2 px-1 text-[11px]">
+              <ShieldCheckIcon className="mt-px h-3.5 w-3.5 shrink-0" />
+              <p>{t("keyedit_protection_hint")}</p>
+            </div>
           </div>
         )
       }

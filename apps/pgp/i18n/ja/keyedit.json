@@ -84,8 +84,8 @@
     "description": "Row on your key's details page that opens the revoke key page."
   },
   "keyedit_revoke_key_row_hint": {
-    "message": "使用をやめるよう全員に知らせる",
-    "description": "Hint under 'Revoke this key'."
+    "message": "完全に使用を終了します。どこにも送信されません。",
+    "description": "Hint under 'Revoke this key'. Must make clear revoking doesn't contact any server."
   },
   "keyedit_revoke_key_title": {
     "message": "鍵を失効",
@@ -96,8 +96,8 @@
     "description": "Confirm button on that page."
   },
   "keyedit_revoke_key_toast": {
-    "message": "鍵を失効しました",
-    "description": "Toast after the key was revoked."
+    "message": "このデバイスで鍵を失効しました",
+    "description": "Toast after the key was revoked locally."
   },
   "keyedit_revoke_key_warning_title": {
     "message": "元に戻せません",
@@ -123,17 +123,9 @@
     "message": "保護を変更",
     "description": "Title of the page that changes a key's password or passkey."
   },
-  "keyedit_protection_action": {
-    "message": "変更",
-    "description": "Confirm button on that page."
-  },
   "keyedit_protection_toast": {
     "message": "保護を変更しました",
     "description": "Toast after the key's protection changed."
-  },
-  "keyedit_protection_current_label": {
-    "message": "現在",
-    "description": "Label above the current password (or passkey note)."
   },
   "keyedit_protection_current_placeholder": {
     "message": "現在の鍵のパスワード",
@@ -144,11 +136,43 @@
     "description": "Shown instead of a password field when the key uses a passkey."
   },
   "keyedit_protection_new_label": {
-    "message": "新規",
-    "description": "Label above the new protection choice."
+    "message": "保護方法",
+    "description": "Label above the choice of new protection."
   },
   "keyedit_protection_hint": {
-    "message": "変わるのはこのデバイス上のコピーだけです。公開鍵は変わらないため、共有する必要はありません。",
-    "description": "Hint at the bottom of the change protection page."
+    "message": "変わるのはこのデバイス上のコピーだけです。どこにも送信されず、公開鍵も変わらないため、共有する必要はありません。",
+    "description": "Note at the bottom of the change protection page."
+  },
+  "keyedit_revoke_key_local_title": {
+    "message": "どこにも送信されません",
+    "description": "Title of the note on the revoke key page explaining revoking is local."
+  },
+  "keyedit_revoke_key_local_body": {
+    "message": "鍵はこのデバイス上でのみ失効します。更新した公開鍵を相手に送るか、自分で鍵サーバーにアップロードすると、相手に伝わります。共有するようリマインドが表示されます。",
+    "description": "Body of that note."
+  },
+  "keyedit_protection_confirm_label": {
+    "message": "本人確認",
+    "description": "Label above the card showing the key's current protection, where the user enters the current password."
+  },
+  "keyedit_protection_current_badge": {
+    "message": "現在",
+    "description": "Tag on the protection option the key uses now."
+  },
+  "keyedit_protection_action_to_passkey": {
+    "message": "パスキーに切り替え",
+    "description": "Confirm button when moving from a password to a passkey."
+  },
+  "keyedit_protection_action_new_passkey": {
+    "message": "新しいパスキーを使用",
+    "description": "Confirm button when replacing one passkey with another."
+  },
+  "keyedit_protection_action_to_password": {
+    "message": "パスワードに切り替え",
+    "description": "Confirm button when moving from a passkey to a password."
+  },
+  "keyedit_protection_action_new_password": {
+    "message": "パスワードを変更",
+    "description": "Confirm button when replacing a password with a new one."
   }
 }

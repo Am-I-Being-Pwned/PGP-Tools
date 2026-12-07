@@ -1429,13 +1429,29 @@
     "message": "मुख्य नाम और ईमेल बदला गया",
     "description": "Toast after the main user ID changed."
   },
-  "keyedit_protection_action": {
-    "message": "बदलें",
-    "description": "Confirm button on that page."
+  "keyedit_protection_action_new_passkey": {
+    "message": "नई पासकी उपयोग करें",
+    "description": "Confirm button when replacing one passkey with another."
   },
-  "keyedit_protection_current_label": {
+  "keyedit_protection_action_new_password": {
+    "message": "पासवर्ड बदलें",
+    "description": "Confirm button when replacing a password with a new one."
+  },
+  "keyedit_protection_action_to_passkey": {
+    "message": "पासकी पर जाएँ",
+    "description": "Confirm button when moving from a password to a passkey."
+  },
+  "keyedit_protection_action_to_password": {
+    "message": "पासवर्ड पर जाएँ",
+    "description": "Confirm button when moving from a passkey to a password."
+  },
+  "keyedit_protection_confirm_label": {
+    "message": "पुष्टि करें कि यह आप हैं",
+    "description": "Label above the card showing the key's current protection, where the user enters the current password."
+  },
+  "keyedit_protection_current_badge": {
     "message": "मौजूदा",
-    "description": "Label above the current password (or passkey note)."
+    "description": "Tag on the protection option the key uses now."
   },
   "keyedit_protection_current_passkey": {
     "message": "आप पहले अपनी मौजूदा पासकी से पुष्टि करेंगे।",
@@ -1446,12 +1462,12 @@
     "description": "Placeholder of the current password field."
   },
   "keyedit_protection_hint": {
-    "message": "केवल इस डिवाइस की प्रति बदलती है। आपकी सार्वजनिक कुंजी वही रहती है, इसलिए साझा करने को कुछ नहीं है।",
-    "description": "Hint at the bottom of the change protection page."
+    "message": "केवल इस डिवाइस की प्रति बदलती है। कुछ भी कहीं नहीं भेजा जाता, और आपकी सार्वजनिक कुंजी वही रहती है, इसलिए साझा करने को कुछ नहीं है।",
+    "description": "Note at the bottom of the change protection page."
   },
   "keyedit_protection_new_label": {
-    "message": "नई",
-    "description": "Label above the new protection choice."
+    "message": "इससे सुरक्षित करें",
+    "description": "Label above the choice of new protection."
   },
   "keyedit_protection_now_passkey": {
     "message": "पासकी से सुरक्षित",
@@ -1477,21 +1493,29 @@
     "message": "कुंजी रद्द करें",
     "description": "Confirm button on that page."
   },
+  "keyedit_revoke_key_local_body": {
+    "message": "कुंजी केवल इस डिवाइस पर रद्द होती है। लोगों को तब पता चलता है जब आप उन्हें अपनी अपडेट की गई सार्वजनिक कुंजी भेजते हैं, या आप खुद उसे किसी कीसर्वर पर अपलोड करते हैं। आपको इसे साझा करने की याद दिलाई जाएगी।",
+    "description": "Body of that note."
+  },
+  "keyedit_revoke_key_local_title": {
+    "message": "कुछ भी कहीं नहीं भेजा जाता",
+    "description": "Title of the note on the revoke key page explaining revoking is local."
+  },
   "keyedit_revoke_key_row": {
     "message": "इस कुंजी को रद्द करें",
     "description": "Row on your key's details page that opens the revoke key page."
   },
   "keyedit_revoke_key_row_hint": {
-    "message": "सभी को इसका उपयोग बंद करने के लिए कहें",
-    "description": "Hint under 'Revoke this key'."
+    "message": "इसे हमेशा के लिए बंद करें। कुछ भी कहीं नहीं भेजा जाता।",
+    "description": "Hint under 'Revoke this key'. Must make clear revoking doesn't contact any server."
   },
   "keyedit_revoke_key_title": {
     "message": "कुंजी रद्द करें",
     "description": "Title of the page that revokes your whole key."
   },
   "keyedit_revoke_key_toast": {
-    "message": "कुंजी रद्द की गई",
-    "description": "Toast after the key was revoked."
+    "message": "इस डिवाइस पर कुंजी रद्द की गई",
+    "description": "Toast after the key was revoked locally."
   },
   "keyedit_revoke_key_warning_body": {
     "message": "लोगों को आपकी अपडेट की गई सार्वजनिक कुंजी मिलने के बाद वे इसके लिए एन्क्रिप्ट नहीं कर सकेंगे और इसके नए हस्ताक्षरों पर भरोसा नहीं करेंगे। आप पुराने संदेश यहाँ अब भी डिक्रिप्ट कर सकते हैं। नई कुंजी बनाई? बदली गई चुनें।",

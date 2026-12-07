@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LoaderIcon, TriangleAlertIcon } from "lucide-react";
+import { CloudOffIcon, LoaderIcon, TriangleAlertIcon } from "lucide-react";
 
 import {
   Block,
@@ -624,6 +624,20 @@ export function SubkeyEditPage({
             {mode.kind === "revoke-key" && (
               <>
                 <RevokeReasonPicker value={reason} onChange={setReason} />
+                <div
+                  className="bg-secondary/60 flex gap-2.5 rounded-xl px-3.5 py-3"
+                  role="note"
+                >
+                  <CloudOffIcon className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
+                  <div className="space-y-1">
+                    <p className="text-xs font-medium">
+                      {t("keyedit_revoke_key_local_title")}
+                    </p>
+                    <p className="text-muted-foreground text-[11px]">
+                      {t("keyedit_revoke_key_local_body")}
+                    </p>
+                  </div>
+                </div>
                 <div
                   className="bg-destructive/10 flex gap-2.5 rounded-xl px-3.5 py-3"
                   role="note"

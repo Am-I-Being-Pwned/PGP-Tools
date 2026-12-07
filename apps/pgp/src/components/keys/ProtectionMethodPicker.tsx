@@ -15,8 +15,11 @@ interface ProtectionMethodPickerProps {
   onSubmit: () => void;
   /** Absent with `embedded`. */
   onBack?: () => void;
-  /** Inside a page that has its own buttons: render no Back/Continue. */
+  /** Inside a page that has its own buttons and heading: render no
+   *  intro and no Back/Continue. */
   embedded?: boolean;
+  /** What the key uses now, when changing it: tagged "Current". */
+  currentMethod?: ProtectionMethod;
   submitting: boolean;
   submitLabel?: string;
   reusePasskeyCredentialId?: string;
@@ -40,6 +43,7 @@ export function ProtectionMethodPicker({
   onSubmit,
   onBack,
   embedded,
+  currentMethod,
   submitting,
   submitLabel,
   reusePasskeyCredentialId,
@@ -50,9 +54,11 @@ export function ProtectionMethodPicker({
 
   return (
     <div className="space-y-3">
-      <p className="text-muted-foreground text-xs">
-        {t("keygen_protection_intro")}
-      </p>
+      {!embedded && (
+        <p className="text-muted-foreground text-xs">
+          {t("keygen_protection_intro")}
+        </p>
+      )}
 
       {/* Native radios stay underneath: they carry keyboard and group semantics. */}
       <BlockStack>
@@ -71,11 +77,14 @@ export function ProtectionMethodPicker({
             disabled={!prfAvailable}
             className="accent-primary mt-0.5"
           />
-          <div>
-            <p className="flex items-center justify-between text-sm font-medium">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center justify-between gap-2 text-sm font-medium">
               {t("keygen_protection_passkey")}
-              <span className="text-good text-xs font-normal">
-                {t("keygen_protection_recommended")}
+              <span className="flex items-center gap-2">
+                {currentMethod === "passkey" && <CurrentTag />}
+                <span className="text-good text-xs font-normal">
+                  {t("keygen_protection_recommended")}
+                </span>
               </span>
             </p>
             <p className="text-muted-foreground text-xs">
@@ -114,9 +123,10 @@ export function ProtectionMethodPicker({
             onChange={() => onMethodChange("password")}
             className="accent-primary mt-0.5"
           />
-          <div>
-            <p className="text-sm font-medium">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center justify-between gap-2 text-sm font-medium">
               {t("keygen_protection_password")}
+              {currentMethod === "password" && <CurrentTag />}
             </p>
             <p className="text-muted-foreground text-xs">
               {t("keygen_protection_password_desc")}
@@ -192,5 +202,13 @@ export function ProtectionMethodPicker({
         </div>
       )}
     </div>
+  );
+}
+
+function CurrentTag() {
+  return (
+    <span className="bg-secondary text-muted-foreground rounded px-1.5 py-px text-[10px] font-normal">
+      {t("keyedit_protection_current_badge")}
+    </span>
   );
 }

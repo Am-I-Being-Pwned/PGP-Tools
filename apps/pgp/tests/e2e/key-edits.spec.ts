@@ -90,16 +90,21 @@ test("change the key's password", async ({ panel }) => {
   await panel.getByRole("button", { name: /Change protection/ }).click();
   const page = panel.getByRole("region", { name: "Change protection" });
   await page.getByPlaceholder("Current key password").fill(PASSWORD);
+  // Says what it has now, and which option that is.
+  await expect(page.getByText("Protected by a password")).toBeVisible();
+  await expect(page.getByText("Current", { exact: true })).toBeVisible();
   await page.locator('input[name="protection"]').nth(1).check();
   await page.getByLabel("Password", { exact: true }).fill(NEW_PASSWORD);
   // A mismatch is shown, and blocks the change.
   await page.getByLabel("Confirm password").fill("something else");
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Change", exact: true }),
+    page.getByRole("button", { name: "Change password", exact: true }),
   ).toBeDisabled();
   await page.getByLabel("Confirm password").fill(NEW_PASSWORD);
-  await page.getByRole("button", { name: "Change", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Change password", exact: true })
+    .click();
   await expect(page).toBeHidden({ timeout: 30_000 });
   await expect(panel.getByText("Protection changed").first()).toBeVisible();
   // Unlocked before, unlocked after.
@@ -139,7 +144,9 @@ test("move the key from a password to a passkey", async ({
   const page = panel.getByRole("region", { name: "Change protection" });
   await page.getByPlaceholder("Current key password").fill(PASSWORD);
   await page.locator('input[name="protection"]').nth(0).check();
-  await page.getByRole("button", { name: "Change", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Switch to passkey", exact: true })
+    .click();
   await expect(page).toBeHidden({ timeout: 30_000 });
   await expect(panel.getByText("Protection changed").first()).toBeVisible();
   await expect(
@@ -160,9 +167,13 @@ test("revoke the whole key", async ({ panel }) => {
   await panel.getByRole("button", { name: /Revoke this key/ }).click();
   const page = panel.getByRole("region", { name: "Revoke key" });
   await expect(page.getByText("This can't be undone")).toBeVisible();
+  // Says plainly that nothing goes to a server.
+  await expect(page.getByText("Nothing is sent anywhere")).toBeVisible();
   await page.getByRole("radio", { name: "Replaced" }).click();
   await confirm(panel, "Revoke key", "Revoke key");
-  await expect(panel.getByText("Key revoked").first()).toBeVisible();
+  await expect(
+    panel.getByText("Key revoked on this device").first(),
+  ).toBeVisible();
   await expect(
     panel.getByRole("status", { name: "Send people your updated key" }),
   ).toBeVisible();

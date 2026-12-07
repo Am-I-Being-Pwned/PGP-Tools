@@ -84,8 +84,8 @@
     "description": "Row on your key's details page that opens the revoke key page."
   },
   "keyedit_revoke_key_row_hint": {
-    "message": "Di' a tutti di smettere di usarla",
-    "description": "Hint under 'Revoke this key'."
+    "message": "Ritirala per sempre. Non viene inviato nulla.",
+    "description": "Hint under 'Revoke this key'. Must make clear revoking doesn't contact any server."
   },
   "keyedit_revoke_key_title": {
     "message": "Revoca chiave",
@@ -96,8 +96,8 @@
     "description": "Confirm button on that page."
   },
   "keyedit_revoke_key_toast": {
-    "message": "Chiave revocata",
-    "description": "Toast after the key was revoked."
+    "message": "Chiave revocata su questo dispositivo",
+    "description": "Toast after the key was revoked locally."
   },
   "keyedit_revoke_key_warning_title": {
     "message": "Non si può annullare",
@@ -123,17 +123,9 @@
     "message": "Cambia protezione",
     "description": "Title of the page that changes a key's password or passkey."
   },
-  "keyedit_protection_action": {
-    "message": "Cambia",
-    "description": "Confirm button on that page."
-  },
   "keyedit_protection_toast": {
     "message": "Protezione cambiata",
     "description": "Toast after the key's protection changed."
-  },
-  "keyedit_protection_current_label": {
-    "message": "Attuale",
-    "description": "Label above the current password (or passkey note)."
   },
   "keyedit_protection_current_placeholder": {
     "message": "Password attuale della chiave",
@@ -144,11 +136,43 @@
     "description": "Shown instead of a password field when the key uses a passkey."
   },
   "keyedit_protection_new_label": {
-    "message": "Nuova",
-    "description": "Label above the new protection choice."
+    "message": "Proteggila con",
+    "description": "Label above the choice of new protection."
   },
   "keyedit_protection_hint": {
-    "message": "Cambia solo la copia su questo dispositivo. La tua chiave pubblica resta uguale, quindi non c'è niente da condividere.",
-    "description": "Hint at the bottom of the change protection page."
+    "message": "Cambia solo la copia su questo dispositivo. Non viene inviato nulla e la tua chiave pubblica resta uguale, quindi non c'è niente da condividere.",
+    "description": "Note at the bottom of the change protection page."
+  },
+  "keyedit_revoke_key_local_title": {
+    "message": "Non viene inviato nulla",
+    "description": "Title of the note on the revoke key page explaining revoking is local."
+  },
+  "keyedit_revoke_key_local_body": {
+    "message": "La chiave viene revocata solo su questo dispositivo. Gli altri lo scoprono quando invii loro la tua chiave pubblica aggiornata, o se la carichi tu su un keyserver. Ti ricorderemo di condividerla.",
+    "description": "Body of that note."
+  },
+  "keyedit_protection_confirm_label": {
+    "message": "Conferma che sei tu",
+    "description": "Label above the card showing the key's current protection, where the user enters the current password."
+  },
+  "keyedit_protection_current_badge": {
+    "message": "Attuale",
+    "description": "Tag on the protection option the key uses now."
+  },
+  "keyedit_protection_action_to_passkey": {
+    "message": "Passa alla passkey",
+    "description": "Confirm button when moving from a password to a passkey."
+  },
+  "keyedit_protection_action_new_passkey": {
+    "message": "Usa nuova passkey",
+    "description": "Confirm button when replacing one passkey with another."
+  },
+  "keyedit_protection_action_to_password": {
+    "message": "Passa alla password",
+    "description": "Confirm button when moving from a passkey to a password."
+  },
+  "keyedit_protection_action_new_password": {
+    "message": "Cambia password",
+    "description": "Confirm button when replacing a password with a new one."
   }
 }

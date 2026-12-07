@@ -84,8 +84,8 @@
     "description": "Row on your key's details page that opens the revoke key page."
   },
   "keyedit_revoke_key_row_hint": {
-    "message": "通知所有人停止使用",
-    "description": "Hint under 'Revoke this key'."
+    "message": "永久停用。不会发送任何内容。",
+    "description": "Hint under 'Revoke this key'. Must make clear revoking doesn't contact any server."
   },
   "keyedit_revoke_key_title": {
     "message": "吊销密钥",
@@ -96,8 +96,8 @@
     "description": "Confirm button on that page."
   },
   "keyedit_revoke_key_toast": {
-    "message": "密钥已吊销",
-    "description": "Toast after the key was revoked."
+    "message": "已在此设备上吊销密钥",
+    "description": "Toast after the key was revoked locally."
   },
   "keyedit_revoke_key_warning_title": {
     "message": "此操作无法撤销",
@@ -123,17 +123,9 @@
     "message": "更改保护方式",
     "description": "Title of the page that changes a key's password or passkey."
   },
-  "keyedit_protection_action": {
-    "message": "更改",
-    "description": "Confirm button on that page."
-  },
   "keyedit_protection_toast": {
     "message": "保护方式已更改",
     "description": "Toast after the key's protection changed."
-  },
-  "keyedit_protection_current_label": {
-    "message": "当前",
-    "description": "Label above the current password (or passkey note)."
   },
   "keyedit_protection_current_placeholder": {
     "message": "当前密钥密码",
@@ -144,11 +136,43 @@
     "description": "Shown instead of a password field when the key uses a passkey."
   },
   "keyedit_protection_new_label": {
-    "message": "新",
-    "description": "Label above the new protection choice."
+    "message": "保护方式",
+    "description": "Label above the choice of new protection."
   },
   "keyedit_protection_hint": {
-    "message": "只有此设备上的副本会改变。你的公钥保持不变，无需分享。",
-    "description": "Hint at the bottom of the change protection page."
+    "message": "只有此设备上的副本会改变。不会发送任何内容，你的公钥也保持不变，无需分享。",
+    "description": "Note at the bottom of the change protection page."
+  },
+  "keyedit_revoke_key_local_title": {
+    "message": "不会发送任何内容",
+    "description": "Title of the note on the revoke key page explaining revoking is local."
+  },
+  "keyedit_revoke_key_local_body": {
+    "message": "密钥仅在此设备上吊销。当你把更新后的公钥发给别人，或自己上传到密钥服务器时，别人才会知道。之后会提醒你分享。",
+    "description": "Body of that note."
+  },
+  "keyedit_protection_confirm_label": {
+    "message": "确认是你本人",
+    "description": "Label above the card showing the key's current protection, where the user enters the current password."
+  },
+  "keyedit_protection_current_badge": {
+    "message": "当前",
+    "description": "Tag on the protection option the key uses now."
+  },
+  "keyedit_protection_action_to_passkey": {
+    "message": "改用通行密钥",
+    "description": "Confirm button when moving from a password to a passkey."
+  },
+  "keyedit_protection_action_new_passkey": {
+    "message": "使用新的通行密钥",
+    "description": "Confirm button when replacing one passkey with another."
+  },
+  "keyedit_protection_action_to_password": {
+    "message": "改用密码",
+    "description": "Confirm button when moving from a passkey to a password."
+  },
+  "keyedit_protection_action_new_password": {
+    "message": "更改密码",
+    "description": "Confirm button when replacing a password with a new one."
   }
 }
