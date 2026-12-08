@@ -473,7 +473,7 @@ export function resolveKeyId(
 ): string | null {
   const pool =
     s.mode === "sign"
-      ? keys.filter(isPgpRecord)
+      ? keys.filter((k) => isPgpRecord(k) && !k.revoked)
       : s.mode === "decrypt" && s.age
         ? keys.filter(isSshRecord)
         : keys;

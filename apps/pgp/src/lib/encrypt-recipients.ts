@@ -6,6 +6,8 @@ import type { ProtectedKeyBlob } from "./storage/keyring";
 interface OwnKey {
   keyId: string;
   publicKeyArmored: string;
+  /** A revoked key is never encrypted to, self included. */
+  revoked?: boolean;
   /** Absent means `"pgp"`. */
   kind?: StoredKeyKind;
 }
@@ -41,14 +43,17 @@ export function resolveSelectedRecipients(
   // Prefer the usable contact the picker showed; a stale selection still
   // fails loudly at encrypt time.
   return selectedIds
-    .map(
-      (id) =>
-        ownKeys.find((k) => k.keyId === id) ??
+    .map((id) => {
+      // Own keys win an id. A revoked one drops out (it can't be encrypted
+      // to) rather than hand its id on to a contact claiming it.
+      const own = ownKeys.find((k) => k.keyId === id);
+      if (own) return own.revoked ? undefined : own;
+      return (
         contacts.find(
           (c) => c.keyId === id && c.usableForEncryption !== false,
-        ) ??
-        contacts.find((c) => c.keyId === id),
-    )
+        ) ?? contacts.find((c) => c.keyId === id)
+      );
+    })
     .filter((k) => k !== undefined);
 }
 
@@ -169,10 +174,9 @@ export function buildEncryptRecipients(options: {
   }
 
   // Encrypt-to-self must stay inside the chosen engine.
-  const eligibleOwnKeys =
-    engine === null
-      ? ownKeys
-      : ownKeys.filter((k) => storedKeyKind(k) === engine);
+  const eligibleOwnKeys = ownKeys.filter(
+    (k) => !k.revoked && (engine === null || storedKeyKind(k) === engine),
+  );
 
   const deduped: SelectedRecipient[] = [];
   for (const recipient of recipients) {

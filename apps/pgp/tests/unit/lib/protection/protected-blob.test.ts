@@ -180,7 +180,7 @@ describe("packed wasm return layout", () => {
 
     wasmStub.module.generateProtectedWithPrf = () => view;
     const result = await generateProtectedWithPrf(
-      { name: "a", email: "a@b.test" },
+      { name: "a", email: "a@b.test", subkeys: [] },
       new Uint8Array(32),
       new Uint8Array(32),
     );

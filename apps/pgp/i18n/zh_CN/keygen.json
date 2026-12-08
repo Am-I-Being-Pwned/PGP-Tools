@@ -63,16 +63,10 @@
     "message": "算法"
   },
   "keygen_algorithm_hint_ecc": {
-    "message": "现代、快速、密钥体积小。推荐大多数用途使用。"
+    "message": "推荐。可与 GnuPG 和其他 OpenPGP 应用配合使用，并额外加入 ML-KEM-768，让来自支持它的应用的消息也能抵御量子计算机。"
   },
   "keygen_algorithm_hint_rsa": {
-    "message": "兼容性好，但速度较慢，且其 RSA 实现存在已知的时序侧信道 (Marvin)。除非需要 RSA，否则请选择 ECC。"
-  },
-  "keygen_algorithm_pq": {
-    "message": "抗量子"
-  },
-  "keygen_algorithm_hint_pq": {
-    "message": "加密也能抵御未来的量子计算机（ML-KEM-768 + X25519）。签名仍使用 Ed25519。GnuPG 和大多数其他 OpenPGP 工具还无法向此密钥加密。"
+    "message": "仅适用于旧系统：速度较慢，没有抗量子保护，而且其 RSA 代码存在已知的时序侧信道（Marvin）。除非需要 RSA，否则请选择 ECC。"
   },
   "keygen_key_size_label": {
     "message": "密钥长度"
@@ -361,5 +355,41 @@
   },
   "keygen_export_summary_private_keys_other": {
     "message": "你已解锁的 $count$ 个私钥"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "抗量子"
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "使用 ML-DSA-65 签名、ML-KEM-768 接收，两者都旨在抵御量子计算机。只有当每个收件人的密钥都同样安全时，消息才有这种强度。公钥约 30 KB。"
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "较新的密钥格式：GnuPG 和大多数应用暂时无法导入，因此它们的用户无法给你加密消息，也无法验证你的签名。你给他们加密仍然可以正常使用。"
+  },
+  "keygen_subkeys_label": {
+    "message": "子密钥"
+  },
+  "keygen_subkeys_hint": {
+    "message": "随密钥一起创建，各司其职。之后也可以更改。"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "编辑子密钥"
+  },
+  "keygen_subkey_remove": {
+    "message": "移除"
+  },
+  "keygen_subkey_done": {
+    "message": "完成"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "请添加签名子密钥，否则此密钥无法签名。"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "请添加加密子密钥，否则没人能加密给此密钥。"
+  },
+  "keygen_subkeys_reset": {
+    "message": "子密钥已重置为此密钥类型的默认设置，你对它们的更改已清除。"
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "与密钥同时到期。要为此子密钥单独设置日期，请先选择密钥的到期日期。"
   }
 }

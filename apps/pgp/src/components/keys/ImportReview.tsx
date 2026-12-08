@@ -1,8 +1,15 @@
 import { useState } from "react";
-import { TriangleAlertIcon } from "lucide-react";
+import {
+  CopyPlusIcon,
+  DownloadIcon,
+  RefreshCwIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from "lucide-react";
 
-import { Block, BlockStack, Button, Segmented } from "@amibeingpwned/ui";
+import { Block, BlockStack, Button } from "@amibeingpwned/ui";
 
+import { FitSegmented } from "~/components/shared/FitSegmented";
 import { KeyAvatar } from "~/components/shared/KeyAvatar";
 import { MarkedText } from "~/components/shared/MarkedText";
 import { t, tn } from "~/lib/i18n";
@@ -249,33 +256,46 @@ export function ImportReview({
                   </p>
                 )}
                 {decision !== undefined && (
-                  <Segmented
+                  <FitSegmented
                     size="sm"
-                    fill
                     ariaLabel={t("import_review_choice_aria", { name })}
                     value={decision}
                     onValueChange={(d) => decide(key.keyId, d)}
                     options={[
-                      { value: "skip", label: t("import_review_choice_skip") },
                       {
-                        value: "import",
-                        // Saving a same-lookup re-fetch supersedes the old
-                        // record (see `upsertContacts`), so it never
-                        // offers to keep both.
-                        label: key.replaces
-                          ? t("import_review_choice_replace")
-                          : key.conflict &&
-                              key.conflict.kind !== "key" &&
-                              key.status === "new" &&
-                              isPublicKind(key.kind)
-                            ? t("import_review_choice_keep_both")
-                            : t("import_review_choice_import"),
+                        value: "skip",
+                        label: t("import_review_choice_skip"),
+                        icon: XIcon,
                       },
+                      // Saving a same-lookup re-fetch supersedes the old
+                      // record (see `upsertContacts`), so it never offers
+                      // to keep both.
+                      key.replaces
+                        ? {
+                            value: "import" as const,
+                            label: t("import_review_choice_replace"),
+                            icon: RefreshCwIcon,
+                          }
+                        : key.conflict &&
+                            key.conflict.kind !== "key" &&
+                            key.status === "new" &&
+                            isPublicKind(key.kind)
+                          ? {
+                              value: "import" as const,
+                              label: t("import_review_choice_keep_both"),
+                              icon: CopyPlusIcon,
+                            }
+                          : {
+                              value: "import" as const,
+                              label: t("import_review_choice_import"),
+                              icon: DownloadIcon,
+                            },
                       ...(canReplace(key) && !key.replaces
                         ? [
                             {
                               value: "replace" as const,
                               label: t("import_review_choice_replace"),
+                              icon: RefreshCwIcon,
                             },
                           ]
                         : []),

@@ -32,6 +32,9 @@ export interface ProtectedKeyBlob extends KindDiscriminated {
   revocationCertificate?: string;
   /** Non-blocking parse warning (e.g. SHA-1 binding); key stays usable. */
   securityWarning?: string;
+  /** OpenPGP only: the whole key is revoked. It still decrypts, but never
+   *  signs and is never encrypted to (self included). */
+  revoked?: boolean;
   /** How the private half is sealed (`protection/protected-blob.ts`). */
   protection: KeyProtection;
   encryptedPrivateKey: string; // base64 ciphertext
@@ -166,17 +169,114 @@ export async function updateAlias(keyId: string, alias: string): Promise<void> {
 
 /** Swap a key's at-rest sealing. Other fields are read fresh under the
  *  lock so a stale snapshot can't clobber them. Throws when the key is
- *  missing: the caller reports success, so a silent no-op would lie. */
+ *  missing: the caller reports success, so a silent no-op would lie.
+ *  `expectedCiphertext` is the sealed key the re-seal was opened from: if
+ *  an edit replaced it meanwhile, writing would bring the old cert back
+ *  under the edited public half, so this refuses instead. */
 export async function replaceKeyProtection(
   keyId: string,
-  parts: Pick<ProtectedKeyBlob, "protection" | "encryptedPrivateKey" | "iv">,
+  expectedCiphertext: string,
+  parts: SealParts,
+): Promise<void> {
+  await updateSealed(
+    keyId,
+    expectedCiphertext,
+    "This key changed while it was being re-sealed.",
+    () => undefined,
+    parts,
+  );
+}
+
+/** Compare-and-swap on the sealed key: apply `edit` and the new seal only
+ *  if the entry still holds `expectedCiphertext`; throw if it's missing. */
+async function updateSealed(
+  keyId: string,
+  expectedCiphertext: string,
+  changedMessage: string,
+  edit: (key: ProtectedKeyBlob) => void,
+  seal: SealParts,
 ): Promise<void> {
   await keyringStore.update(
     keyId,
     (key) => {
-      key.protection = parts.protection;
-      key.encryptedPrivateKey = parts.encryptedPrivateKey;
-      key.iv = parts.iv;
+      if (key.encryptedPrivateKey !== expectedCiphertext) {
+        throw new AppError("key-changed", changedMessage);
+      }
+      edit(key);
+      key.protection = seal.protection;
+      key.encryptedPrivateKey = seal.encryptedPrivateKey;
+      key.iv = seal.iv;
+    },
+    {
+      onMissing: (id) => {
+        throw new AppError("key-not-found", `Key ${id} is not in the keyring`);
+      },
+    },
+  );
+}
+
+/** A key's at-rest seal: what a protection change replaces. */
+export type SealParts = Pick<
+  ProtectedKeyBlob,
+  "protection" | "encryptedPrivateKey" | "iv"
+>;
+
+/** What an edit replaces: the public cert and the re-sealed secret, and
+ *  the user IDs when the edit changed them. */
+export type KeyMaterialParts = Pick<
+  ProtectedKeyBlob,
+  "publicKeyArmored" | "protection" | "encryptedPrivateKey" | "iv"
+> &
+  Partial<Pick<ProtectedKeyBlob, "userIds" | "revoked">>;
+
+/**
+ * Store an edited cert. `expectedCiphertext` is the sealed key the edit
+ * started from: if the entry moved on meanwhile (another edit, a re-seal),
+ * writing would drop that change, so this refuses instead.
+ */
+export async function replaceKeyMaterial(
+  keyId: string,
+  expectedCiphertext: string,
+  parts: KeyMaterialParts,
+): Promise<void> {
+  await updateSealed(
+    keyId,
+    expectedCiphertext,
+    "This key changed while it was being edited. Try again.",
+    (key) => {
+      key.publicKeyArmored = parts.publicKeyArmored;
+      // The engine's list, primary first: names and conflict checks follow.
+      if (parts.userIds && parts.userIds.length > 0)
+        key.userIds = parts.userIds;
+      // Only ever set: no edit un-revokes a key.
+      if (parts.revoked) key.revoked = true;
+    },
+    parts,
+  );
+}
+
+/**
+ * Save a revocation certificate applied to your key's PUBLIC half. The
+ * sealed secret is left as is: such a certificate is for when it can't be
+ * opened (lost password). `expectedPublic` is the copy it was merged into:
+ * if an edit replaced it meanwhile, this refuses rather than drop the edit.
+ */
+export async function revokeOwnPublicKey(
+  keyId: string,
+  expectedPublic: string,
+  revokedPublic: string,
+): Promise<void> {
+  await keyringStore.update(
+    keyId,
+    (key) => {
+      if (key.publicKeyArmored !== expectedPublic) {
+        throw new AppError(
+          "key-changed",
+          "This key changed while it was being revoked. Try again.",
+        );
+      }
+      key.publicKeyArmored = revokedPublic;
+      key.revoked = true;
     },
     {
       onMissing: (id) => {

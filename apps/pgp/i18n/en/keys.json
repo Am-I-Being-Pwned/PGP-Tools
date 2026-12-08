@@ -794,5 +794,9 @@
   "keys_check_revocation_needs_review": {
     "message": "$name$'s key on the keyserver has new names or addresses. Review them before they are saved.",
     "description": "Toast after the revocation check when the keyserver's copy of the key adds User IDs: nothing was saved, and the import review opens so the user can check them. $name$ is the contact's name."
+  },
+  "keys_banner_expired_own_extend": {
+    "message": "Extend it to keep using it.",
+    "description": "Second line of the expired banner on your own key, above the Extend key button."
   }
 }

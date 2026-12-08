@@ -8,6 +8,7 @@ import {
 import { AppError } from "~/lib/errors/app-error";
 import { t } from "~/lib/i18n";
 import { contactClash } from "~/lib/identity/binding";
+import { isV6Fingerprint } from "~/lib/keys/key-id";
 import { revocationCertificateWithHandle } from "~/lib/pgp/wasm";
 import { isSshRecord } from "~/lib/storage/key-kind";
 import { KeyDetailsPage, type KeyDetailsTarget } from "./KeyDetailsPage";
@@ -77,6 +78,8 @@ export function KeyDetailsRoute({
         keyDiscoveryEnabled &&
         target.kind === "contact" &&
         !isSshRecord(target.contact) &&
+        // The keyserver lookup takes v4 fingerprints only.
+        !isV6Fingerprint(target.contact.keyId) &&
         !target.contact.revoked
           ? () => void checkContactRevocation(target.contact)
           : undefined

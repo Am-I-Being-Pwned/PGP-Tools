@@ -14,7 +14,8 @@
       "inputs": [
         "gpg-wasm/src/**",
         "gpg-wasm/Cargo.toml",
-        "gpg-wasm/Cargo.lock"
+        "gpg-wasm/Cargo.lock",
+        "scripts/build-wasm.mjs"
       ],
       "outputs": ["gpg-wasm/pkg/**"]
     },

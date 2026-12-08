@@ -27,6 +27,8 @@ pub enum ErrorCode {
     TextOutsideSignature,
     KeyExpired,
     KeyRevoked,
+    /// A recipient whose only live encryption keys this build can't use.
+    KeyUnsupported,
     /// No OpenPGP armor / certificate in the input.
     NotPgpData,
     /// Argon2 S2K over the wasm ceiling: the password was never tried.
@@ -42,7 +44,7 @@ pub enum ErrorCode {
 }
 
 impl ErrorCode {
-    pub const ALL: [ErrorCode; 17] = [
+    pub const ALL: [ErrorCode; 18] = [
         ErrorCode::WrongPassphrase,
         ErrorCode::NotEncrypted,
         ErrorCode::TooLarge,
@@ -54,6 +56,7 @@ impl ErrorCode {
         ErrorCode::TextOutsideSignature,
         ErrorCode::KeyExpired,
         ErrorCode::KeyRevoked,
+        ErrorCode::KeyUnsupported,
         ErrorCode::NotPgpData,
         ErrorCode::KdfTooCostly,
         ErrorCode::SignLineTooLong,
@@ -75,6 +78,7 @@ impl ErrorCode {
             ErrorCode::TextOutsideSignature => "text-outside-signature",
             ErrorCode::KeyExpired => "key-expired",
             ErrorCode::KeyRevoked => "key-revoked",
+            ErrorCode::KeyUnsupported => "key-unsupported",
             ErrorCode::NotPgpData => "not-pgp-data",
             ErrorCode::KdfTooCostly => "kdf-too-costly",
             ErrorCode::SignLineTooLong => "sign-line-too-long",

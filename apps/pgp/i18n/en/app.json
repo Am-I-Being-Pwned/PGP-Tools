@@ -172,7 +172,7 @@
     "description": "Onboarding, final step heading: choose a bundle of security settings."
   },
   "app_onboarding_preset_body": {
-    "message": "How careful should PGP Tools be with your keys? Each option shows exactly what it sets, and you can change any of it later in Settings.",
+    "message": "How careful should PGP Tools be with your keys? Pick one to see exactly what it sets. You can change any of it later in Settings.",
     "description": "Onboarding, final step: paragraph under the heading. 'PGP Tools' is the brand name; 'Settings' is the settings tab."
   },
   "app_onboarding_unlock_with_vault": {
@@ -290,6 +290,10 @@
   "app_error_key_revoked": {
     "message": "A key involved in this operation has been revoked by its owner. Get their replacement key, then import it.",
     "description": "User-facing error: a recipient or signer key carries a revocation."
+  },
+  "app_error_key_unsupported": {
+    "message": "A recipient's key uses only encryption keys this app can't use, such as RSA larger than 4096 bits. Ask the key's owner for a Curve25519 or RSA-4096 encryption subkey, then import it.",
+    "description": "User-facing error: a recipient key's only usable encryption subkeys are of a kind this app cannot encrypt to (e.g. RSA over 4096 bits)."
   },
   "app_error_corrupted": {
     "message": "The data is corrupted or was cut off. Get a fresh, complete copy and try again.",
@@ -434,5 +438,9 @@
   "app_error_detached_needs_file": {
     "message": "This is a detached signature, which covers a separate file. To check it, add the file and its signature together.",
     "description": "User-facing error: the user tried to verify a detached signature (a signature over a separate file) on its own. They need to add the signed file and the signature together in Verify."
+  },
+  "app_error_key_changed": {
+    "message": "This key changed while it was being edited. Nothing was saved; try again.",
+    "description": "Error when a subkey edit finds the stored key was changed by something else meanwhile."
   }
 }

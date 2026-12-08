@@ -17,6 +17,7 @@ import { savePreference, useNav, usePreferences } from "~/hooks";
 import { sshPasswordReason } from "~/lib/encrypt-recipients";
 import { t } from "~/lib/i18n";
 import { requestUnlimitedHistoryStorage } from "~/lib/storage/history";
+import { isPgpRecord } from "~/lib/storage/key-kind";
 import type { ProtectedKeyBlob } from "~/lib/storage/keyring";
 import { INPUT_CLASS } from "~/lib/utils/styles";
 import { withoutHiddenCharacters } from "./hidden-characters";
@@ -115,7 +116,12 @@ export function SignKeyPickers({
           keys={s.mode === "sign" ? signKeyChoices : decryptKeyChoices}
           selectedKeyId={ws.selectedKeyId}
           onSelect={ws.selectPrivateKey}
-          emptyText={t("workspace_no_keys_yet")}
+          emptyText={
+            s.mode === "sign" &&
+            ws.myKeys.some((k) => isPgpRecord(k) && k.revoked)
+              ? t("workspace_sign_key_revoked")
+              : t("workspace_no_keys_yet")
+          }
           emptyAction={() => showTab("keys")}
           emptyActionLabel={t("workspace_create_one")}
         />

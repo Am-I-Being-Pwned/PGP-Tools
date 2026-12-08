@@ -92,11 +92,11 @@ test("one vault ceremony unlocks the keys sealed under it, and only when opted i
     await panel.getByPlaceholder("you@example.com").fill("vault@test.local");
     await panel.getByRole("button", { name: "Create my PGP key" }).click();
     // The opt-in is offered on the preset step for passkey masters.
-    const optIn = panel.getByRole("checkbox", {
+    const optIn = panel.getByRole("switch", {
       name: /Unlock keys with the vault/,
     });
     await expect(optIn).toBeVisible({ timeout: 30_000 });
-    await expect(optIn).not.toBeChecked();
+    await expect(optIn).toHaveAttribute("aria-checked", "false");
     await panel.getByRole("button", { name: "Keep the defaults" }).click();
     await expect(panel.getByRole("tab", { name: "Keys" })).toBeVisible({
       timeout: 30_000,

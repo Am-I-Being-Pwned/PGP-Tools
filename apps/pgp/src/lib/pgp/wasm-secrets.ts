@@ -19,7 +19,13 @@
  */
 
 import { unpackMetaBlob, type MetaBlob } from "~/lib/protection/protected-blob";
-import type { GenerateKeyOptions, ProtectResultMeta } from "./types";
+import type {
+  GenerateKeyOptions,
+  NewSubkeyAlgorithm,
+  ProtectResultMeta,
+  RevocationReason,
+  SubkeyPurpose,
+} from "./types";
 import { loadWasm } from "./wasm-loader";
 import {
   unpackDecryptResult,
@@ -281,6 +287,119 @@ export async function reprotectKeyWithPrf(
   const wasm = await loadWasm();
   return unpackResealResult(
     wasm.reprotectKeyWithPrf(handle, prfOutput, storedSecret),
+  );
+}
+
+// ── subkey edits (open + edit + re-seal in one call) ─────────────────
+
+/** Edits to your own key: subkeys (add, expiry, revoke, delete), the
+ *  key's expiry, its user IDs, or revoking it outright. */
+export type SubkeyEdit =
+  | {
+      op: "add";
+      algorithm: NewSubkeyAlgorithm;
+      /** Absent: "encrypt". */
+      purpose?: SubkeyPurpose;
+      /** Unix seconds; null never expires. */
+      expiresAt: number | null;
+      /** Fingerprint of a subkey to revoke as superseded. */
+      retire?: string;
+    }
+  | { op: "expiry"; fingerprint: string; expiresAt: number | null }
+  | {
+      op: "revoke";
+      fingerprint: string;
+      reason: RevocationReason;
+    }
+  /** Remove revoked or expired subkeys, secret halves included. */
+  | { op: "delete"; fingerprints: string[] }
+  /** A new user ID; `primary` makes it the one apps show. */
+  | {
+      op: "addUserId";
+      name: string;
+      email?: string;
+      comment?: string;
+      primary?: boolean;
+    }
+  /** User IDs are named by their exact text, as `keyInfo.userIds` has it. */
+  | { op: "primaryUserId"; userId: string }
+  | { op: "revokeUserId"; userId: string }
+  | {
+      op: "revokeKey";
+      reason: RevocationReason;
+    }
+  | {
+      /** The whole key's expiry. `withSubkeys` moves the subkeys that
+       *  expire with it to the same date. */
+      op: "keyExpiry";
+      expiresAt: number | null;
+      withSubkeys: boolean;
+    };
+
+export type SubkeyEditResult = MetaBlob<ProtectResultMeta & { keyId: string }>;
+const unpackSubkeyEditResult = unpackMetaBlob<SubkeyEditResult["meta"]>;
+
+/**
+ * @secret-handling
+ *   in:  password bytes
+ *   out: the re-sealed `[16 salt][12 iv][ct]` blob; public cert + keyId
+ *   contract: caller MUST `.fill(0)` `password` in a `finally`.
+ * KEY_STORE is NOT touched.
+ */
+export async function editKeyWithPassword(
+  ciphertext: Uint8Array,
+  iv: Uint8Array,
+  salt: Uint8Array,
+  keyId: string,
+  password: Uint8Array,
+  memoryKib: number,
+  iterations: number,
+  parallelism: number,
+  edit: SubkeyEdit,
+): Promise<SubkeyEditResult> {
+  const wasm = await loadWasm();
+  return unpackSubkeyEditResult(
+    wasm.editKeyWithPassword(
+      ciphertext,
+      iv,
+      salt,
+      keyId,
+      password,
+      memoryKib,
+      iterations,
+      parallelism,
+      JSON.stringify(edit),
+    ),
+  );
+}
+
+/**
+ * @secret-handling
+ *   in:  prfOutput bytes; both stored secrets are HKDF salts, not secret
+ *   out: the re-sealed `[12 iv][ct]` blob; public cert + keyId
+ *   contract: caller MUST `.fill(0)` `prfOutput`.
+ * KEY_STORE is NOT touched.
+ */
+export async function editKeyWithPrf(
+  ciphertext: Uint8Array,
+  iv: Uint8Array,
+  prfOutput: Uint8Array,
+  storedSecret: Uint8Array,
+  keyId: string,
+  newStoredSecret: Uint8Array,
+  edit: SubkeyEdit,
+): Promise<SubkeyEditResult> {
+  const wasm = await loadWasm();
+  return unpackSubkeyEditResult(
+    wasm.editKeyWithPrf(
+      ciphertext,
+      iv,
+      prfOutput,
+      storedSecret,
+      keyId,
+      newStoredSecret,
+      JSON.stringify(edit),
+    ),
   );
 }
 
@@ -814,4 +933,85 @@ export async function encryptKeyForExportWithHandle(
 export async function getKeyArmored(handle: number): Promise<string> {
   const wasm = await loadWasm();
   return wasm.getKeyArmored(handle);
+}
+
+// ── change protection (open under one credential, seal under another) ──
+
+/**
+ * The new credential for {@link rekeyFromPassword} / {@link rekeyFromPrf}:
+ * a password, or a PRF output with its fresh stored secret.
+ */
+export type RekeyTarget =
+  | { password: Uint8Array }
+  | { prfOutput: Uint8Array; storedSecret: Uint8Array };
+
+const EMPTY = new Uint8Array(0);
+
+function targetArgs(target: RekeyTarget): [Uint8Array, Uint8Array, Uint8Array] {
+  return "password" in target
+    ? [target.password, EMPTY, EMPTY]
+    : [EMPTY, target.prfOutput, target.storedSecret];
+}
+
+/**
+ * @secret-handling
+ *   in:  the current password and the new credential's bytes
+ *   out: the re-sealed blob (`[16 salt][12 iv][ct]` for a password,
+ *        `[12 iv][ct]` for a PRF) + the sealed-under fingerprint
+ *   contract: caller MUST `.fill(0)` every secret it passed.
+ * KEY_STORE is NOT touched.
+ */
+export async function rekeyFromPassword(
+  ciphertext: Uint8Array,
+  iv: Uint8Array,
+  salt: Uint8Array,
+  keyId: string,
+  password: Uint8Array,
+  target: RekeyTarget,
+  memoryKib: number,
+  iterations: number,
+  parallelism: number,
+): Promise<ResealResult> {
+  const wasm = await loadWasm();
+  return unpackResealResult(
+    wasm.rekeyFromPassword(
+      ciphertext,
+      iv,
+      salt,
+      keyId,
+      password,
+      ...targetArgs(target),
+      memoryKib,
+      iterations,
+      parallelism,
+    ),
+  );
+}
+
+/** As {@link rekeyFromPassword}, for a passkey-sealed key. */
+export async function rekeyFromPrf(
+  ciphertext: Uint8Array,
+  iv: Uint8Array,
+  prfOutput: Uint8Array,
+  storedSecret: Uint8Array,
+  keyId: string,
+  target: RekeyTarget,
+  memoryKib: number,
+  iterations: number,
+  parallelism: number,
+): Promise<ResealResult> {
+  const wasm = await loadWasm();
+  return unpackResealResult(
+    wasm.rekeyFromPrf(
+      ciphertext,
+      iv,
+      prfOutput,
+      storedSecret,
+      keyId,
+      ...targetArgs(target),
+      memoryKib,
+      iterations,
+      parallelism,
+    ),
+  );
 }

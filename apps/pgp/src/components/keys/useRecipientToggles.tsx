@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createContext, use, useState } from "react";
 
 import { presentError } from "~/lib/errors/present";
 import { t } from "~/lib/i18n";
@@ -72,48 +72,65 @@ export function useRecipientToggles(
     }
   };
 
-  /** The include/exclude control for one key row. Passed to
-   *  `KeyPreviewBody` only from here -- the import preview doesn't pass
-   *  it and renders the same rows without controls. */
-  const renderRecipientAction = (row: ComponentKeyRow) => {
-    const recipient = recipients.find((r) => r.keyId === row.fingerprint);
-    if (!recipient) return null;
-    const off = isRecipientDisabled(recipient);
-    // Refusing to disable the last enabled key is the UI half of the
-    // never-encrypt-to-nobody invariant (`activeRecipients` is the
-    // other). Dimmed WITH A REASON rather than hidden: a control that
-    // vanishes looks like it never existed, so the user is left guessing
-    // why this row is different (see `lib/actions/types.ts`).
-    const lastActive = !off && activeCount <= 1;
-    const busy = savingKeyId === recipient.keyId;
-    return (
-      <span className="flex items-center gap-1.5">
-        {off && (
-          <span
-            title={t("keys_recipient_off_title")}
-            className="bg-warn/12 text-warn rounded px-1.5 py-px text-[10.5px] font-medium"
-          >
-            {t("keys_recipient_not_used")}
-          </span>
-        )}
-        <button
-          type="button"
-          disabled={busy || lastActive}
-          title={
-            lastActive
-              ? t("keys_recipient_last_active_title")
-              : off
-                ? t("keys_recipient_enable_title")
-                : t("keys_recipient_disable_title")
-          }
-          onClick={() => void handleToggleRecipient(recipient.keyId, !off)}
-          className="bg-secondary text-muted-foreground hover:text-foreground hover:bg-accent rounded px-1.5 py-px text-[10.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {off ? t("keys_recipient_use") : t("keys_recipient_dont_use")}
-        </button>
-      </span>
-    );
-  };
+  const toggles: RecipientToggles | null = multiRecipient
+    ? { recipients, activeCount, savingKeyId, toggle: handleToggleRecipient }
+    : null;
+  return { recipients, multiRecipient, toggles };
+}
 
-  return { recipients, multiRecipient, renderRecipientAction };
+interface RecipientToggles {
+  recipients: ContactRecipient[];
+  activeCount: number;
+  savingKeyId: string | null;
+  toggle: (keyId: string, disable: boolean) => Promise<void>;
+}
+
+/** Set by the details page for a contact with several keys (or one turned
+ *  off); null everywhere else, so the row shows no control. */
+export const RecipientTogglesContext = createContext<RecipientToggles | null>(
+  null,
+);
+
+/** The include/exclude control for one key row. */
+export function RecipientToggle({ row }: { row: ComponentKeyRow }) {
+  const ctx = use(RecipientTogglesContext);
+  if (!ctx) return null;
+  const { recipients, activeCount, savingKeyId } = ctx;
+  const recipient = recipients.find((r) => r.keyId === row.fingerprint);
+  if (!recipient) return null;
+  const off = isRecipientDisabled(recipient);
+  // Refusing to disable the last enabled key is the UI half of the
+  // never-encrypt-to-nobody invariant (`activeRecipients` is the
+  // other). Dimmed WITH A REASON rather than hidden: a control that
+  // vanishes looks like it never existed, so the user is left guessing
+  // why this row is different (see `lib/actions/types.ts`).
+  const lastActive = !off && activeCount <= 1;
+  const busy = savingKeyId === recipient.keyId;
+  return (
+    <span className="flex items-center gap-1.5">
+      {off && (
+        <span
+          title={t("keys_recipient_off_title")}
+          className="bg-warn/12 text-warn rounded px-1.5 py-px text-[10.5px] font-medium"
+        >
+          {t("keys_recipient_not_used")}
+        </span>
+      )}
+      <button
+        type="button"
+        disabled={busy || lastActive}
+        title={
+          lastActive
+            ? t("keys_recipient_last_active_title")
+            : off
+              ? t("keys_recipient_enable_title")
+              : t("keys_recipient_disable_title")
+        }
+        onClick={() => void ctx.toggle(recipient.keyId, !off)}
+        className="bg-secondary text-muted-foreground hover:text-foreground hover:bg-accent rounded px-1.5 py-px text-[10.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {off ? t("keys_recipient_use") : t("keys_recipient_dont_use")}
+      </button>
+    </span>
+  );
 }

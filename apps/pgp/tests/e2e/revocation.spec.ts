@@ -7,6 +7,7 @@ import {
   importPrivateKey,
   onboardWithPassword,
   onboardWithPasswordSkipKey,
+  pasteIntoImport,
   unlockOnlyKey,
 } from "./helpers";
 import { PRIVATE_KEY_FIXTURE } from "./private-key";
@@ -115,5 +116,60 @@ test("an imported key mints its revocation certificate on demand", async ({
     await expect(
       panel.getByRole("button", { name: "Create revocation certificate" }),
     ).toHaveCount(0);
+  });
+});
+
+test("importing your own key's revocation certificate revokes it, once confirmed", async ({
+  panel,
+  context,
+}) => {
+  await onboardWithPassword(panel, PASSWORD);
+  await openOnlyKeyDetails(panel);
+  const [download] = await Promise.all([
+    panel.waitForEvent("download"),
+    panel.getByRole("button", { name: "Download", exact: true }).click(),
+  ]);
+  const certificate = readFileSync(await download.path(), "utf8");
+  await closeKeyDetails(panel);
+
+  await pasteIntoImport(panel, context, certificate);
+  const preview = panel.getByRole("region", { name: "Import key" });
+  await expect(preview.getByText(/This revokes your key/)).toBeVisible();
+  const revoke = preview.getByRole("button", { name: "Revoke your key" });
+  await expect(revoke).toBeVisible();
+  // Never one reflexive Return away: not focused, no Enter hint.
+  await expect(revoke).not.toBeFocused();
+  await expect(revoke).not.toHaveAttribute("aria-keyshortcuts");
+  // Your key, not a contact.
+  await expect(preview.getByRole("button", { name: /contact/i })).toHaveCount(
+    0,
+  );
+
+  await revoke.click();
+  await expect(
+    panel.getByText("Key revoked on this device").first(),
+  ).toBeVisible();
+  await expect(preview).toBeHidden();
+
+  await test.step("the key is revoked, and no contact was added", async () => {
+    await goToKeys(panel);
+    await expect(panel.locator('[data-select-id^="contact:"]')).toHaveCount(0);
+    await panel.getByRole("button", { name: "Key details" }).first().click();
+    const details = panel.getByRole("region", { name: /^Key details for/ });
+    await expect(details.getByText(/revoked/i).first()).toBeVisible();
+    await expect(
+      details.getByRole("button", { name: /Revoke this key/ }),
+    ).toHaveCount(0);
+    await expect(
+      details.getByRole("status", { name: "Send people your updated key" }),
+    ).toBeVisible();
+  });
+
+  await test.step("it no longer signs", async () => {
+    await closeKeyDetails(panel);
+    await panel.getByRole("tab", { name: "Main" }).click();
+    await panel.getByRole("radio", { name: "Sign", exact: true }).click();
+    await panel.locator("textarea").first().fill("hello");
+    await expect(panel.getByText("Your key is revoked.")).toBeVisible();
   });
 });

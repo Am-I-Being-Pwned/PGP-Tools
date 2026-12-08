@@ -262,5 +262,67 @@
   "keys_size_mb": { "message": "$size$ MB" },
   "keys_contact_long_id_title": {
     "message": "कुंजी ID: इस कुंजी के फ़िंगरप्रिंट के आख़िरी 16 अक्षर। इससे कुंजियाँ एक नज़र में अलग पहचानी जा सकती हैं; कुंजी असली है या नहीं, यह जाँचने के लिए पूरा फ़िंगरप्रिंट मिलाएँ।"
+  },
+  "keys_contact_revoked": { "message": "निरस्त" },
+  "keys_contact_revoked_title": {
+    "message": "मालिक ने इस कुंजी को निरस्त कर दिया है। इसे रखा गया है ताकि निरस्तीकरण बना रहे, लेकिन आप इसके लिए एन्क्रिप्ट नहीं कर सकते। कुंजी के लीक होने के बाद इसका कोई भी हस्ताक्षर सत्यापित नहीं होता; सामान्य रूप से हटाए जाने के बाद पुराने हस्ताक्षर अब भी सत्यापित होते हैं और पीले रंग में दिखते हैं।"
+  },
+  "keys_lookalike_name": { "message": "मिलता-जुलता नाम" },
+  "keys_lookalike_char": {
+    "message": "$code$ इस शब्द के बाकी हिस्से से अलग वर्णमाला का है"
+  },
+  "keys_check_revocation": { "message": "निरस्तीकरण जांचें" },
+  "keys_check_revocation_running": { "message": "$host$ जांचा जा रहा है..." },
+  "keys_check_revocation_revoked": {
+    "message": "$name$ ने इस कुंजी को निरस्त कर दिया है। अब इसे निरस्त चिह्नित किया गया है और इसका उपयोग एन्क्रिप्शन के लिए नहीं होगा।"
+  },
+  "keys_check_revocation_current": {
+    "message": "$host$ पर $name$ की कुंजी निरस्त नहीं है।"
+  },
+  "keys_check_revocation_not_published": {
+    "message": "$host$ पर $name$ की कुंजी प्रकाशित नहीं है, इसलिए वहां इसे जांचा नहीं जा सकता।"
+  },
+  "keys_check_revocation_failed": {
+    "message": "निरस्तीकरण की जांच नहीं हो सकी। फिर से कोशिश करें।"
+  },
+  "keys_verified_chip": { "message": "सत्यापित" },
+  "keys_verified_chip_title": {
+    "message": "आपने इसके मालिक के साथ फ़िंगरप्रिंट मिलाने के बाद इस कुंजी को सत्यापित चिह्नित किया।"
+  },
+  "keys_verified_on": { "message": "आपने $date$ को सत्यापित किया" },
+  "keys_verified_by_you": { "message": "आपके द्वारा सत्यापित" },
+  "keys_verified_unmark": { "message": "चिह्न हटाएं" },
+  "keys_verify_hint": {
+    "message": "इस फ़िंगरप्रिंट को $name$ के साथ आमने-सामने या किसी भरोसेमंद कॉल पर मिलाएं। अगर यह मेल खाता है, तो इसे सत्यापित चिह्नित करें।"
+  },
+  "keys_verify_mark": { "message": "सत्यापित चिह्नित करें" },
+  "keys_contact_same_address": { "message": "वही पता" },
+  "keys_contact_same_address_title": {
+    "message": "$name$ ($keyid$) भी यही पता इस्तेमाल करते हैं, एक अलग कुंजी के साथ।"
+  },
+  "keys_contact_same_name": { "message": "मिलता-जुलता नाम" },
+  "keys_contact_same_name_title": {
+    "message": "$name$ ($keyid$) के नाम जैसा दिखता है, लेकिन इसमें अलग अक्षर हैं।"
+  },
+  "keys_invisible_char": { "message": "यहां एक अदृश्य वर्ण ($code$) है" },
+  "keys_clash_check": {
+    "message": "किसी पर भी भरोसा करने से पहले उनसे पुष्टि करें कि असल में कौन-सी कुंजी उनकी है।"
+  },
+  "keys_confusable_char": {
+    "message": "$code$ लैटिन अक्षर जैसा दिखता है, लेकिन यह कोई दूसरा अक्षर है"
+  },
+  "keys_contact_lookalike_address": { "message": "मिलता-जुलता पता" },
+  "keys_contact_lookalike_address_title": {
+    "message": "$name$ ($keyid$) का पता बिल्कुल इसी जैसा दिखता है, लेकिन कुंजी अलग है।"
+  },
+  "keys_contact_same_name_plain": { "message": "वही नाम" },
+  "keys_contact_same_name_plain_title": {
+    "message": "इसका नाम $name$ ($keyid$) जैसा ही है, और कोई ईमेल पता दोनों को अलग नहीं करता।"
+  },
+  "keys_check_revocation_needs_review": {
+    "message": "कीसर्वर पर $name$ की कुंजी में नए नाम या पते हैं। सहेजे जाने से पहले उनकी समीक्षा करें।"
+  },
+  "keys_banner_expired_own_extend": {
+    "message": "इसे इस्तेमाल करते रहने के लिए इसकी अवधि बढ़ाएं।"
   }
 }

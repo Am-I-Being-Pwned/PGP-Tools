@@ -8,12 +8,12 @@ use openpgp::cert::{CertBuilder, CipherSuite};
 use openpgp::parse::Parse;
 use openpgp::serialize::Serialize as _;
 use openpgp::serialize::SerializeInto as _;
-use openpgp::types::PublicKeyAlgorithmSpecification;
 use sequoia_openpgp as openpgp;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 use zeroize::Zeroizing;
 
+use crate::subkeys::{add_subkey, parse_opened, primary_signer, sequoia_now, NewSubkeyAlgorithm, SubkeyPurpose};
 use crate::{armor_cert, decrypt_cert_secrets, extract_key_info, protected, KeyInfo, StrErr};
 
 /// Protect-flow metadata; the blob itself is appended as a binary tail
@@ -39,6 +39,36 @@ pub struct GenerateKeyOptions {
     pub key_type: Option<String>,
     #[serde(rename = "expiresIn")]
     pub expires_in: Option<u64>,
+    /// The subkeys to create, as the user reviewed them.
+    pub(crate) subkeys: Vec<PlannedSubkey>,
+}
+
+/// One subkey of a new key.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PlannedSubkey {
+    pub(crate) purpose: SubkeyPurpose,
+    pub(crate) algorithm: NewSubkeyAlgorithm,
+    /// Seconds from now. Absent or 0: it lasts as long as the key.
+    #[serde(default)]
+    pub(crate) expires_in: Option<u64>,
+}
+
+/// Past any sensible key; keeps a crafted request from burning minutes of
+/// RSA keygen.
+const MAX_PLANNED_SUBKEYS: usize = 8;
+
+/// `Name (comment) <email>`, as GnuPG writes a user ID. An empty or
+/// whitespace-only email is absent.
+pub(crate) fn format_userid(name: &str, email: Option<&str>, comment: Option<&str>) -> String {
+    let mut userid = name.to_string();
+    if let Some(comment) = comment {
+        userid = format!("{} ({})", userid, comment);
+    }
+    if let Some(email) = email.map(str::trim).filter(|e| !e.is_empty()) {
+        userid = format!("{} <{}>", userid, email);
+    }
+    userid
 }
 
 /// Build a new cert + its armored revocation cert from `GenerateKeyOptions` JSON.
@@ -47,42 +77,11 @@ pub(crate) fn build_cert_from_options(
 ) -> Result<(openpgp::Cert, String), String> {
     let opts: GenerateKeyOptions = serde_json::from_str(options_json).str_err()?;
 
-    let mut userid = opts.name.clone();
-    if let Some(ref comment) = opts.comment {
-        userid = format!("{} ({})", userid, comment);
-    }
-    if let Some(email) = opts
-        .email
-        .as_deref()
-        .map(str::trim)
-        .filter(|e| !e.is_empty())
-    {
-        userid = format!("{} <{}>", userid, email);
-    }
+    let userid = format_userid(&opts.name, opts.email.as_deref(), opts.comment.as_deref());
 
-    let mut builder = CertBuilder::new()
-        .add_userid(userid)
-        .add_signing_subkey()
-        .add_transport_encryption_subkey()
-        .add_storage_encryption_subkey();
-
-    builder = match opts.key_type.as_deref() {
-        Some("rsa") => builder.set_cipher_suite(CipherSuite::RSA4k),
-        // v4 Ed25519 signing (readable everywhere) with RFC 9980
-        // ML-KEM-768+X25519 encryption subkeys. ML-DSA would force v6.
-        Some("pq") => builder
-            .set_cipher_suite(CipherSuite::Cv25519)
-            .set_encryption_algorithm(PublicKeyAlgorithmSpecification::mlkem768_x25519()),
-        _ => builder.set_cipher_suite(CipherSuite::Cv25519),
-    };
-
-    if let Some(seconds) = opts.expires_in {
-        if seconds > 0 {
-            builder = builder.set_validity_period(Duration::from_secs(seconds));
-        }
-    }
-
-    let (cert, revocation) = builder.generate().str_err()?;
+    let validity = opts.expires_in.filter(|&s| s > 0).map(Duration::from_secs);
+    let (cert, revocation) =
+        build_planned_cert(opts.key_type.as_deref(), userid, validity, &opts.subkeys)?;
 
     let rev_packet: openpgp::Packet = revocation.into();
     let mut rev_buf = Vec::with_capacity(rev_packet.serialized_len() + 256);
@@ -92,6 +91,53 @@ pub(crate) fn build_cert_from_options(
     rev_writer.finalize().str_err()?;
 
     Ok((cert, String::from_utf8(rev_buf).str_err()?))
+}
+
+/// Certify-only primary plus exactly the planned subkeys, each via
+/// `add_subkey` (same rules as the edit page). Must sign and be encrypted to.
+fn build_planned_cert(
+    key_type: Option<&str>,
+    userid: String,
+    validity: Option<Duration>,
+    plan: &[PlannedSubkey],
+) -> Result<(openpgp::Cert, openpgp::packet::Signature), String> {
+    if plan.is_empty() || plan.len() > MAX_PLANNED_SUBKEYS {
+        return Err(format!("A key needs between 1 and {MAX_PLANNED_SUBKEYS} subkeys"));
+    }
+    if !plan.iter().any(|p| p.purpose == SubkeyPurpose::Sign) {
+        return Err("A key needs a signing subkey".to_string());
+    }
+    if !plan.iter().any(|p| p.purpose == SubkeyPurpose::Encrypt) {
+        return Err("A key needs an encryption subkey".to_string());
+    }
+    let mut builder = CertBuilder::new().add_userid(userid);
+    builder = match key_type {
+        Some("pqc") => builder
+            .set_profile(openpgp::Profile::RFC9580)
+            .str_err()?
+            .set_cipher_suite(CipherSuite::MLDSA65_Ed25519),
+        Some("rsa") => builder.set_cipher_suite(CipherSuite::RSA4k),
+        _ => builder.set_cipher_suite(CipherSuite::P384),
+    };
+    if let Some(validity) = validity {
+        builder = builder.set_validity_period(validity);
+    }
+    let (mut cert, revocation) = builder.generate().str_err()?;
+    let mut signer = primary_signer(&cert)?;
+    // Subkeys share the primary's creation time, as CertBuilder's own do:
+    // it backdates the key so peers with a slow clock don't see it as from
+    // the future. "As long as the key" is then the key's exact end.
+    let created = cert.primary_key().key().creation_time();
+    let key_end = validity.map(|v| created + v);
+    let now = sequoia_now();
+    for p in plan {
+        let expires = match p.expires_in.filter(|&s| s > 0) {
+            Some(s) => Some(now + Duration::from_secs(s)),
+            None => key_end,
+        };
+        cert = add_subkey(cert, &mut signer, p.algorithm, p.purpose, expires, created)?;
+    }
+    Ok((cert, revocation))
 }
 
 /// Serialize a cert with secrets (binary) into a `Zeroizing` buffer.
@@ -292,3 +338,164 @@ pub(crate) const PASSKEY_AAD_PREFIX: &str = "gpg-tools:passkey:";
 /// HKDF info for the PRF-derived OpenPGP key. Distinct from crx.rs's: one
 /// PRF output must never derive the same key for two key types.
 pub(crate) const PASSKEY_HKDF_INFO: &[u8] = b"gpg-tools-prf-v1";
+
+// ---- Change protection ----
+// One call: the plaintext never reaches JS or `KEY_STORE`.
+
+/// Re-seal opened plaintext under the new credential ->
+/// `[u32_le json_len][{"keyId"}][blob]`, blob as the matching protect export.
+#[allow(clippy::too_many_arguments)]
+fn reseal_plaintext(
+    plaintext: Zeroizing<Vec<u8>>,
+    key_id: &str,
+    new_password: &[u8],
+    new_prf_output: &[u8],
+    new_stored_secret: &[u8],
+    memory_kib: u32,
+    iterations: u32,
+    parallelism: u32,
+) -> Result<Vec<u8>, String> {
+    let cert = parse_opened(plaintext, key_id)?;
+    if cert.keys().secret().next().is_none() {
+        return Err("Decrypted data is not a private key".to_string());
+    }
+    let blob = match (new_password.is_empty(), new_prf_output.is_empty()) {
+        (false, true) => {
+            encrypt_cert_with_password(&cert, new_password, memory_kib, iterations, parallelism)?
+        }
+        (true, false) => {
+            if new_stored_secret.is_empty() {
+                return Err("A new passkey seal needs a fresh stored secret".to_string());
+            }
+            encrypt_cert_with_prf(&cert, new_prf_output, new_stored_secret)?
+        }
+        _ => return Err("Give exactly one new password or passkey".to_string()),
+    };
+    let meta = serde_json::json!({ "keyId": cert.fingerprint().to_hex() });
+    Ok(protected::pack_meta_blob(&meta.to_string(), &blob))
+}
+
+/// Change a password-sealed key's protection (new password, or passkey).
+///
+/// @secret-handling
+///   in:  `password`, `new_password`, `new_prf_output` (owned, zeroized here)
+///   out: ciphertext + public fingerprint only
+#[wasm_bindgen(js_name = "rekeyFromPassword")]
+#[allow(clippy::too_many_arguments)] // flat wasm ABI
+pub fn rekey_from_password(
+    ciphertext: &[u8],
+    iv: &[u8],
+    salt: &[u8],
+    key_id: &str,
+    password: Vec<u8>,
+    new_password: Vec<u8>,
+    new_prf_output: Vec<u8>,
+    new_stored_secret: Vec<u8>,
+    memory_kib: u32,
+    iterations: u32,
+    parallelism: u32,
+) -> Result<Vec<u8>, String> {
+    let password = Zeroizing::new(password);
+    let new_password = Zeroizing::new(new_password);
+    let new_prf_output = Zeroizing::new(new_prf_output);
+    let new_stored_secret = Zeroizing::new(new_stored_secret);
+    let plaintext = protected::open_with_password(
+        ciphertext,
+        iv,
+        salt,
+        key_id,
+        PASSWORD_AAD_PREFIX,
+        &password,
+        memory_kib,
+        iterations,
+        parallelism,
+    )?;
+    reseal_plaintext(
+        plaintext,
+        key_id,
+        &new_password,
+        &new_prf_output,
+        &new_stored_secret,
+        memory_kib,
+        iterations,
+        parallelism,
+    )
+}
+
+/// Change a passkey-sealed key's protection (password, or another passkey).
+///
+/// @secret-handling
+///   in:  `prf_output`, `new_password`, `new_prf_output` (owned, zeroized
+///        here); stored secrets are HKDF salts
+///   out: ciphertext + public fingerprint only
+#[wasm_bindgen(js_name = "rekeyFromPrf")]
+#[allow(clippy::too_many_arguments)] // flat wasm ABI
+pub fn rekey_from_prf(
+    ciphertext: &[u8],
+    iv: &[u8],
+    prf_output: Vec<u8>,
+    stored_secret: Vec<u8>,
+    key_id: &str,
+    new_password: Vec<u8>,
+    new_prf_output: Vec<u8>,
+    new_stored_secret: Vec<u8>,
+    memory_kib: u32,
+    iterations: u32,
+    parallelism: u32,
+) -> Result<Vec<u8>, String> {
+    let prf_output = Zeroizing::new(prf_output);
+    let stored_secret = Zeroizing::new(stored_secret);
+    let new_password = Zeroizing::new(new_password);
+    let new_prf_output = Zeroizing::new(new_prf_output);
+    let new_stored_secret = Zeroizing::new(new_stored_secret);
+    let plaintext = protected::open_with_prf(
+        ciphertext,
+        iv,
+        key_id,
+        PASSKEY_AAD_PREFIX,
+        PASSKEY_HKDF_INFO,
+        &prf_output,
+        &stored_secret,
+    )?;
+    reseal_plaintext(
+        plaintext,
+        key_id,
+        &new_password,
+        &new_prf_output,
+        &new_stored_secret,
+        memory_kib,
+        iterations,
+        parallelism,
+    )
+}
+
+/// Test fixtures: options without `subkeys` get the plan the app sends by
+/// default for that type (`defaultPlan` in `subkey-plan.ts`).
+#[cfg(test)]
+pub(crate) fn build_test_cert(options_json: &str) -> Result<(openpgp::Cert, String), String> {
+    build_cert_from_options(&with_test_plan(options_json))
+}
+
+#[cfg(test)]
+pub(crate) fn with_test_plan(options_json: &str) -> String {
+    let mut opts: serde_json::Value = serde_json::from_str(options_json).unwrap();
+    if opts.get("subkeys").is_none() {
+        let plan = match opts.get("type").and_then(|t| t.as_str()) {
+            Some("pqc") => serde_json::json!([
+                {"purpose": "sign", "algorithm": "mldsa65"},
+                {"purpose": "encrypt", "algorithm": "mlkem768"},
+            ]),
+            Some("rsa") => serde_json::json!([
+                {"purpose": "sign", "algorithm": "rsa4096"},
+                {"purpose": "encrypt", "algorithm": "rsa4096"},
+            ]),
+            _ => serde_json::json!([
+                {"purpose": "sign", "algorithm": "p384"},
+                {"purpose": "encrypt", "algorithm": "mlkem768"},
+                {"purpose": "encrypt", "algorithm": "p384"},
+            ]),
+        };
+        opts["subkeys"] = plan;
+    }
+    opts.to_string()
+}

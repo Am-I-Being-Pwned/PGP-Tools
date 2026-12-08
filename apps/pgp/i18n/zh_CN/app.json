@@ -61,7 +61,7 @@
   "app_onboarding_rsa_slow": { "message": "RSA 密钥生成需要稍等片刻" },
   "app_onboarding_preset_title": { "message": "选择一个安全预设" },
   "app_onboarding_preset_body": {
-    "message": "PGP Tools 应以多谨慎的方式对待你的密钥？每个选项都会明确列出它所设置的内容，之后你随时可以在“设置”中更改其中任何一项。"
+    "message": "PGP Tools 应该多谨慎地对待你的密钥？选择一项即可查看它具体会设置什么。之后可以随时在设置中更改。"
   },
   "app_onboarding_unlock_with_vault": { "message": "随保险库一起解锁密钥" },
   "app_onboarding_unlock_with_vault_hint": {
@@ -129,6 +129,9 @@
   },
   "app_error_key_revoked": {
     "message": "此操作涉及的某个密钥已被其所有者吊销。请获取其替代密钥并导入。"
+  },
+  "app_error_key_unsupported": {
+    "message": "某个收件人的密钥只包含本应用无法使用的加密密钥,例如超过 4096 位的 RSA。请向密钥所有者索取 Curve25519 或 RSA-4096 加密子密钥并导入。"
   },
   "app_error_corrupted": {
     "message": "数据已损坏或被截断。请获取完整的新副本后重试。"
@@ -237,5 +240,8 @@
   },
   "app_error_detached_needs_file": {
     "message": "这是分离式签名，对应一个单独的文件。要检查它，请将该文件和签名一起添加。"
+  },
+  "app_error_key_changed": {
+    "message": "此密钥在编辑期间发生了变化。未保存任何内容，请重试。"
   }
 }

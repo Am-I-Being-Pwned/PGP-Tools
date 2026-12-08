@@ -161,6 +161,75 @@ prompt would. `reprotect_key_with_prf` (the re-seal primitive)
 reads a live handle and **inserts nothing**; the re-sealed blob only
 ever enters KEY_STORE through a later unlock.
 
+Key edits (`subkeys.rs` `edit_key_with_password` / `edit_key_with_prf`:
+add, replace, revoke or delete a subkey, change a subkey's or the whole
+key's expiry, and via `key_edits.rs` add, promote or revoke a user ID or
+revoke the key) open the
+sealed blob, edit the cert and re-seal it under the same credential in one
+call, like generation: **they insert nothing**. The public cert and the
+new blob go back to JS; `replaceKeyMaterial` stores them only if the
+entry still holds the ciphertext the edit started from. If the key was
+unlocked, `runSubkeyEdit` then reopens the NEW blob through
+`unlockWith*` with the credential the user just gave, and the session
+swaps its handle for that one, so the edited key enters KEY_STORE
+through an unlock path like any other.
+
+Changing a key's protection (`protect.rs` `rekey_from_password` /
+`rekey_from_prf`) is the same shape: the CURRENT credential opens the
+blob and the new password or PRF output seals it in one call, which
+inserts nothing. The current credential is required even when the key
+is unlocked, so a session left open can't move a key to an attacker's
+password. `runChangeProtection` stores only the new seal
+(`replaceKeyProtection`), through the same compare-and-swap, and an
+unlocked key is reopened from the new blob.
+The session's `adopter` captures the lock generation when an edit
+STARTS, so a lock during the edit (Argon2, WebAuthn) drops the reopened
+handle instead of unlocking the key behind the lock screen (INVARIANT 1
+in `useKeySession.ts`). If the new handle doesn't go live (the reopen
+fails, or any lock moved the generation on), the adopter drops the key's
+pre-edit handle too, so the old cert never stays unlocked; the edit is
+saved either way and still counts as done. The master re-seal (`replaceKeyProtection`) is
+compare-and-swapped too: a re-seal opened before an edit would otherwise
+bring the pre-edit secret cert back under the edited public half.
+
+A new user ID's self-signature is built from the primary user ID's
+binding as a template (same preferences, flags and key validity);
+Sequoia drops the template's creation time and issuer and re-salts it.
+Subpackets that would change what the new binding means (revocation
+keys, non-exportability, trust and regex, embedded signatures, its own
+expiry, notations) and the whole unhashed area are dropped, so an
+imported key with odd ones doesn't pass them on. User ID text is checked
+in the engine (`new_userid_text`): nothing `sanitize_untrusted` would
+strip (control, bidi, zero-width), no `<>()@` in the name or `<>()` in
+the comment, no lookalike-script word (`mixes_scripts`), one plausible
+address, at most 256 bytes. So what other apps show is what this one
+shows, and the text `keyInfo.userIds` returns names it back exactly.
+Adding an address a contact already uses is allowed (a shared inbox)
+but flagged before saving. A new main user ID must be strictly newer
+than the current main one's binding, since Sequoia breaks a same-second
+tie by byte order. Revoking a user ID never leaves the key without a
+live one. After any edit the keyring's `userIds` are replaced with the
+engine's list, so names, the key card and identity-conflict checks
+follow the cert.
+
+A revoked own key is marked `revoked` in the keyring (by the edit, or
+on import). It still decrypts, but the workspace never offers it as a
+signer or recipient and encrypt-to-self skips it, even as the default.
+The engine refuses too: `signing_keypair` checks the cert's own
+revocation, because Sequoia's per-key `.revoked(false)` lets the keys
+of a revoked cert through.
+
+A revocation CERTIFICATE imported for your own key (`saveOwnRevocation`)
+changes only the public half and sets `revoked`: the certificate exists
+for when the secret half can't be opened, so it asks for no credential
+and leaves the seal as it was. The engine check above therefore doesn't
+see it; `pgpSignerId` and `buildEncryptRecipients` (which read
+`revoked`) are what keep it from signing or being encrypted to. Edits
+stay closed (the public primary reads revoked), an older private copy
+is refused on import, and the merge is compare-and-swapped against the
+public key the preview read. A private backup exported afterwards still
+lacks the revocation: keep the certificate with it.
+
 CRX signing keys (§10) and imported SSH identities (§13) live in
 **separate** stores — `CRX_KEY_STORE` and `SSH_KEY_STORE` — and never
 touch `KEY_STORE`, so this invariant is unaffected: `insert_key` still
@@ -532,21 +601,22 @@ and crash reports`).
   constant-time on `wasm32-unknown-unknown`. A same-origin attacker
   who can time crypto operations could in principle extract bits.
   Documented in `gpg-wasm/Cargo.toml`.
-- **RSA: a known, unfixed timing side channel.** Every RSA private-key
-  operation here goes through RustCrypto's `rsa` crate: OpenPGP RSA
-  keys (Sequoia's `crypto-rust` backend) for decrypting and signing,
-  `ssh-rsa` age identities for decrypting, and CRX signing (§10). That
-  crate's big-integer arithmetic is not constant-time, and RustCrypto
-  has accepted the Marvin attack against it (RUSTSEC-2023-0071) with no
-  fixed release. An attacker who can time many private-key operations
-  on chosen inputs may recover the key. Here that takes either a
-  same-realm attacker (T-ACTIVE-WASM-CALL already loses) or a remote
-  one who gets the user to decrypt very many crafted messages and can
-  time each one, which no flow in this app does unprompted. Accepted,
-  and said where it matters: the key generator's RSA option says so and
-  recommends ECC (Ed25519/X25519: no published attack of this kind,
-  though §8.3's variable-time caveat still applies). Revisit
-  when `rsa` ships a constant-time release (0.10 is the stated target).
+- **RSA: a timing side channel in OpenPGP RSA only.** RustCrypto's
+  `rsa` 0.9 has variable-time big-integer arithmetic and is open to the
+  Marvin attack (RUSTSEC-2023-0071); `rsa` 0.10 fixes it with
+  constant-time arithmetic. CRX signing (§10) uses 0.10 directly and
+  blinds every signature through `VaultRng`; `ssh-rsa` age identities
+  decrypt through `age`, which also uses 0.10. OpenPGP RSA keys still go
+  through Sequoia's `crypto-rust` backend, which is on 0.9 and calls
+  `decrypt`/`sign` without an RNG, so without blinding either. An
+  attacker who can time many private-key operations on chosen inputs may
+  recover such a key. Here that takes either a same-realm attacker
+  (T-ACTIVE-WASM-CALL already loses) or a remote one who gets the user to
+  decrypt very many crafted messages and can time each one, which no flow
+  in this app does unprompted. Accepted, and said where it matters: the
+  key generator's RSA option says so and recommends ECC (the default,
+  §8.14: no published attack of this kind, though §8.3's variable-time
+  caveat still applies). Revisit when Sequoia moves to `rsa` 0.10.
 - **Sequoia internals.** We rely on Sequoia's `Protected<T>` for
   zero-on-drop. Sequoia is not line-by-line audited; if it clones a
   secret into a non-`Protected` intermediate, that gap is unaudited.
@@ -991,6 +1061,72 @@ So the delete confirmations no longer say "permanently deleted" or
 "can't be recovered". They say the item is removed from the vault, that
 this can't be undone, and that an encrypted copy may stay on disk until
 the browser compacts its storage. Recorded as T-STORAGE-NOT-ERASED.
+
+### 8.14 Classical public-key algorithms (partial)
+
+In December 2026 the US government (NSA, CISA, ONCD) and then OpenAI and
+Anthropic announced advances against widely used classical public-key
+cryptography without naming the algorithms, and said NIST's post-quantum
+standards are unaffected. Chrome and Edge stop trusting P-256 CA keys in
+March 2027. So the default subkeys a new key is offered (`defaultPlan` in
+`subkey-plan.ts`, built by `protect.rs` `build_planned_cert`) no longer
+use Ed25519/X25519:
+
+- **P-384** (ECDSA certify-only primary and signing subkey, one ECDH
+  subkey): the
+  classical curve the guidance keeps, and the part every other OpenPGP
+  app uses. GnuPG 2.4/2.5 and OpenPGP.js 6 import the key and encrypt
+  to P-384.
+- **One ML-KEM-768+X25519 subkey** (RFC 9980), transport and storage.
+  `encrypt` sends only to it when a recipient has one (one classical
+  PKESK beside it would undo it), so messages between users of this app
+  are post-quantum and don't depend on any classical curve alone.
+
+What this does not cover: messages from senders without RFC 9980 support
+are still classical (P-384), and signatures are classical. The stronger
+options, ML-KEM-1024+X448 and ML-DSA signatures, are v6-only, and
+neither GnuPG nor OpenPGP.js 6.3 can import a v6 key at all
+(tested: GnuPG rejects the packet, OpenPGP.js finds "No key packet").
+Revisit when they can. Keys made before this change keep their
+algorithms; RSA stays as an option for old systems.
+
+**Subkeys chosen at creation.** Key creation shows the subkeys it will
+make and lets the user change them (`PlannedSubkeys.tsx`, the same
+controls as adding a subkey later). The engine then makes a
+certify-only primary and adds exactly that list through the same
+`add_subkey` as a later edit, so the same algorithm rules hold (ML-DSA
+only in a v6 key, ML-KEM never signs). `build_planned_cert` refuses a
+plan with no signing or no encryption subkey, or more than 8 (each RSA
+subkey is seconds of keygen). A subkey date on or past the key's own end,
+or "never" on a key that expires, is sent as "as long as the key"
+(`effectiveExpiry` in `subkey-plan.ts`), so a subkey never claims a
+lifetime its key doesn't have.
+
+**Post-quantum (opt-in, `type: "pqc"`).** For users whose correspondents
+can read v6, the generator also makes a v6 (RFC 9580) key: an
+ML-DSA-65+Ed25519 primary and signing subkey and one ML-KEM-768+X25519
+encryption subkey, so signatures are post-quantum too. The UI warns that
+GnuPG and most apps can't import it. Subkey edits on a v6 key make v6
+subkeys (`subkeys.rs` `add_subkey` picks the profile from the primary's
+version); ML-DSA is refused on a v4 key. Public keys are ~30 KB and
+signatures ~3.3 KB. `signing_keypair` (`sign.rs`) signs with an ML-DSA
+key whenever one is live, then the newest: Sequoia's own order sorts
+classical keys first, so a classical signing subkey added beside ML-DSA
+would otherwise silently take over. Key IDs match through
+`keyIdMatches` (`lib/keys/key-id.ts`), since a v6 key ID is the head of
+the fingerprint, not the tail. The keyserver lookup takes v4 (40-hex)
+fingerprints only, so the revocation check is hidden for v6 contacts.
+Not covered: a message to several recipients is only post-quantum if
+every recipient's key is (the UI copy says so), and two PQC keys can
+exceed `chrome.storage.sync`'s ~100 KB quota.
+
+**Deleting subkeys.** `delete_subkeys` (`subkeys.rs`) removes a subkey's
+public and secret packets, and only for one that is revoked or past an
+expiry of its own that precedes the key's: deleting a live subkey would
+not stop anyone holding the key from encrypting to it, and subkeys that
+share the key's date come back when it is extended. The UI won't delete
+a revoked subkey while the key has an unshared change, so the revocation
+reaches people before the subkey leaves the copy they get.
 
 ## 9. Verification checklist
 

@@ -355,17 +355,12 @@ fn test_encrypt_decrypt_binary() {
 }
 
 #[test]
-fn test_ed25519_full_round_trip() {
+fn test_default_key_full_round_trip() {
     let opts = r#"{"name":"Ed User","email":"ed@test.com","type":"ecc"}"#;
     let json = generate_key(opts).unwrap();
     let gen: serde_json::Value = serde_json::from_str(&json).unwrap();
 
-    let algo = gen["keyInfo"]["algorithm"].as_str().unwrap();
-    assert!(
-        algo.contains("Ed") || algo.contains("25519") || algo.contains("EdDSA"),
-        "Expected Ed25519-based algo, got: {}",
-        algo
-    );
+    assert_eq!(gen["keyInfo"]["algorithm"], "ECDSA");
 
     let pub_armor = gen["publicKeyArmored"].as_str().unwrap();
     let priv_armor = gen["privateKeyArmored"].as_str().unwrap();

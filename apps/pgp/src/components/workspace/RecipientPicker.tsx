@@ -27,6 +27,7 @@ import {
   noteKeyId,
 } from "~/lib/identity/binding";
 import { clashPillLabel, clashSentence } from "~/lib/identity/clash-copy";
+import { tinyKeyId } from "~/lib/keys/key-id";
 import {
   matchesRecipientSearch,
   orderRecipients,
@@ -69,7 +70,7 @@ interface RecipientPickerProps {
 
 function getKeyDisplay(key: StoredKey): { name: string; detail: string } {
   const userId = displayUserId(key);
-  if (!userId) return { name: key.keyId.slice(-8).toUpperCase(), detail: "" };
+  if (!userId) return { name: tinyKeyId(key.keyId).toUpperCase(), detail: "" };
   return formatKeyDisplayName(userId);
 }
 
@@ -159,7 +160,11 @@ export function RecipientPicker({
     [contacts, myKeys],
   );
 
-  const allKeys: StoredKey[] = [...contacts, ...myKeys];
+  // A revoked key of yours can't be encrypted to: never offered.
+  const allKeys: StoredKey[] = [
+    ...contacts,
+    ...myKeys.filter((k) => !k.revoked),
+  ];
 
   if (allKeys.length === 0) {
     return (
@@ -342,7 +347,7 @@ export function RecipientPicker({
     const verified = !isOwn && "verified" in key && key.verified === true;
     const clash = isOwn ? undefined : clashes.get(key.keyId);
     // Always shown: the id tells two keys with one name apart.
-    const shortKeyId = isSsh ? noteKeyId(key.keyId) : displayKeyId(key.keyId);
+    const idText = isSsh ? noteKeyId(key.keyId) : displayKeyId(key.keyId);
     return (
       <CommandItem
         key={key.keyId}
@@ -393,15 +398,15 @@ export function RecipientPicker({
               )}
             </div>
           )}
-          {(detail || keyCount > 1 || shortKeyId) && (
+          {(detail || keyCount > 1 || idText) && (
             <p className="text-muted-foreground truncate text-xs">
-              {shortKeyId && (
+              {idText && (
                 <span
                   className="font-mono text-[11px]"
                   data-key-id=""
                   title={isSsh ? displayKeyId(key.keyId) : undefined}
                 >
-                  {shortKeyId}
+                  {idText}
                   {detail || keyCount > 1 ? " · " : ""}
                 </span>
               )}

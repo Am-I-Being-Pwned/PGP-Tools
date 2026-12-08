@@ -63,16 +63,10 @@
     "message": "Algorithmus"
   },
   "keygen_algorithm_hint_ecc": {
-    "message": "Modern, schnell, kleine Schlüssel. Für die meisten Zwecke empfohlen."
+    "message": "Empfohlen. Funktioniert mit GnuPG und anderen OpenPGP-Apps und ergänzt ML-KEM-768, damit Nachrichten aus Apps, die es unterstützen, auch Quantencomputern standhalten."
   },
   "keygen_algorithm_hint_rsa": {
-    "message": "Weit kompatibel, aber langsamer, und der RSA-Code hat einen bekannten Timing-Seitenkanal (Marvin). Nehmen Sie ECC, wenn Sie RSA nicht brauchen."
-  },
-  "keygen_algorithm_pq": {
-    "message": "Post-Quanten"
-  },
-  "keygen_algorithm_hint_pq": {
-    "message": "Die Verschlüsselung widersteht auch künftigen Quantencomputern (ML-KEM-768 + X25519). Signiert wird weiter mit Ed25519. GnuPG und die meisten anderen OpenPGP-Programme können noch nicht an diesen Schlüssel verschlüsseln."
+    "message": "Nur für ältere Systeme: langsamer, ohne Post-Quanten-Schutz, und der RSA-Code hat einen bekannten Timing-Seitenkanal (Marvin). Nehmen Sie ECC, wenn Sie RSA nicht brauchen."
   },
   "keygen_key_size_label": {
     "message": "Schlüssellänge"
@@ -361,5 +355,41 @@
   },
   "keygen_prf_unsupported_chrome": {
     "message": "Passkeys im Chrome-Profil unterstützen PRF möglicherweise nicht - versuchen Sie den Google Passwortmanager oder einen externen Sicherheitsschlüssel."
+  },
+  "keygen_algorithm_pqc": {
+    "message": "Post-Quanten"
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "Signiert mit ML-DSA-65 und empfängt mit ML-KEM-768, beides gegen Quantencomputer entwickelt. Eine Nachricht ist nur so stark, wenn der Schlüssel jedes Empfängers es ist. Öffentliche Schlüssel sind etwa 30 KB groß."
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "Ein neueres Schlüsselformat: GnuPG und die meisten Apps können es noch nicht importieren, deren Nutzer können also nicht an Sie verschlüsseln oder Ihre Signaturen prüfen. An sie verschlüsseln funktioniert weiterhin."
+  },
+  "keygen_subkeys_label": {
+    "message": "Unterschlüssel"
+  },
+  "keygen_subkeys_hint": {
+    "message": "Werden mit Ihrem Schlüssel erstellt, jeder für eine Aufgabe. Sie können sie auch später ändern."
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Unterschlüssel bearbeiten"
+  },
+  "keygen_subkey_remove": {
+    "message": "Entfernen"
+  },
+  "keygen_subkey_done": {
+    "message": "Fertig"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Fügen Sie einen Signatur-Unterschlüssel hinzu, sonst kann dieser Schlüssel nicht signieren."
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Fügen Sie einen Verschlüsselungs-Unterschlüssel hinzu, sonst kann niemand an diesen Schlüssel verschlüsseln."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Unterschlüssel auf die Vorgaben dieses Schlüsseltyps zurückgesetzt, deine Änderungen daran wurden verworfen."
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "Gilt so lange wie der Schlüssel. Wähle zuerst das Ablaufdatum des Schlüssels, um diesem Unterschlüssel ein eigenes zu geben."
   }
 }

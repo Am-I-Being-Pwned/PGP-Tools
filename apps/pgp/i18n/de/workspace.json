@@ -23,6 +23,12 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "Zum Signieren brauchen Sie einen eigenen OpenPGP-Schlüssel - SSH-Schlüssel können nicht signieren."
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "Ihr Schlüssel ist widerrufen und kann nicht signieren. Erstellen Sie unter „Schlüssel“ einen neuen."
+  },
+  "workspace_sign_key_revoked": {
+    "message": "Ihr Schlüssel ist widerrufen."
+  },
   "workspace_cleared_toast": {
     "message": "Arbeitsbereich geleert"
   },
@@ -403,6 +409,9 @@
   },
   "workspace_error_no_signing_key_ssh": {
     "message": "Kein Signaturschlüssel verfügbar. SSH-Schlüssel können nicht signieren - fügen Sie zuerst einen OpenPGP-Schlüssel hinzu."
+  },
+  "workspace_error_signing_key_revoked": {
+    "message": "Ihr Schlüssel ist widerrufen und kann nicht signieren. Erstellen Sie unter „Schlüssel“ einen neuen."
   },
   "workspace_error_no_signing_key": {
     "message": "Kein Signaturschlüssel verfügbar. Fügen Sie zuerst einen Schlüssel hinzu."

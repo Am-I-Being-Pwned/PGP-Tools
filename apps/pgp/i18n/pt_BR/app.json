@@ -129,7 +129,7 @@
     "message": "Escolha um perfil de segurança"
   },
   "app_onboarding_preset_body": {
-    "message": "Quanto cuidado o PGP Tools deve ter com suas chaves? Cada opção mostra exatamente o que ela define, e você pode mudar tudo isso depois em Configurações."
+    "message": "Com quanto cuidado o PGP Tools deve tratar suas chaves? Escolha uma opção para ver exatamente o que ela define. Você pode mudar qualquer coisa depois em Configurações."
   },
   "app_onboarding_unlock_with_vault": {
     "message": "Desbloquear chaves junto com o cofre"
@@ -217,6 +217,9 @@
   },
   "app_error_key_revoked": {
     "message": "Uma chave envolvida nesta operação foi revogada pelo dono. Obtenha a chave substituta e importe-a."
+  },
+  "app_error_key_unsupported": {
+    "message": "A chave de um destinatário só tem chaves de criptografia que este app não consegue usar, como RSA acima de 4096 bits. Peça ao dono da chave uma subchave de criptografia Curve25519 ou RSA-4096 e importe-a."
   },
   "app_error_corrupted": {
     "message": "Os dados estão corrompidos ou foram cortados. Obtenha uma cópia nova e completa e tente de novo."
@@ -325,5 +328,8 @@
   },
   "app_error_detached_needs_file": {
     "message": "Esta é uma assinatura separada, que cobre outro arquivo. Para verificá-la, adicione o arquivo e a assinatura juntos."
+  },
+  "app_error_key_changed": {
+    "message": "Esta chave mudou enquanto estava sendo editada. Nada foi salvo; tente novamente."
   }
 }

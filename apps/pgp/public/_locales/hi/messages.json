@@ -292,6 +292,9 @@
   "actions_need_recipient_or_password": {
     "message": "कम से कम एक प्राप्तकर्ता चुनें, या पासवर्ड सेट करें"
   },
+  "actions_no_active_key_reason": {
+    "message": "इस संपर्क की सभी कुंजियां बंद हैं। इसके लिए एन्क्रिप्ट करने के लिए संपर्क के विवरण में किसी एक को फिर से चालू करें।"
+  },
   "actions_no_input_decrypt": {
     "message": "डिक्रिप्ट करने के लिए कुछ नहीं - एन्क्रिप्टेड संदेश पेस्ट करें या कोई फ़ाइल छोड़ें"
   },
@@ -367,6 +370,9 @@
         "content": "$2"
       }
     }
+  },
+  "actions_reply_to_signer": {
+    "message": "भेजने वाले को जवाब दें"
   },
   "actions_run_mode": {
     "message": "$mode$ चलाएं",
@@ -461,6 +467,9 @@
       }
     }
   },
+  "app_copied_sensitive_note": {
+    "message": "जब तक आप कुछ और कॉपी नहीं करते, यह आपके क्लिपबोर्ड और किसी भी क्लिपबोर्ड इतिहास में रहता है।"
+  },
   "app_copy_failed": {
     "message": "कॉपी नहीं हो सका - पहले एक्सटेंशन पैनल पर क्लिक करें, फिर से कोशिश करें।"
   },
@@ -469,6 +478,15 @@
   },
   "app_error_crx_unsigned": {
     "message": "CRX हस्ताक्षर मेल नहीं खाता: या तो इस पर इस कुंजी से हस्ताक्षर नहीं किए गए थे, या हस्ताक्षर के बाद फ़ाइल बदली गई। प्रकाशक से नई प्रति लें।"
+  },
+  "app_error_detached_needs_file": {
+    "message": "यह एक अलग (detached) हस्ताक्षर है, जो किसी अलग फ़ाइल को कवर करता है। इसे जांचने के लिए फ़ाइल और उसका हस्ताक्षर एक साथ जोड़ें।"
+  },
+  "app_error_kdf_too_costly": {
+    "message": "यह ऐसी सेटिंग्स से सुरक्षित है जिनके लिए यह ब्राउज़र सुरक्षित रूप से जितनी मेमोरी या समय दे सकता है, उससे ज़्यादा चाहिए, इसलिए आपका पासवर्ड आज़माया नहीं गया। जिस टूल ने इसे बनाया, उसमें इसे हल्की सेटिंग्स से दोबारा सुरक्षित करें, या वहीं खोलें।"
+  },
+  "app_error_key_changed": {
+    "message": "संपादन के दौरान यह कुंजी बदल गई। कुछ भी सहेजा नहीं गया; फिर से कोशिश करें।"
   },
   "app_error_key_expired": {
     "message": "इस काम में शामिल एक कुंजी की अवधि समाप्त हो चुकी है। कुंजी के मालिक से अपडेट की गई कुंजी मांगें, फिर उसे आयात करें।"
@@ -481,6 +499,9 @@
   },
   "app_error_key_revoked": {
     "message": "इस काम में शामिल एक कुंजी को उसके मालिक ने निरस्त कर दिया है। उनकी नई कुंजी लें, फिर उसे आयात करें।"
+  },
+  "app_error_key_unsupported": {
+    "message": "किसी प्राप्तकर्ता की कुंजी में सिर्फ़ ऐसी एन्क्रिप्शन कुंजियां हैं जिन्हें यह ऐप इस्तेमाल नहीं कर सकता, जैसे 4096 बिट से बड़ी RSA। कुंजी के मालिक से Curve25519 या RSA-4096 एन्क्रिप्शन उपकुंजी मांगें, फिर उसे आयात करें।"
   },
   "app_error_no_decryption_key": {
     "message": "यह संदेश ऐसी कुंजी के लिए एन्क्रिप्ट किया गया है जो आपके पास नहीं है। वह निजी कुंजी आयात करें, या भेजने वाले से कहें कि आपकी किसी कुंजी के लिए एन्क्रिप्ट करें।"
@@ -520,6 +541,12 @@
   "app_error_remedy_try_again": {
     "message": "फिर से कोशिश करें"
   },
+  "app_error_sign_line_too_long": {
+    "message": "इस टेक्स्ट की एक पंक्ति बिना लाइन ब्रेक के 4 KB से लंबी है, जो यहां हस्ताक्षर करने के लिए बहुत लंबी है। लाइन ब्रेक जोड़ें, या GnuPG जैसे किसी डेस्कटॉप OpenPGP टूल से हस्ताक्षर करें।"
+  },
+  "app_error_sign_unusual_line_break": {
+    "message": "इस टेक्स्ट में असामान्य लाइन ब्रेक हैं (जैसे फ़ॉर्म फ़ीड या अकेला कैरिज रिटर्न) जिन्हें क्लियरटेक्स्ट हस्ताक्षर सुरक्षित रूप से नहीं रख सकता। उन्हें सामान्य लाइन ब्रेक से बदलें, फिर दोबारा हस्ताक्षर करें।"
+  },
   "app_error_storage_full": {
     "message": "ब्राउज़र स्टोरेज भर गया है, इसलिए यह सहेजा नहीं जा सका। जिन कुंजियों या संपर्कों की अब ज़रूरत नहीं है उन्हें हटाएं, फिर से कोशिश करें।"
   },
@@ -529,11 +556,17 @@
   "app_error_tampered": {
     "message": "हस्ताक्षर सत्यापन विफल रहा - हो सकता है कि इस संदेश से छेड़छाड़ की गई हो। इसकी सामग्री पर भरोसा न करें; भेजने वाले से इसे फिर से भेजने को कहें।"
   },
+  "app_error_too_large_to_open": {
+    "message": "यह संदेश यहां खोलने के लिए बहुत बड़ा है। आपका पासवर्ड या कुंजी शायद सही है - रुकावट इसके आकार की है। इसे GnuPG जैसे किसी डेस्कटॉप OpenPGP टूल से खोलें।"
+  },
   "app_error_unsigned_text_around_signature": {
     "message": "इसमें हस्ताक्षरित संदेश के बाहर टेक्स्ट है, जिसे हस्ताक्षर कवर नहीं करता। केवल हस्ताक्षरित संदेश पेस्ट करें, BEGIN पंक्ति से END पंक्ति तक।"
   },
   "app_error_vault_locked": {
     "message": "आपका वॉल्ट लॉक है, इसलिए कुछ भी नहीं बदला गया। इसे अनलॉक करके यह काम फिर से करें।"
+  },
+  "app_error_verify_line_too_long": {
+    "message": "इस हस्ताक्षरित टेक्स्ट में बिना लाइन ब्रेक के 4 KB से लंबी एक पंक्ति है, जिसे यह ऐप जांच नहीं सकता। हस्ताक्षर फिर भी मान्य हो सकता है: इसे GnuPG जैसे किसी डेस्कटॉप OpenPGP टूल से सत्यापित करें।"
   },
   "app_error_weak_password": {
     "message": "वह पासवर्ड बहुत छोटा है। कम से कम 8 वर्ण इस्तेमाल करें।"
@@ -557,6 +590,30 @@
   },
   "app_import_view_key_other": {
     "message": "कुंजियां देखें"
+  },
+  "app_integrity_dismiss": {
+    "message": "खारिज करें"
+  },
+  "app_integrity_ledger_lost": {
+    "message": "इस डिवाइस ने पिछली बार क्या देखा था, उसका रिकॉर्ड मिटा दिया गया या पढ़ा नहीं जा सका, इसलिए इस बार आपके डेटा की पुरानी प्रतियां पहचानी नहीं जा सकतीं। जब तक आप इसे खारिज नहीं करते, सबसे सख़्त सुरक्षा प्रीसेट लागू है। जांच लें कि जिन संपर्कों के बारे में आप जानते हैं कि वे निरस्त थे, वे अब भी निरस्त दिखते हैं।"
+  },
+  "app_integrity_missing_sync": {
+    "message": "आपका वॉल्ट डिवाइसों के बीच सिंक होता है, और किसी दूसरे डिवाइस पर PGP Tools का पुराना संस्करण किसी सूची को खाली करते समय इसी तरह डेटा हटा भी सकता है। अगर आपके सभी डिवाइस अपडेट हैं, तो इसे छेड़छाड़ मानें।"
+  },
+  "app_integrity_no_generation": {
+    "message": "आपकी कुछ कुंजियां, संपर्क या सेटिंग्स उस मार्कर के बिना सहेजी गईं जिससे यह डिवाइस पुरानी प्रतियां पहचानता है। किसी दूसरे डिवाइस पर PGP Tools का पुराना संस्करण डेटा इसी तरह सहेजता है, और उसे पुराने रूप में लौटाने वाला व्यक्ति भी ऐसा ही करेगा। अगर आपके सभी डिवाइस अपडेट हैं और फिर भी आपको यह दिखता है, तो इसे छेड़छाड़ मानें, और अपनी कुंजियां और संपर्क जांचें।"
+  },
+  "app_integrity_settings_held": {
+    "message": "हो सकता है आपकी सेटिंग्स पुरानी प्रति हों, इसलिए जब तक आप इसे खारिज नहीं करते, सबसे सख़्त सुरक्षा प्रीसेट लागू है।"
+  },
+  "app_integrity_settings_strict": {
+    "message": "आपकी सेटिंग्स गायब थीं, इसलिए जब तक आप उन्हें नहीं बदलते, सबसे सख़्त सुरक्षा प्रीसेट लागू है।"
+  },
+  "app_integrity_settings_unreadable": {
+    "message": "आपकी सेटिंग्स पढ़ी नहीं जा सकीं, इसलिए जब तक आप उन्हें नहीं बदलते, सबसे सख़्त सुरक्षा प्रीसेट लागू है।"
+  },
+  "app_integrity_warning": {
+    "message": "आपकी कुछ सहेजी गई कुंजियां, संपर्क या सेटिंग्स उस प्रति से पुरानी हैं जो इस डिवाइस ने पिछली बार देखी थी, या गायब हैं। हो सकता है आपके ब्राउज़र स्टोरेज या Google खाते तक पहुंच रखने वाले किसी व्यक्ति ने उन्हें पुराने रूप में लौटा दिया हो। दो डिवाइस एक ही डेटा को एक साथ बदलें, तब भी ऐसा हो सकता है। इन पर भरोसा करने से पहले अपनी कुंजियां और संपर्क जांच लें।"
   },
   "app_menu_open_in_pgp_tools": {
     "message": "PGP Tools में खोलें"
@@ -598,7 +655,7 @@
     "message": "अपने ब्राउज़र के पासकी प्रॉम्प्ट का पालन करें..."
   },
   "app_onboarding_preset_body": {
-    "message": "PGP Tools को आपकी कुंजियों के साथ कितनी सावधानी बरतनी चाहिए? हर विकल्प ठीक-ठीक दिखाता है कि वह क्या सेट करता है, और आप इनमें से कुछ भी बाद में सेटिंग में बदल सकते हैं।"
+    "message": "PGP Tools को आपकी कुंजियों के साथ कितना सावधान रहना चाहिए? कोई एक चुनें और देखें कि वह ठीक-ठीक क्या सेट करता है। आप इनमें से कुछ भी बाद में सेटिंग्स में बदल सकते हैं।"
   },
   "app_onboarding_preset_title": {
     "message": "एक सुरक्षा प्रीसेट चुनें"
@@ -636,6 +693,9 @@
   "app_onboarding_use_preset": {
     "message": "यह प्रीसेट इस्तेमाल करें"
   },
+  "app_onboarding_vault_exists": {
+    "message": "इस ब्राउज़र में पहले से एक वॉल्ट है, इसलिए नया सेट नहीं किया गया। उसे अनलॉक करने के लिए पैनल बंद करके फिर से खोलें।"
+  },
   "app_oversized_files_one": {
     "message": "$files$: फ़ाइल $limit$ से बड़ी है और पैनल में प्रोसेस नहीं की जा सकती।",
     "placeholders": {
@@ -672,8 +732,56 @@
   "app_tab_main": {
     "message": "मुख्य"
   },
+  "app_vault_alternate_local": {
+    "message": "इस डिवाइस के अपने स्टोरेज में भी एक वॉल्ट सहेजा है।"
+  },
+  "app_vault_alternate_sync": {
+    "message": "सिंक किए गए स्टोरेज में भी एक वॉल्ट सहेजा है।"
+  },
+  "app_vault_alternate_use": {
+    "message": "उसे आज़माएं"
+  },
+  "app_vault_ambiguous_body": {
+    "message": "एक इस डिवाइस के अपने स्टोरेज में है और एक सिंक किए गए स्टोरेज में, और इस डिवाइस के पास कोई रिकॉर्ड नहीं है कि आपका कौन-सा है। सिंक किया गया स्टोरेज किसी दूसरे डिवाइस से, या आपके Google खाते में साइन इन किसी व्यक्ति द्वारा, बदला जा सकता है। वह चुनें जिसे आप यहां इस्तेमाल करते हैं। कुछ भी कॉपी या मिटाया नहीं जाता।"
+  },
+  "app_vault_ambiguous_title": {
+    "message": "इस ब्राउज़र में दो वॉल्ट सहेजे हैं"
+  },
+  "app_vault_ambiguous_use_local": {
+    "message": "इस डिवाइस वाला वॉल्ट इस्तेमाल करें"
+  },
+  "app_vault_ambiguous_use_sync": {
+    "message": "सिंक किया गया वॉल्ट इस्तेमाल करें"
+  },
+  "app_vault_elsewhere_body_local": {
+    "message": "यह ब्राउज़र आपका वॉल्ट सिंक किए गए स्टोरेज में रखने के लिए सेट है, लेकिन आपका वॉल्ट इस डिवाइस के अपने स्टोरेज में है। यह सेटिंग डिवाइसों के बीच सिंक होती है, इसलिए हो सकता है किसी दूसरे डिवाइस ने, या आपके Google खाते में साइन इन किसी व्यक्ति ने, इसे बदल दिया हो।"
+  },
+  "app_vault_elsewhere_body_sync": {
+    "message": "यह ब्राउज़र आपका वॉल्ट सिर्फ़ इस डिवाइस पर रखने के लिए सेट है, लेकिन आपका वॉल्ट सिंक किए गए स्टोरेज में है। यह सेटिंग डिवाइसों के बीच सिंक होती है, इसलिए हो सकता है किसी दूसरे डिवाइस ने, या आपके Google खाते में साइन इन किसी व्यक्ति ने, इसे बदल दिया हो।"
+  },
+  "app_vault_elsewhere_title": {
+    "message": "आपका वॉल्ट कहीं और सहेजा गया है"
+  },
+  "app_vault_elsewhere_use": {
+    "message": "वॉल्ट जहां है, वहीं इस्तेमाल करें"
+  },
+  "app_vault_erase_body": {
+    "message": "इससे इस ब्राउज़र और उसके सिंक किए गए स्टोरेज में सहेजी गई कुंजियां, संपर्क, सेटिंग्स और इतिहास मिट जाते हैं, ताकि आप नया वॉल्ट सेट कर सकें। इसे पूर्ववत नहीं किया जा सकता। जब तक ब्राउज़र अपना स्टोरेज कॉम्पैक्ट नहीं करता, एक एन्क्रिप्टेड प्रति डिस्क पर रह सकती है।"
+  },
+  "app_vault_erase_confirm": {
+    "message": "वॉल्ट मिटाएं"
+  },
+  "app_vault_erase_title": {
+    "message": "मिटाएं और फिर से शुरू करें"
+  },
   "app_vault_lock_retry": {
     "message": "लॉक करके फिर से कोशिश करें"
+  },
+  "app_vault_orphaned_body": {
+    "message": "आपकी कुंजियां और संपर्क अब भी सहेजे हुए हैं, लेकिन उन्हें अनलॉक करने के लिए ज़रूरी रिकॉर्ड इस ब्राउज़र के स्टोरेज से गायब है, और उसके बिना कोई भी उन्हें नहीं खोल सकता। अगर आप इस ब्राउज़र प्रोफ़ाइल के बैकअप से वह रिकॉर्ड वापस ला सकते हैं, तो वही करें।"
+  },
+  "app_vault_orphaned_title": {
+    "message": "आपका वॉल्ट अब अनलॉक नहीं हो सकता"
   },
   "app_vault_unreadable_body": {
     "message": "आपकी कुंजियां अब भी इस डिवाइस पर सहेजी हुई हैं। सबसे पहले लॉक करके फिर से कोशिश करें।"
@@ -783,6 +891,9 @@
   "import_action_replace_stored": {
     "message": "सहेजी गई कुंजी बदलें"
   },
+  "import_action_revoke_own": {
+    "message": "अपनी कुंजी रद्द करें"
+  },
   "import_action_update_contact": {
     "message": "संपर्क अपडेट करें"
   },
@@ -885,6 +996,12 @@
   },
   "import_change_reissued": {
     "message": "कुंजी फिर से जारी की गई है"
+  },
+  "import_change_revoked": {
+    "message": "इसके मालिक ने निरस्त किया"
+  },
+  "import_change_revokes_own": {
+    "message": "इससे आपकी कुंजी रद्द हो जाएगी, और इसे वापस नहीं लिया जा सकता। इसके बाद अपनी अपडेट की गई सार्वजनिक कुंजी साझा करें ताकि लोग इसका उपयोग बंद कर दें; पहले से भेजे गए संदेश आप फिर भी पढ़ सकेंगे।"
   },
   "import_chip_crx": {
     "message": "एक्सटेंशन कुंजी"
@@ -1018,6 +1135,14 @@
   },
   "import_github_rate_limited": {
     "message": "GitHub इस नेटवर्क पर दर-सीमा लगा रहा है। सीमा IP पते के हिसाब से गिनी जाती है, इसलिए इसी कनेक्शन पर मौजूद दूसरे लोग भी इसे खर्च कर सकते हैं।"
+  },
+  "import_github_refresh_all_held": {
+    "message": "$username$ अब इस संपर्क के लिए सहेजी गई कुछ कुंजियां सूचीबद्ध नहीं करता, और जो कुंजियां यह अब भी सूचीबद्ध करता है वे सभी आपके किसी दूसरे संपर्क की या आपकी हैं, इसलिए इसे अपडेट नहीं किया जा सकता। अगर आप अब इसकी पुरानी कुंजियों के लिए एन्क्रिप्ट नहीं करना चाहते, तो यह संपर्क हटा दें।",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
   },
   "import_github_rejected_heading_one": {
     "message": "$count$ प्रकाशित कुंजी इस्तेमाल नहीं की जा सकती",
@@ -1163,6 +1288,17 @@
       }
     }
   },
+  "import_keyserver_wrong_key": {
+    "message": "$host$ ने ऐसी कुंजी लौटाई जो $subject$ से मेल नहीं खाती, इसलिए उसे आयात नहीं किया गया।",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "subject": {
+        "content": "$2"
+      }
+    }
+  },
   "import_label_field": {
     "message": "लेबल"
   },
@@ -1205,6 +1341,9 @@
   },
   "import_optional": {
     "message": "वैकल्पिक"
+  },
+  "import_own_older_copy": {
+    "message": "यह आपकी कुंजी की पुरानी प्रति है: इसमें बाद के बदलाव (नई सबकुंजियाँ या रद्दीकरण) नहीं हैं। इसे आयात करने से वे बदलाव मिट जाएँगे, और नई सबकुंजियों को भेजे गए संदेश पढ़े नहीं जा सकेंगे। अगर आपको सच में यही प्रति वापस चाहिए, तो पहले अपनी कुंजी हटाएँ।"
   },
   "import_panel_aria_with_id": {
     "message": "$keyid$ आयात करें",
@@ -1251,6 +1390,9 @@
   "import_reject_no_public_key": {
     "message": "इस ब्लॉक में कोई उपयोगी सार्वजनिक कुंजी नहीं है।"
   },
+  "import_reject_revocation_unknown": {
+    "message": "यह निरस्तीकरण प्रमाणपत्र ऐसी कुंजी के लिए है जो आपके पास नहीं है, इसलिए निरस्त करने के लिए कुछ नहीं है।"
+  },
   "import_reject_ssh_generic": {
     "message": "यह SSH कुंजी एन्क्रिप्शन के लिए इस्तेमाल नहीं की जा सकती।"
   },
@@ -1259,6 +1401,22 @@
   },
   "import_rejected_generic": {
     "message": "यह कुंजी आयात नहीं की जा सकती।"
+  },
+  "import_replaced_contacts_one": {
+    "message": "$count$ संपर्क की कुंजी बदली गई",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "import_replaced_contacts_other": {
+    "message": "$count$ संपर्कों की कुंजियां बदली गईं",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "import_retry_hours_one": {
     "message": "लगभग $count$ घंटे में फिर से कोशिश करें।",
@@ -1298,6 +1456,210 @@
   "import_reveal": {
     "message": "इसे अपनी कुंजियों में दिखाएं"
   },
+  "import_review_all_keys_off": {
+    "message": "यह खाता अब भी जिन कुंजियों को सूचीबद्ध करता है, वे सभी आपने बंद की हैं। सहेजने पर, जब तक आप किसी एक को फिर से चालू नहीं करते, इस संपर्क के पास एन्क्रिप्ट करने के लिए कोई कुंजी नहीं होगी।"
+  },
+  "import_review_choice_aria": {
+    "message": "$name$ के साथ क्या करें",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "import_review_choice_import": {
+    "message": "आयात करें"
+  },
+  "import_review_choice_keep_both": {
+    "message": "दोनों रखें"
+  },
+  "import_review_choice_replace": {
+    "message": "बदलें"
+  },
+  "import_review_choice_skip": {
+    "message": "छोड़ें"
+  },
+  "import_review_conflict_address": {
+    "message": "$email$ पहले से $name$ ($keyid$) का है। यह एक अलग कुंजी है - इस पर भरोसा करने से पहले उनसे पुष्टि करें।",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      },
+      "keyid": {
+        "content": "$3"
+      }
+    }
+  },
+  "import_review_conflict_address_lookalike": {
+    "message": "$email$, $name$ ($keyid$) के पते $theirs$ जैसा दिखता है, लेकिन यह एक अलग पता है। इस पर भरोसा करने से पहले उनसे पुष्टि करें।",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "theirs": {
+        "content": "$2"
+      },
+      "name": {
+        "content": "$3"
+      },
+      "keyid": {
+        "content": "$4"
+      }
+    }
+  },
+  "import_review_conflict_address_revoked": {
+    "message": "$email$ पहले $name$ ($keyid$) का था, जिसकी कुंजी अब निरस्त है। उनसे पुष्टि करें कि यह नई कुंजी उन्हीं की है।",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      },
+      "keyid": {
+        "content": "$3"
+      }
+    }
+  },
+  "import_review_conflict_key_contact": {
+    "message": "इसमें $name$ ($keyid$) के लिए आपकी मौजूदा कुंजी, दूसरी कुंजियों के साथ समूह में शामिल है। सहेजने से पहले उनसे पुष्टि करें।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "keyid": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_review_conflict_key_own": {
+    "message": "इसमें आपकी अपनी कुंजी ($keyid$), दूसरी कुंजियों के साथ समूह में शामिल है। सहेजने से पहले पक्का करें कि वे सभी आपकी हैं।",
+    "placeholders": {
+      "keyid": {
+        "content": "$1"
+      }
+    }
+  },
+  "import_review_conflict_key_update": {
+    "message": "इससे $name$ ($keyid$) में कुंजियां जुड़ती हैं, इसलिए उन्हें भेजे गए संदेश नई कुंजियों तक भी पहुंचेंगे। सहेजने से पहले उनसे पुष्टि करें।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "keyid": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_review_conflict_name": {
+    "message": "$name$ ($keyid$) के नाम जैसा दिखता है, लेकिन इसमें अलग अक्षर हैं। इस पर भरोसा करने से पहले उनसे पुष्टि करें।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "keyid": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_review_conflict_same_name": {
+    "message": "$name$ ($keyid$) का भी यही नाम है, और कोई ईमेल पता दोनों को अलग नहीं करता। इस पर भरोसा करने से पहले उनसे पुष्टि करें।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "keyid": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_review_import_all": {
+    "message": "सभी आयात करें"
+  },
+  "import_review_import_all_note_one": {
+    "message": "इसमें $count$ ऐसी कुंजी है जो आपके किसी मौजूदा संपर्क की होने का दावा करती है।",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "import_review_import_all_note_other": {
+    "message": "इसमें $count$ ऐसी कुंजियां हैं जो आपके किसी मौजूदा संपर्क की होने का दावा करती हैं।",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "import_review_import_all_risky": {
+    "message": "फिर भी सभी आयात करें"
+  },
+  "import_review_import_n_one": {
+    "message": "$count$ कुंजी आयात करें",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "import_review_import_n_other": {
+    "message": "$count$ कुंजियां आयात करें",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "import_review_import_none": {
+    "message": "कुछ भी नहीं चुना गया"
+  },
+  "import_review_intro_one": {
+    "message": "$count$ कुंजी मिली। जब तक आप नहीं चुनते, कुछ भी सहेजा नहीं जाता।",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "import_review_intro_other": {
+    "message": "$count$ कुंजियां मिलीं। जब तक आप नहीं चुनते, कुछ भी सहेजा नहीं जाता।",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "import_review_replace_many": {
+    "message": "बदलने का विकल्प नहीं है: एक से ज़्यादा संपर्कों का यह पता है।"
+  },
+  "import_review_status_duplicate": {
+    "message": "पहले से सहेजी गई"
+  },
+  "import_review_status_new": {
+    "message": "नई"
+  },
+  "import_review_status_rejected": {
+    "message": "आयात नहीं हो सकती"
+  },
+  "import_review_status_revoked": {
+    "message": "निरस्त"
+  },
+  "import_review_status_update": {
+    "message": "अपडेट"
+  },
+  "import_review_status_your_key": {
+    "message": "आपकी कुंजी"
+  },
+  "import_review_title": {
+    "message": "कुंजियों की समीक्षा करें"
+  },
+  "import_revocation_headline": {
+    "message": "निरस्तीकरण प्रमाणपत्र"
+  },
   "import_source_help": {
     "message": "सार्वजनिक कुंजियां संपर्क के रूप में जोड़ी जाती हैं। निजी कुंजी इसी डिवाइस पर रहती है - आगे आप चुनेंगे कि उसे कैसे सुरक्षित रखना है।"
   },
@@ -1325,6 +1687,14 @@
     "message": "आपने इसे $date$ को जोड़ा था, और इसमें कुछ भी नहीं बदला है।",
     "placeholders": {
       "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "import_status_replaces": {
+    "message": "$name$ के लिए आपकी मौजूदा कुंजी की जगह लेती है",
+    "placeholders": {
+      "name": {
         "content": "$1"
       }
     }
@@ -1366,17 +1736,207 @@
   "import_worker_unreachable": {
     "message": "एक्सटेंशन के बैकग्राउंड वर्कर से संपर्क नहीं हो सका।"
   },
+  "keyedit_add_uid_action": {
+    "message": "जोड़ें",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "आपकी अपडेट की गई सार्वजनिक कुंजी मिलने पर लोग इसे देखेंगे।",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "इसे मुख्य बनाएँ",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "ऐप यह नाम और ईमेल पहले दिखाते हैं।",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_row": {
+    "message": "नाम या ईमेल जोड़ें",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "नाम या ईमेल जोड़ें",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "नाम और ईमेल जोड़ा गया",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_identities_label": {
+    "message": "नाम और ईमेल",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_menu_primary": {
+    "message": "मुख्य बनाएँ",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "हटाएँ…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_primary_badge": {
+    "message": "मुख्य",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "मुख्य बनाएँ",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "लोगों को आपकी अपडेट की गई सार्वजनिक कुंजी मिलने पर ऐप यह नाम और ईमेल पहले दिखाएँगे।",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "मुख्य बनाएँ",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "मुख्य नाम और ईमेल बदला गया",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_protection_action_new_passkey": {
+    "message": "नई पासकी उपयोग करें",
+    "description": "Confirm button when replacing one passkey with another."
+  },
+  "keyedit_protection_action_new_password": {
+    "message": "पासवर्ड बदलें",
+    "description": "Confirm button when replacing a password with a new one."
+  },
+  "keyedit_protection_action_to_passkey": {
+    "message": "पासकी पर जाएँ",
+    "description": "Confirm button when moving from a password to a passkey."
+  },
+  "keyedit_protection_action_to_password": {
+    "message": "पासवर्ड पर जाएँ",
+    "description": "Confirm button when moving from a passkey to a password."
+  },
+  "keyedit_protection_confirm_label": {
+    "message": "पुष्टि करें कि यह आप हैं",
+    "description": "Label above the card showing the key's current protection, where the user enters the current password."
+  },
+  "keyedit_protection_current_badge": {
+    "message": "मौजूदा",
+    "description": "Tag on the protection option the key uses now."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "आप पहले अपनी मौजूदा पासकी से पुष्टि करेंगे।",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "मौजूदा कुंजी पासवर्ड",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_hint": {
+    "message": "केवल इस डिवाइस की प्रति बदलती है। कुछ भी कहीं नहीं भेजा जाता, और आपकी सार्वजनिक कुंजी वही रहती है, इसलिए साझा करने को कुछ नहीं है।",
+    "description": "Note at the bottom of the change protection page."
+  },
+  "keyedit_protection_new_label": {
+    "message": "इससे सुरक्षित करें",
+    "description": "Label above the choice of new protection."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "पासकी से सुरक्षित",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_password": {
+    "message": "पासवर्ड से सुरक्षित",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_row": {
+    "message": "सुरक्षा बदलें",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_title": {
+    "message": "सुरक्षा बदलें",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_toast": {
+    "message": "सुरक्षा बदली गई",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "कुंजी रद्द करें",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_local_body": {
+    "message": "कुंजी केवल इस डिवाइस पर रद्द होती है। लोगों को तब पता चलता है जब आप उन्हें अपनी अपडेट की गई सार्वजनिक कुंजी भेजते हैं, या आप खुद उसे किसी कीसर्वर पर अपलोड करते हैं। आपको इसे साझा करने की याद दिलाई जाएगी।",
+    "description": "Body of that note."
+  },
+  "keyedit_revoke_key_local_title": {
+    "message": "कुछ भी कहीं नहीं भेजा जाता",
+    "description": "Title of the note on the revoke key page explaining revoking is local."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "इस कुंजी को रद्द करें",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "इसे हमेशा के लिए बंद करें। कुछ भी कहीं नहीं भेजा जाता।",
+    "description": "Hint under 'Revoke this key'. Must make clear revoking doesn't contact any server."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "कुंजी रद्द करें",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "इस डिवाइस पर कुंजी रद्द की गई",
+    "description": "Toast after the key was revoked locally."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "लोगों को आपकी अपडेट की गई सार्वजनिक कुंजी मिलने के बाद वे इसके लिए एन्क्रिप्ट नहीं कर सकेंगे और इसके नए हस्ताक्षरों पर भरोसा नहीं करेंगे। आप पुराने संदेश यहाँ अब भी डिक्रिप्ट कर सकते हैं। नई कुंजी बनाई? बदली गई चुनें।",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "इसे पूर्ववत नहीं किया जा सकता",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "हटाएँ",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "इसे अब उपयोग में नहीं के रूप में चिह्नित किया जाता है, और अपडेट की गई सार्वजनिक कुंजी मिलने पर लोग यह देखेंगे। इसे बाद में फिर से नहीं जोड़ा जा सकता।",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "नाम या ईमेल हटाएँ",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "नाम और ईमेल हटाया गया",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "$name$ के लिए कार्रवाइयाँ",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "keygen_advanced_options": {
     "message": "उन्नत विकल्प"
   },
   "keygen_algorithm_hint_ecc": {
-    "message": "आधुनिक, तेज़, छोटी कुंजियां। ज़्यादातर उपयोगों के लिए अनुशंसित।"
+    "message": "अनुशंसित। GnuPG और दूसरे OpenPGP ऐप्स के साथ काम करती है, और ML-KEM-768 जोड़ती है ताकि इसे सपोर्ट करने वाले ऐप्स के संदेश क्वांटम कंप्यूटरों से भी सुरक्षित रहें।"
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "ML-DSA-65 से हस्ताक्षर और ML-KEM-768 से प्राप्ति, दोनों क्वांटम कंप्यूटरों के सामने टिकने के लिए बने हैं। कोई संदेश तभी इतना मज़बूत है जब हर प्राप्तकर्ता की कुंजी हो। सार्वजनिक कुंजियाँ लगभग 30 KB की होती हैं।"
   },
   "keygen_algorithm_hint_rsa": {
-    "message": "व्यापक रूप से संगत, लेकिन धीमा, और इसके RSA कोड में एक ज्ञात टाइमिंग साइड चैनल (Marvin) है। RSA ज़रूरी न हो तो ECC चुनें।"
+    "message": "सिर्फ़ पुराने सिस्टम के लिए: धीमा, पोस्ट-क्वांटम सुरक्षा नहीं, और इसके RSA कोड में एक ज्ञात टाइमिंग साइड चैनल (Marvin) है। RSA ज़रूरी न हो तो ECC चुनें।"
   },
   "keygen_algorithm_label": {
     "message": "एल्गोरिदम"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "पोस्ट-क्वांटम"
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "नया कुंजी प्रारूप: GnuPG और ज़्यादातर ऐप इसे अभी आयात नहीं कर सकते, इसलिए उनके उपयोगकर्ता आपको एन्क्रिप्ट करके नहीं भेज सकते और न आपके हस्ताक्षर जाँच सकते हैं। उन्हें एन्क्रिप्ट करके भेजना पहले की तरह काम करता है।"
   },
   "keygen_comment_label": {
     "message": "टिप्पणी"
@@ -1787,6 +2347,33 @@
   "keygen_protection_reuse_passkey": {
     "message": "वही पासकी इस्तेमाल करें जो मैंने पहले से सेट की है"
   },
+  "keygen_subkey_done": {
+    "message": "हो गया"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "उपकुंजी संपादित करें"
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "कुंजी जितनी देर चलेगी। इस सबकी की अपनी तारीख़ देने के लिए पहले कुंजी की समाप्ति तारीख़ चुनें।"
+  },
+  "keygen_subkey_remove": {
+    "message": "हटाएँ"
+  },
+  "keygen_subkeys_hint": {
+    "message": "आपकी कुंजी के साथ बनती हैं, हर एक एक काम के लिए। आप इन्हें बाद में भी बदल सकते हैं।"
+  },
+  "keygen_subkeys_label": {
+    "message": "उपकुंजियाँ"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "एन्क्रिप्शन उपकुंजी जोड़ें, नहीं तो कोई भी इस कुंजी के लिए एन्क्रिप्ट नहीं कर सकेगा।"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "हस्ताक्षर उपकुंजी जोड़ें, नहीं तो यह कुंजी हस्ताक्षर नहीं कर सकेगी।"
+  },
+  "keygen_subkeys_reset": {
+    "message": "सबकीज़ इस कुंजी प्रकार के डिफ़ॉल्ट पर रीसेट हो गईं, इसलिए उनमें आपके बदलाव हट गए।"
+  },
   "keygen_submit_create_passkey": {
     "message": "पासकी बनाएं"
   },
@@ -1842,6 +2429,9 @@
   },
   "keys_banner_expired_own": {
     "message": "कोई नई कुंजी बनाएं या आयात करें।"
+  },
+  "keys_banner_expired_own_extend": {
+    "message": "इसे इस्तेमाल करते रहने के लिए इसकी अवधि बढ़ाएं।"
   },
   "keys_banner_expired_title": {
     "message": "इस कुंजी की अवधि $when$ समाप्त हो गई",
@@ -1942,6 +2532,58 @@
   "keys_cap_sign": {
     "message": "संदेशों पर हस्ताक्षर करती है"
   },
+  "keys_check_revocation": {
+    "message": "निरस्तीकरण जांचें"
+  },
+  "keys_check_revocation_current": {
+    "message": "$host$ पर $name$ की कुंजी निरस्त नहीं है।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "keys_check_revocation_failed": {
+    "message": "निरस्तीकरण की जांच नहीं हो सकी। फिर से कोशिश करें।"
+  },
+  "keys_check_revocation_needs_review": {
+    "message": "कीसर्वर पर $name$ की कुंजी में नए नाम या पते हैं। सहेजे जाने से पहले उनकी समीक्षा करें।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "keys_check_revocation_not_published": {
+    "message": "$host$ पर $name$ की कुंजी प्रकाशित नहीं है, इसलिए वहां इसे जांचा नहीं जा सकता।",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
+  },
+  "keys_check_revocation_revoked": {
+    "message": "$name$ ने इस कुंजी को निरस्त कर दिया है। अब इसे निरस्त चिह्नित किया गया है और इसका उपयोग एन्क्रिप्शन के लिए नहीं होगा।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "keys_check_revocation_running": {
+    "message": "$host$ जांचा जा रहा है...",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
   "keys_chip_contact": {
     "message": "संपर्क"
   },
@@ -1957,11 +2599,22 @@
   "keys_chip_your_key_title": {
     "message": "निजी कुंजी आपके पास है"
   },
+  "keys_clash_check": {
+    "message": "किसी पर भी भरोसा करने से पहले उनसे पुष्टि करें कि असल में कौन-सी कुंजी उनकी है।"
+  },
   "keys_confirm_delete_key_title": {
     "message": "कुंजी मिटाएं?"
   },
   "keys_confirm_remove_contact_title": {
     "message": "संपर्क हटाएं?"
+  },
+  "keys_confusable_char": {
+    "message": "$code$ लैटिन अक्षर जैसा दिखता है, लेकिन यह कोई दूसरा अक्षर है",
+    "placeholders": {
+      "code": {
+        "content": "$1"
+      }
+    }
   },
   "keys_contact_expired": {
     "message": "$date$ को समाप्त",
@@ -2031,8 +2684,70 @@
   "keys_contact_long_id_title": {
     "message": "कुंजी ID: इस कुंजी के फ़िंगरप्रिंट के आख़िरी 16 अक्षर। इससे कुंजियाँ एक नज़र में अलग पहचानी जा सकती हैं; कुंजी असली है या नहीं, यह जाँचने के लिए पूरा फ़िंगरप्रिंट मिलाएँ।"
   },
+  "keys_contact_lookalike_address": {
+    "message": "मिलता-जुलता पता"
+  },
+  "keys_contact_lookalike_address_title": {
+    "message": "$name$ ($keyid$) का पता बिल्कुल इसी जैसा दिखता है, लेकिन कुंजी अलग है।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "keyid": {
+        "content": "$2"
+      }
+    }
+  },
   "keys_contact_options_aria": {
     "message": "संपर्क के विकल्प"
+  },
+  "keys_contact_revoked": {
+    "message": "निरस्त"
+  },
+  "keys_contact_revoked_title": {
+    "message": "मालिक ने इस कुंजी को निरस्त कर दिया है। इसे रखा गया है ताकि निरस्तीकरण बना रहे, लेकिन आप इसके लिए एन्क्रिप्ट नहीं कर सकते। कुंजी के लीक होने के बाद इसका कोई भी हस्ताक्षर सत्यापित नहीं होता; सामान्य रूप से हटाए जाने के बाद पुराने हस्ताक्षर अब भी सत्यापित होते हैं और पीले रंग में दिखते हैं।"
+  },
+  "keys_contact_same_address": {
+    "message": "वही पता"
+  },
+  "keys_contact_same_address_title": {
+    "message": "$name$ ($keyid$) भी यही पता इस्तेमाल करते हैं, एक अलग कुंजी के साथ।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "keyid": {
+        "content": "$2"
+      }
+    }
+  },
+  "keys_contact_same_name": {
+    "message": "मिलता-जुलता नाम"
+  },
+  "keys_contact_same_name_plain": {
+    "message": "वही नाम"
+  },
+  "keys_contact_same_name_plain_title": {
+    "message": "इसका नाम $name$ ($keyid$) जैसा ही है, और कोई ईमेल पता दोनों को अलग नहीं करता।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "keyid": {
+        "content": "$2"
+      }
+    }
+  },
+  "keys_contact_same_name_title": {
+    "message": "$name$ ($keyid$) के नाम जैसा दिखता है, लेकिन इसमें अलग अक्षर हैं।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "keyid": {
+        "content": "$2"
+      }
+    }
   },
   "keys_contacts_heading": {
     "message": "संपर्क"
@@ -2287,6 +3002,14 @@
       }
     }
   },
+  "keys_invisible_char": {
+    "message": "यहां एक अदृश्य वर्ण ($code$) है",
+    "placeholders": {
+      "code": {
+        "content": "$1"
+      }
+    }
+  },
   "keys_key_details": {
     "message": "कुंजी का विवरण"
   },
@@ -2295,6 +3018,17 @@
   },
   "keys_loading": {
     "message": "लोड हो रहा है…"
+  },
+  "keys_lookalike_char": {
+    "message": "$code$ इस शब्द के बाकी हिस्से से अलग वर्णमाला का है",
+    "placeholders": {
+      "code": {
+        "content": "$1"
+      }
+    }
+  },
+  "keys_lookalike_name": {
+    "message": "मिलता-जुलता नाम"
   },
   "keys_my_keys_heading": {
     "message": "मेरी कुंजियां"
@@ -2582,6 +3316,37 @@
   },
   "keys_unknown_name": {
     "message": "अज्ञात"
+  },
+  "keys_verified_by_you": {
+    "message": "आपके द्वारा सत्यापित"
+  },
+  "keys_verified_chip": {
+    "message": "सत्यापित"
+  },
+  "keys_verified_chip_title": {
+    "message": "आपने इसके मालिक के साथ फ़िंगरप्रिंट मिलाने के बाद इस कुंजी को सत्यापित चिह्नित किया।"
+  },
+  "keys_verified_on": {
+    "message": "आपने $date$ को सत्यापित किया",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "keys_verified_unmark": {
+    "message": "चिह्न हटाएं"
+  },
+  "keys_verify_hint": {
+    "message": "इस फ़िंगरप्रिंट को $name$ के साथ आमने-सामने या किसी भरोसेमंद कॉल पर मिलाएं। अगर यह मेल खाता है, तो इसे सत्यापित चिह्नित करें।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "keys_verify_mark": {
+    "message": "सत्यापित चिह्नित करें"
   },
   "keys_weak_sha1": {
     "message": "कमज़ोर (SHA-1)"
@@ -3141,6 +3906,9 @@
   "settings_shortcuts_remove_recipient_note": {
     "message": "प्राप्तकर्ता ड्रॉपडाउन के खाली खोज बॉक्स में।"
   },
+  "settings_shortcuts_reply": {
+    "message": "डिक्रिप्ट किए गए संदेश के भेजने वाले को जवाब दें"
+  },
   "settings_shortcuts_run_mode": {
     "message": "मौजूदा मोड चलाएं"
   },
@@ -3520,6 +4288,9 @@
   "shared_security_preset": {
     "message": "सुरक्षा प्रीसेट"
   },
+  "shared_settings_save_failed": {
+    "message": "यह बदलाव सहेजा नहीं जा सका, क्योंकि सहेजी गई सेटिंग्स पढ़ी नहीं जा सकीं।"
+  },
   "shared_show_technical_details": {
     "message": "तकनीकी विवरण दिखाएं"
   },
@@ -3577,11 +4348,432 @@
   "shared_wrong_password": {
     "message": "पासवर्ड गलत है।"
   },
+  "subkeys_actions_aria": {
+    "message": "उपकुंजी की कार्रवाइयां",
+    "description": "Accessible name of the ••• menu button on one of your own key's subkey rows."
+  },
+  "subkeys_add_action": {
+    "message": "उपकुंजी जोड़ें",
+    "description": "Primary button on the Add encryption subkey page."
+  },
+  "subkeys_add_row": {
+    "message": "उपकुंजी जोड़ें",
+    "description": "Button at the end of your own key's subkey list."
+  },
+  "subkeys_add_title": {
+    "message": "उपकुंजी जोड़ें",
+    "description": "Title of the page that adds a subkey to your own key."
+  },
+  "subkeys_added_toast": {
+    "message": "उपकुंजी जोड़ी गई",
+    "description": "Toast after a subkey was added."
+  },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "पारंपरिक और छोटा, पर पोस्ट-क्वांटम नहीं।",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "तेज़ और छोटी। GnuPG 2.1 और बाद के संस्करण, OpenPGP.js और अधिकांश मौजूदा ऐप्स के साथ काम करती है।",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
+  },
+  "subkeys_algo_hint_mldsa": {
+    "message": "पोस्ट-क्वांटम। हस्ताक्षर लगभग 3 KB के होते हैं।",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_mlkem": {
+    "message": "पोस्ट-क्वांटम। जो ऐप्स इसे अभी सपोर्ट नहीं करते, वे आपकी दूसरी एन्क्रिप्शन उपकुंजी का इस्तेमाल करते हैं।",
+    "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "पोस्ट-क्वांटम। पोस्ट-क्वांटम कुंजी के लिए अनुशंसित एन्क्रिप्शन।",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_p384": {
+    "message": "GnuPG 2.2 और नए वर्शन, OpenPGP.js और ज़्यादातर मौजूदा ऐप्स के साथ काम करती है।",
+    "description": "Hint under the ECC P-384 algorithm option."
+  },
+  "subkeys_algo_hint_rsa": {
+    "message": "सिर्फ़ पुराने सिस्टम के लिए। धीमी है और इसमें पोस्ट-क्वांटम सुरक्षा नहीं है।",
+    "description": "Hint under the RSA 4096 algorithm option."
+  },
+  "subkeys_algorithm_label": {
+    "message": "एल्गोरिदम",
+    "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_delete_action": {
+    "message": "हटाएँ",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "$algorithm$ …$id$ हटाएँ",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_delete_pick_label": {
+    "message": "रद्द और समाप्त उपकुंजियाँ",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "सभी चुनें",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "कोई नहीं चुनें",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_share_first": {
+    "message": "पहले अपनी अपडेट की गई सार्वजनिक कुंजी साझा करें, ताकि लोगों को पता चले कि ये उपकुंजियाँ रद्द हैं।",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
+  },
+  "subkeys_delete_title": {
+    "message": "उपकुंजियाँ हटाएँ",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "इनकी गुप्त कुंजियाँ मिटा दी जाती हैं, इसलिए इन्हें भेजे गए पुराने संदेश फिर डिक्रिप्ट नहीं हो सकेंगे। आपकी कुंजी साझा करने के बाद इनके बनाए हस्ताक्षर उससे जाँचे नहीं जा सकेंगे।",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "इसे पूर्ववत नहीं किया जा सकता",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "उपकुंजियाँ हटा दी गईं",
+    "description": "Toast after revoked or expired subkeys were removed."
+  },
+  "subkeys_expires_5y": {
+    "message": "5 साल",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_expires_after": {
+    "message": "इसके बाद",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
+  "subkeys_expires_capped_hint": {
+    "message": "कुंजी के खुद समाप्त होने पर ($date$) उपकुंजी काम करना बंद कर देती है, इसलिए बाद की तारीखें नहीं चुनी जा सकतीं।",
+    "description": "Hint under the calendar. $date$ is the primary key's expiry, a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_change": {
+    "message": "बदलें",
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
+  },
+  "subkeys_expires_in_days_one": {
+    "message": "$count$ दिन में समाप्त होगी",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_in_days_other": {
+    "message": "$count$ दिनों में समाप्त होगी",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_label": {
+    "message": "समाप्ति",
+    "description": "Label above the subkey expiry choice."
+  },
+  "subkeys_expires_never": {
+    "message": "कभी नहीं",
+    "description": "Option: the subkey never expires on its own."
+  },
+  "subkeys_expires_never_hint": {
+    "message": "कुंजी के खुद समाप्त होने पर, $date$ को, यह फिर भी बंद हो जाएगी। कुंजी की अवधि बढ़ाने से इसकी अवधि भी बढ़ जाती है।",
+    "description": "Hint when Never is chosen but the primary key expires. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_on_date": {
+    "message": "किसी तारीख को",
+    "description": "Option: the subkey expires on a date picked from the calendar."
+  },
+  "subkeys_expires_same_as_key": {
+    "message": "कुंजी के समान",
+    "description": "Button that sets the subkey's expiry to the primary key's expiry date."
+  },
+  "subkeys_expires_today": {
+    "message": "आज समाप्त होगी",
+    "description": "Pill on a subkey row that expires later today."
+  },
+  "subkeys_expiry_action": {
+    "message": "समाप्ति सहेजें",
+    "description": "Primary button on the Change subkey expiry page."
+  },
+  "subkeys_expiry_title": {
+    "message": "उपकुंजी की समाप्ति बदलें",
+    "description": "Title of the page that changes when one subkey expires."
+  },
+  "subkeys_expiry_toast": {
+    "message": "उपकुंजी की समाप्ति बदली गई",
+    "description": "Toast after a subkey's expiry was changed."
+  },
+  "subkeys_extend_key": {
+    "message": "कुंजी बढ़ाएं",
+    "description": "Button inside the expired / expiring-soon warning on your own key: opens the page to change the key's expiry."
+  },
+  "subkeys_key_expiry_now": {
+    "message": "अभी $date$ को समाप्त होगी।",
+    "description": "Line at the top of the Change key expiry page. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_expired": {
+    "message": "$date$ को समाप्त हो गई। इसे फिर से इस्तेमाल करने के लिए नई तारीख चुनें।",
+    "description": "Line at the top of the Change key expiry page when the key has already expired. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_never": {
+    "message": "अभी कभी समाप्त नहीं होती।",
+    "description": "Line at the top of the Change key expiry page when the key has no expiry date."
+  },
+  "subkeys_key_expiry_title": {
+    "message": "कुंजी की समाप्ति बदलें",
+    "description": "Title of the page that changes when your whole key expires."
+  },
+  "subkeys_key_expiry_toast": {
+    "message": "कुंजी की समाप्ति बदली गई",
+    "description": "Toast after the key's expiry date was changed."
+  },
+  "subkeys_key_expiry_with_subkeys": {
+    "message": "उपकुंजियों को भी बढ़ाएं",
+    "description": "Switch on the Change key expiry page: give the subkeys the same new date."
+  },
+  "subkeys_key_expiry_with_subkeys_hint": {
+    "message": "जो उपकुंजियाँ कुंजी के साथ समाप्त होती हैं उन्हें वही तारीख मिलेगी। जो पहले खुद समाप्त हो चुकी हैं वे समाप्त ही रहेंगी।",
+    "description": "Hint under the switch that also moves subkeys to the key's new expiry date."
+  },
+  "subkeys_last_encryption_body": {
+    "message": "इसे निरस्त करने के बाद कोई भी इस कुंजी के लिए एन्क्रिप्ट नहीं कर पाएगा। पहले नई एन्क्रिप्शन उपकुंजी जोड़ें, या इसके बजाय इसे बदलें।",
+    "description": "Warning body when revoking the key's last working encryption subkey."
+  },
+  "subkeys_last_encryption_title": {
+    "message": "यह आपकी एकमात्र एन्क्रिप्शन उपकुंजी है",
+    "description": "Warning title when revoking the key's last working encryption subkey."
+  },
+  "subkeys_last_signing_body": {
+    "message": "इसे रद्द करने के बाद आप इस कुंजी से हस्ताक्षर नहीं कर पाएंगे। पहले एक नई हस्ताक्षर उपकुंजी जोड़ें, या इसके बजाय इसे बदलें।",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_title": {
+    "message": "यह आपकी एकमात्र हस्ताक्षर उपकुंजी है",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_menu_delete": {
+    "message": "हटाएँ…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
+  },
+  "subkeys_menu_expiry": {
+    "message": "समाप्ति बदलें…",
+    "description": "Subkey row menu item: opens the page to pick a new expiry date for this subkey."
+  },
+  "subkeys_menu_replace": {
+    "message": "नई उपकुंजी से बदलें…",
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
+  },
+  "subkeys_menu_revoke": {
+    "message": "निरस्त करें…",
+    "description": "Subkey row menu item (destructive): permanently mark this subkey as unusable."
+  },
+  "subkeys_passkey_hint": {
+    "message": "आप अपनी पासकी से पुष्टि करेंगे।",
+    "description": "Shown on a subkey change for a passkey-protected key, above the confirm button."
+  },
+  "subkeys_password_label": {
+    "message": "कुंजी का पासवर्ड",
+    "description": "Label above the password field that confirms a subkey change on a password-protected key."
+  },
+  "subkeys_pq_offer_action": {
+    "message": "ML-KEM उपकुंजी जोड़ें",
+    "description": "Button in the post-quantum offer: opens the Add subkey page."
+  },
+  "subkeys_pq_offer_body": {
+    "message": "आपकी मौजूदा उपकुंजी के साथ एक ML-KEM-768 उपकुंजी जोड़ता है। जो ऐप्स इसे सपोर्ट करते हैं वे इसका इस्तेमाल करते हैं; पुराने ऐप्स आपकी मौजूदा उपकुंजी का ही इस्तेमाल करते रहते हैं।",
+    "description": "Body of the post-quantum offer on your own key."
+  },
+  "subkeys_pq_offer_dismiss": {
+    "message": "अभी नहीं",
+    "description": "Button in the post-quantum offer: hides it for this key."
+  },
+  "subkeys_pq_offer_title": {
+    "message": "पोस्ट-क्वांटम एन्क्रिप्शन जोड़ें",
+    "description": "Title of the offer shown on your own key when it has no ML-KEM (post-quantum) encryption subkey."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "एन्क्रिप्शन",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_label": {
+    "message": "उपयोग",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_sign": {
+    "message": "हस्ताक्षर",
+    "description": "Subkey purpose option: signing messages."
+  },
+  "subkeys_reason_compromised": {
+    "message": "लीक हो गई",
+    "description": "Revocation reason: someone else may have the secret key."
+  },
+  "subkeys_reason_hint_compromised": {
+    "message": "इसके बनाए किसी भी हस्ताक्षर पर अब भरोसा नहीं किया जाता, क्योंकि हो सकता है उन्हें किसी और ने बनाया हो।",
+    "description": "Hint for the Compromised revocation reason."
+  },
+  "subkeys_reason_hint_soft": {
+    "message": "आज से पहले इसके बनाए हस्ताक्षर मान्य रहते हैं।",
+    "description": "Hint for the Replaced and Not used revocation reasons."
+  },
+  "subkeys_reason_label": {
+    "message": "कारण",
+    "description": "Label above the revocation reason choice."
+  },
+  "subkeys_reason_retired": {
+    "message": "इस्तेमाल में नहीं",
+    "description": "Revocation reason: the subkey is no longer used."
+  },
+  "subkeys_reason_superseded": {
+    "message": "बदली गई",
+    "description": "Revocation reason: the subkey was replaced by a newer one."
+  },
+  "subkeys_recommended": {
+    "message": "अनुशंसित",
+    "description": "Tag on the recommended algorithm."
+  },
+  "subkeys_replace_action": {
+    "message": "उपकुंजी बदलें",
+    "description": "Primary button on the Replace encryption subkey page."
+  },
+  "subkeys_replace_hint_encrypt": {
+    "message": "इसे बदली गई के रूप में चिह्नित किया जाता है। इसे भेजे गए संदेश आप अब भी डिक्रिप्ट कर सकते हैं।",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "इसे बदली गई के रूप में चिह्नित किया जाता है। इसके पहले बनाए गए हस्ताक्षर मान्य रहते हैं।",
+    "description": "Note under the signing subkey being replaced."
+  },
+  "subkeys_replace_instead": {
+    "message": "इसके बजाय बदलें",
+    "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
+  },
+  "subkeys_replace_title": {
+    "message": "उपकुंजी बदलें",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
+  },
+  "subkeys_replaced_toast": {
+    "message": "उपकुंजी बदली गई",
+    "description": "Toast after a subkey was replaced by a new one."
+  },
+  "subkeys_replacing_label": {
+    "message": "इसे बदला जा रहा है",
+    "description": "Label above the subkey being replaced, on the Replace encryption subkey page."
+  },
+  "subkeys_retire_hint": {
+    "message": "$algorithm$ …$id$ को बदली गई के रूप में चिह्नित करता है। इसे भेजे गए पुराने संदेश आप अब भी डिक्रिप्ट कर सकते हैं।",
+    "description": "Hint under the retire checkbox. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_retire_label": {
+    "message": "मौजूदा एन्क्रिप्शन उपकुंजी को हटाएं",
+    "description": "Checkbox on the Add subkey page: revoke the existing encryption subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "$algorithm$ …$id$ को बदली गई के रूप में चिह्नित करता है। इसके पहले बनाए गए हस्ताक्षर मान्य रहते हैं।",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_retire_sign_label": {
+    "message": "मौजूदा हस्ताक्षर उपकुंजी को हटाएं",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
+  },
+  "subkeys_revoke_action": {
+    "message": "उपकुंजी निरस्त करें",
+    "description": "Destructive button on the Revoke subkey page."
+  },
+  "subkeys_revoke_permanent": {
+    "message": "निरस्त करना स्थायी है। जिनके पास पहले से आपकी कुंजी है, वे अपडेट की गई कॉपी मिलने तक इस उपकुंजी के लिए एन्क्रिप्ट करते रहेंगे। इसे भेजे गए संदेश आप अब भी डिक्रिप्ट कर सकते हैं।",
+    "description": "Note on the Revoke subkey page."
+  },
+  "subkeys_revoke_title": {
+    "message": "उपकुंजी निरस्त करें",
+    "description": "Title of the page that revokes one subkey."
+  },
+  "subkeys_revoked_toast": {
+    "message": "उपकुंजी निरस्त की गई",
+    "description": "Toast after a subkey was revoked."
+  },
+  "subkeys_share_body": {
+    "message": "आपने यह कुंजी बदली है। जिनके पास पुरानी कॉपी है वे यह बदलाव तब तक नहीं देखेंगे जब तक आप उन्हें यह नहीं भेजते।",
+    "description": "Body of the reminder to send people your updated public key."
+  },
+  "subkeys_share_dismiss": {
+    "message": "पहले ही साझा की",
+    "description": "Button that hides the share-your-update reminder without copying or downloading the key."
+  },
+  "subkeys_share_pill": {
+    "message": "अपडेट साझा करें",
+    "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_share_title": {
+    "message": "अपनी अपडेट की गई कुंजी भेजें",
+    "description": "Title of the reminder shown on your own key after you changed it, until you copy or download its public key."
+  },
   "workspace_add_a_contact": {
     "message": "संपर्क जोड़ें"
   },
   "workspace_age_message_note": {
     "message": "age संदेश - SSH प्राप्तकर्ताओं को PGP के साथ नहीं मिलाया जा सकता"
+  },
+  "workspace_also_signed_by": {
+    "message": "$names$ के भी हस्ताक्षर",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_auto_run_too_large": {
+    "message": "यह संदेश अपने आप खुलने के लिए बहुत बड़ा है। इसे नीचे दिए बटन से खोलें।"
   },
   "workspace_browse_files": {
     "message": "फ़ाइलें ब्राउज़ करें"
@@ -3659,6 +4851,25 @@
   "workspace_decrypting": {
     "message": "डिक्रिप्ट किया जा रहा है..."
   },
+  "workspace_detached_checked_with": {
+    "message": "$name$ को $signature$ से जांचा गया",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "signature": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_detached_verified": {
+    "message": "$name$ हस्ताक्षरित है",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_detected_key_import": {
     "message": "इसे संपर्क के रूप में आयात करें"
   },
@@ -3695,6 +4906,30 @@
   "workspace_detected_key_show": {
     "message": "इसे अपनी कुंजियों में दिखाएं"
   },
+  "workspace_detected_keys_in_message": {
+    "message": "इस संदेश में $names$ की सार्वजनिक कुंजियां हैं।",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_detected_keys_known": {
+    "message": "$names$ की कुंजियां आपके पास पहले से हैं।",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_detected_keys_pasted": {
+    "message": "ये $names$ की सार्वजनिक कुंजियां हैं।",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_drop_files_or_text": {
     "message": "फ़ाइलें या टेक्स्ट यहां छोड़ें"
   },
@@ -3703,6 +4938,14 @@
   },
   "workspace_enter_message_password": {
     "message": "संदेश का पासवर्ड डालें"
+  },
+  "workspace_error_batch_not_encrypted": {
+    "message": "$name$ एन्क्रिप्टेड नहीं है। इसमें क्या है, यह देखने के लिए इसे अलग से डिक्रिप्ट करें।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "workspace_error_crx_invalid": {
     "message": "इस फ़ाइल का CRX हस्ताक्षर सत्यापित नहीं किया जा सका।"
@@ -3718,6 +4961,38 @@
   },
   "workspace_error_decrypt_failed_ssh": {
     "message": "डिक्रिप्शन विफल रहा। संदेश क्षतिग्रस्त हो सकता है, या यह आपकी किसी भी SSH कुंजी के लिए एन्क्रिप्ट नहीं किया गया है।"
+  },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ इनमें से किसी भी फ़ाइल के साथ सत्यापित नहीं होता, इसलिए पता नहीं चल सकता कि यह किस पर हस्ताक्षर है। सिर्फ़ वह फ़ाइल जिस पर यह हस्ताक्षर है और हस्ताक्षर जोड़ें।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ इस हस्ताक्षर से मेल नहीं खाती: हस्ताक्षर के बाद यह बदल गई है, या हस्ताक्षर किसी दूसरी फ़ाइल का है।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ में एक हस्ताक्षर है, लेकिन इसका नाम हस्ताक्षर फ़ाइल (.asc या .sig) जैसा नहीं है, इसलिए इसे हस्ताक्षर नहीं माना जाएगा। अगर यह हस्ताक्षर है, तो इसका नाम बदलें।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "यहां कोई हस्ताक्षर $name$ को कवर नहीं करता। इसकी हस्ताक्षर फ़ाइल (.asc या .sig) भी जोड़ें।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "workspace_error_engine_mismatch": {
     "message": "यह तय नहीं हो सका कि किस फ़ॉर्मैट में एन्क्रिप्ट करना है।"
@@ -3743,8 +5018,22 @@
   "workspace_error_select_decryption_key": {
     "message": "डिक्रिप्शन कुंजी चुनें।"
   },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ यहां हस्ताक्षर करने के लिए बहुत बड़ी है (सीमा $limit$)।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
   "workspace_error_signature_invalid": {
     "message": "हस्ताक्षर सत्यापन विफल रहा - हो सकता है कि इस संदेश से छेड़छाड़ की गई हो"
+  },
+  "workspace_error_signing_key_revoked": {
+    "message": "आपकी कुंजी रद्द की गई है, इसलिए यह हस्ताक्षर नहीं कर सकती। कुंजियाँ में नई बनाएँ।"
   },
   "workspace_error_unlock_failed": {
     "message": "अनलॉक विफल रहा। फिर से कोशिश करें।"
@@ -3752,8 +5041,41 @@
   "workspace_error_verify_failed": {
     "message": "सत्यापन विफल रहा। इनपुट हस्ताक्षरित PGP संदेश जैसा नहीं लगता।"
   },
+  "workspace_error_verify_file_too_large": {
+    "message": "$name$ यहां सत्यापित करने के लिए बहुत बड़ी है (सीमा $limit$)।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_error_verify_not_utf8": {
+    "message": "$name$ UTF-8 टेक्स्ट नहीं है, इसलिए इसे हस्ताक्षरित संदेश के रूप में सत्यापित नहीं किया जा सकता। अगर इसका अलग हस्ताक्षर (.asc या .sig) है, तो उसे भी जोड़ें।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_error_wrong_key_password": {
     "message": "पासवर्ड गलत है। इसे जांचकर फिर से कोशिश करें।"
+  },
+  "workspace_file_not_signed": {
+    "message": "हस्ताक्षरित नहीं"
+  },
+  "workspace_file_signature": {
+    "message": "$name$: $outcome$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "outcome": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_files_decrypted_one": {
     "message": "$count$ फ़ाइल डिक्रिप्ट की गई (कुल $size$)",
@@ -3795,6 +5117,20 @@
         "content": "$1"
       },
       "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "workspace_files_mixed_signers": {
+    "message": "अलग-अलग हस्ताक्षरकर्ता"
+  },
+  "workspace_files_signed_detached": {
+    "message": "हस्ताक्षरित फ़ाइलें: $count$। अलग हस्ताक्षर, जिन्हें उनकी फ़ाइलों के साथ साझा करना है: $names$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "names": {
         "content": "$2"
       }
     }
@@ -3898,6 +5234,12 @@
   },
   "workspace_no_such_language": {
     "message": "ऐसी कोई भाषा नहीं।"
+  },
+  "workspace_not_encrypted": {
+    "message": "एन्क्रिप्टेड नहीं"
+  },
+  "workspace_not_encrypted_not_signed": {
+    "message": "न एन्क्रिप्टेड, न हस्ताक्षरित"
   },
   "workspace_note_downloading": {
     "message": "$what$ डाउनलोड हो रहा है...",
@@ -4016,6 +5358,15 @@
   "workspace_processing": {
     "message": "प्रोसेस किया जा रहा है..."
   },
+  "workspace_reader_locked": {
+    "message": "डिक्रिप्ट करने के लिए अनलॉक करें"
+  },
+  "workspace_reader_title": {
+    "message": "संदेश - PGP Tools"
+  },
+  "workspace_reader_unavailable": {
+    "message": "यह संदेश अब उपलब्ध नहीं है।"
+  },
   "workspace_recipients_label": {
     "message": "प्राप्तकर्ता"
   },
@@ -4038,6 +5389,12 @@
   },
   "workspace_replace_with": {
     "message": "इससे बदलें"
+  },
+  "workspace_reply": {
+    "message": "जवाब दें"
+  },
+  "workspace_reply_failed": {
+    "message": "जवाब वाला टैब नहीं खुल सका"
   },
   "workspace_reset": {
     "message": "रीसेट करें"
@@ -4094,8 +5451,28 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "हस्ताक्षर के लिए आपकी अपनी OpenPGP कुंजी चाहिए - SSH कुंजियां हस्ताक्षर नहीं कर सकतीं।"
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "आपकी कुंजी रद्द की गई है, इसलिए यह हस्ताक्षर नहीं कर सकती। कुंजियाँ में नई बनाएँ।"
+  },
   "workspace_sign_for_web_store": {
     "message": "Web Store के लिए हस्ताक्षर करें"
+  },
+  "workspace_sign_hidden_chars": {
+    "message": "इस टेक्स्ट में ऐसे वर्ण हैं जो दिखते नहीं ($chars$)। वे इसके अर्थ का क्रम बदल सकते हैं या कुछ छिपा सकते हैं, और उन पर जैसे हैं वैसे ही हस्ताक्षर होंगे।",
+    "placeholders": {
+      "chars": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_sign_hidden_chars_anyway": {
+    "message": "फिर भी हस्ताक्षर करें"
+  },
+  "workspace_sign_hidden_chars_remove": {
+    "message": "उन्हें हटाएं"
+  },
+  "workspace_sign_key_revoked": {
+    "message": "आपकी कुंजी रद्द की गई है।"
   },
   "workspace_sign_kind_crx": {
     "message": "Chrome एक्सटेंशन (.crx)"
@@ -4106,8 +5483,54 @@
   "workspace_sign_with": {
     "message": "इससे हस्ताक्षर करें"
   },
+  "workspace_signature_covers_original": {
+    "message": "हस्ताक्षर मूल संदेश को कवर करता है, इस अनुवाद को नहीं"
+  },
+  "workspace_signature_not_addressed": {
+    "message": "हस्ताक्षर में यह नहीं लिखा कि यह आपके लिए था, इसलिए हो सकता है इसे आगे भेजा गया हो"
+  },
   "workspace_signature_verified": {
     "message": "हस्ताक्षर सत्यापित"
+  },
+  "workspace_signature_verified_line_breaks": {
+    "message": "लाइन ब्रेक जांचें"
+  },
+  "workspace_signature_verified_not_for_you": {
+    "message": "आपके लिए नहीं"
+  },
+  "workspace_signature_verified_retired": {
+    "message": "कुंजी अब मान्य नहीं"
+  },
+  "workspace_signed_for_others": {
+    "message": "$names$ के लिए हस्ताक्षरित, आपके लिए नहीं",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_signed_not_encrypted": {
+    "message": "हस्ताक्षरित, लेकिन एन्क्रिप्टेड नहीं: यह प्रति आपको कोई भी भेज सकता था"
+  },
+  "workspace_signed_on": {
+    "message": "$date$ को हस्ताक्षरित",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_signed_text_hidden_chars": {
+    "message": "हस्ताक्षरित टेक्स्ट में अदृश्य या टेक्स्ट-दिशा वाले वर्ण हैं, इसलिए हो सकता है यह स्क्रीन पर वैसा न दिखे जैसा लिखा गया था"
+  },
+  "workspace_signed_text_lone_cr": {
+    "message": "हस्ताक्षरित टेक्स्ट में बिना लाइन फ़ीड वाला कैरिज रिटर्न है (␍ के रूप में दिखाया गया), इसलिए हो सकता है इसके लाइन ब्रेक वैसे न दिखें जैसे हस्ताक्षरकर्ता ने लिखे थे"
+  },
+  "workspace_signer_key_retired": {
+    "message": "जिस कुंजी से यह बना, उसकी अवधि तब से समाप्त हो गई है या उसे निरस्त कर दिया गया है"
+  },
+  "workspace_signer_not_verified": {
+    "message": "कुंजी आपने सत्यापित चिह्नित नहीं की"
   },
   "workspace_status_age_encrypted": {
     "message": "age संदेश - SSH प्राप्तकर्ताओं के लिए एन्क्रिप्ट किया गया"
@@ -4130,6 +5553,20 @@
   },
   "workspace_status_decrypted_archive": {
     "message": "कई फ़ाइलों वाला आर्काइव डिक्रिप्ट किया गया"
+  },
+  "workspace_status_not_encrypted": {
+    "message": "यह संदेश एन्क्रिप्ट नहीं किया गया था, इसलिए यह प्रति आपको कोई भी भेज सकता था और रास्ते में पढ़ सकता था।"
+  },
+  "workspace_status_signed_detached": {
+    "message": "हस्ताक्षर किया गया। $signature$ एक अलग हस्ताक्षर है: इसे $name$ के साथ साझा करें, जो अपरिवर्तित रहती है।",
+    "placeholders": {
+      "signature": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
   },
   "workspace_status_signer_unknown": {
     "message": "इस संदेश पर हस्ताक्षर हैं, लेकिन हस्ताक्षरकर्ता की सार्वजनिक कुंजी आपकी कुंजियों या संपर्कों में नहीं है, इसलिए हस्ताक्षर सत्यापित नहीं किया जा सका।"
@@ -4190,8 +5627,41 @@
   "workspace_unverified": {
     "message": "असत्यापित"
   },
+  "workspace_unverified_cosigners_one": {
+    "message": "ऐसी कुंजी से $count$ और हस्ताक्षर जो आपके पास नहीं है",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_unverified_cosigners_other": {
+    "message": "ऐसी कुंजियों से $count$ और हस्ताक्षर जो आपके पास नहीं हैं",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "workspace_verify_add_file": {
+    "message": "वह फ़ाइल जोड़ें जिसका यह हस्ताक्षर है"
+  },
+  "workspace_verify_one_pair": {
+    "message": "एक बार में एक ही जांच: $name$ की जगह नई फ़ाइल ली गई।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "workspace_verify_signature": {
     "message": "हस्ताक्षर सत्यापित करें"
+  },
+  "workspace_verify_slot_file": {
+    "message": "वह फ़ाइल जिस पर हस्ताक्षर है"
+  },
+  "workspace_verify_slot_signature": {
+    "message": "हस्ताक्षर"
   },
   "workspace_verifying": {
     "message": "सत्यापित किया जा रहा है..."

@@ -78,15 +78,30 @@ impl SignatureReport {
     }
 }
 
-/// Extract the first valid signing keypair from a cert.
+/// The signing keypair a cert signs with: post-quantum before classical,
+/// then the newest. Never "first": Sequoia orders subkeys by key material,
+/// which puts RSA, ECDSA and Ed25519 before ML-DSA, so a classical subkey
+/// added beside an ML-DSA one would otherwise sign everything.
 pub(crate) fn signing_keypair(cert: &openpgp::Cert) -> Result<openpgp::crypto::KeyPair, String> {
+    use openpgp::types::PublicKeyAlgorithm as A;
     let vc = cert.with_policy(policy(), None).str_err()?;
+    // Sequoia's `.revoked(false)` is per key: a revoked cert's keys still
+    // pass it, and verifiers would refuse what they sign.
+    if matches!(vc.revocation_status(), RevocationStatus::Revoked(_)) {
+        return Err("This key is revoked, so it can't sign".to_string());
+    }
     vc.keys()
         .secret()
         .alive()
         .revoked(false)
         .for_signing()
-        .next()
+        .max_by_key(|ka| {
+            let pq = matches!(
+                ka.key().pk_algo(),
+                A::MLDSA65_Ed25519 | A::MLDSA87_Ed448 | A::SLHDSA128s | A::SLHDSA128f | A::SLHDSA256s
+            );
+            (pq, ka.key().creation_time())
+        })
         .ok_or("No signing key found")?
         .key()
         .clone()

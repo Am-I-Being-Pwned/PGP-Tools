@@ -6,8 +6,9 @@
 //! cannot cause repeated nonces, salts or keys. Poisoning before the first
 //! draw is not mitigated.
 //!
-//! Covers GCM nonces, Argon2id salts, the draft session key and CRX RSA
-//! keygen. Not OpenPGP keygen: Sequoia hard-codes `OsRng` with no injection point.
+//! Covers GCM nonces, Argon2id salts, the draft session key, CRX RSA
+//! keygen and CRX signing blinding. Not OpenPGP keygen: Sequoia hard-codes
+//! `OsRng` with no injection point.
 //!
 //! Never reseeded: a reseed re-reads the source this exists to avoid, and
 //! from a poisoned source replaces good state with attacker-chosen state.
@@ -15,7 +16,8 @@
 use std::cell::RefCell;
 
 use rand_chacha::ChaCha20Rng;
-use rand_core::{CryptoRng, RngCore, SeedableRng};
+use rand_core::{RngCore, SeedableRng};
+use rsa::rand_core::{Infallible, TryCryptoRng, TryRng};
 use zeroize::Zeroizing;
 
 thread_local! {
@@ -56,32 +58,31 @@ pub(crate) fn fill(dest: &mut [u8]) -> Result<(), String> {
     })
 }
 
-/// `RngCore` view of [`fill`], for APIs that accept an injected RNG
-/// (RustCrypto `rsa` key generation).
+/// rand_core 0.10 view of [`fill`], for APIs that take an injected RNG
+/// (rsa 0.10 key generation and signing blinding).
 pub(crate) struct VaultRng;
 
-impl RngCore for VaultRng {
-    fn next_u32(&mut self) -> u32 {
+impl TryRng for VaultRng {
+    type Error = Infallible;
+
+    fn try_next_u32(&mut self) -> Result<u32, Infallible> {
         let mut b = [0u8; 4];
-        self.fill_bytes(&mut b);
-        u32::from_le_bytes(b)
+        self.try_fill_bytes(&mut b)?;
+        Ok(u32::from_le_bytes(b))
     }
-    fn next_u64(&mut self) -> u64 {
+    fn try_next_u64(&mut self) -> Result<u64, Infallible> {
         let mut b = [0u8; 8];
-        self.fill_bytes(&mut b);
-        u64::from_le_bytes(b)
+        self.try_fill_bytes(&mut b)?;
+        Ok(u64::from_le_bytes(b))
     }
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), Infallible> {
         // A CSPRNG failure in a browser is unrecoverable.
         fill(dest).expect("CSPRNG failed");
-    }
-    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), rand_core::Error> {
-        self.fill_bytes(dest);
         Ok(())
     }
 }
 
-impl CryptoRng for VaultRng {}
+impl TryCryptoRng for VaultRng {}
 
 /// Simulate a constant-byte `getRandomValues` and clear CSPRNG state so the
 /// next draw reseeds from it.
@@ -107,6 +108,7 @@ pub(crate) fn platform_fill_for_test(dest: &mut [u8]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rsa::rand_core::Rng as _;
 
     /// Baseline: under a poisoned platform RNG every buffer is identical.
     #[test]

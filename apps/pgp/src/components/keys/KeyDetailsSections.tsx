@@ -11,6 +11,7 @@ import { t } from "~/lib/i18n";
 import { formatDate } from "~/lib/i18n/format";
 import type { IdentityConflict, IdentityHolder } from "~/lib/identity/binding";
 import { clashSentence } from "~/lib/identity/clash-copy";
+import { shortKeyId } from "~/lib/keys/key-id";
 import { toast } from "~/lib/toast";
 import { downloadText } from "~/lib/utils/download";
 
@@ -60,7 +61,7 @@ export function RevocationSection({
 
   const handleDownload = () => {
     if (!certificate) return;
-    downloadText(certificate, `revocation-${keyId.slice(-16)}.asc`);
+    downloadText(certificate, `revocation-${shortKeyId(keyId)}.asc`);
   };
 
   const { copy } = useCopyToClipboard();

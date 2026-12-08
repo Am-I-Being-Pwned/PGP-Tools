@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LoaderIcon } from "lucide-react";
 
-import { Button } from "@amibeingpwned/ui";
+import { Button, cn, SwitchRow } from "@amibeingpwned/ui";
 
 import {
   EMPTY_IDENTITY,
@@ -10,6 +10,11 @@ import {
   type KeyAlgorithm,
 } from "~/components/keys/KeyIdentityFields";
 import { ProtectionMethodPicker } from "~/components/keys/ProtectionMethodPicker";
+import {
+  defaultPlan,
+  missingPurpose,
+  planToOptions,
+} from "~/components/keys/subkey-plan";
 import { useProtectionChoice } from "~/components/keys/useProtectionChoice";
 import { useAsyncAction } from "~/hooks";
 import { toBase64, unpackIvCiphertext } from "~/lib/encoding";
@@ -18,6 +23,7 @@ import { t } from "~/lib/i18n";
 import {
   DEFAULT_EXPIRY,
   expiryToSeconds,
+  keyEndFor,
   type ExpiryOption,
 } from "~/lib/keys/expiry";
 import * as wasmApi from "~/lib/pgp/wasm";
@@ -119,11 +125,13 @@ export function OnboardingFlow({
 
   const [identity, setIdentity] = useState(EMPTY_IDENTITY);
   const [keyAlgorithm, setKeyAlgorithm] = useState<KeyAlgorithm>("ecc");
+  const [subkeys, setSubkeys] = useState(() => defaultPlan("ecc"));
   const [expiryOption, setExpiryOption] =
     useState<ExpiryOption>(DEFAULT_EXPIRY);
   const [presetChoice, setPresetChoice] = useState<PresetId>("careful");
   // Passkey path only: a password master has no PRF to reuse.
   const [unlockKeysOnOpen, setUnlockKeysOnOpen] = useState(false);
+  const showUnlockOnOpen = !presetPinsNeverCache(presetChoice);
 
   const finishOnboarding = async (preset?: PresetId) => {
     if (preset) {
@@ -275,6 +283,9 @@ export function OnboardingFlow({
             ...identityUserId(identity),
             type: keyAlgorithm,
             expiresIn: expiresIn || undefined,
+            subkeys: planToOptions(subkeys, {
+              keyEnd: keyEndFor(expiryOption),
+            }),
           },
           masterCredentialId
             ? {
@@ -380,6 +391,8 @@ export function OnboardingFlow({
               onAlgorithmChange={setKeyAlgorithm}
               expiry={expiryOption}
               onExpiryChange={setExpiryOption}
+              subkeys={subkeys}
+              onSubkeysChange={setSubkeys}
             />
 
             {keygen.error && (
@@ -390,7 +403,11 @@ export function OnboardingFlow({
           </div>
 
           <div className="space-y-2 pt-4">
-            <Button className="w-full" onClick={() => void handleGenerateKey()}>
+            <Button
+              className="w-full"
+              disabled={missingPurpose(subkeys) !== null}
+              onClick={() => void handleGenerateKey()}
+            >
               {t("app_onboarding_create_key")}
             </Button>
             <Button variant="outline" className="w-full" onClick={handleSkip}>
@@ -430,24 +447,35 @@ export function OnboardingFlow({
               </p>
             </div>
 
-            <PresetPicker selected={presetChoice} onSelect={setPresetChoice} />
+            <div>
+              <PresetPicker
+                selected={presetChoice}
+                onSelect={setPresetChoice}
+              />
 
-            {masterCredentialId && !presetPinsNeverCache(presetChoice) && (
-              <label className="bg-card flex cursor-pointer items-start gap-3 rounded-xl p-3 text-sm">
-                <input
-                  type="checkbox"
-                  className="mt-0.5"
-                  checked={unlockKeysOnOpen}
-                  onChange={(e) => setUnlockKeysOnOpen(e.target.checked)}
-                />
-                <span>
-                  {t("app_onboarding_unlock_with_vault")}
-                  <span className="text-muted-foreground block text-xs">
-                    {t("app_onboarding_unlock_with_vault_hint")}
-                  </span>
-                </span>
-              </label>
-            )}
+              {masterCredentialId && (
+                <div
+                  inert={!showUnlockOnOpen}
+                  aria-hidden={!showUnlockOnOpen}
+                  className={cn(
+                    "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
+                    showUnlockOnOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0",
+                  )}
+                >
+                  <div className="min-h-0 overflow-hidden">
+                    <SwitchRow
+                      className="mt-3"
+                      title={t("app_onboarding_unlock_with_vault")}
+                      description={t("app_onboarding_unlock_with_vault_hint")}
+                      checked={unlockKeysOnOpen}
+                      onCheckedChange={setUnlockKeysOnOpen}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2 pt-4">

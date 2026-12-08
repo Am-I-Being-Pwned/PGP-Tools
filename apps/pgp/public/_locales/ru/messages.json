@@ -549,6 +549,9 @@
   "app_error_kdf_too_costly": {
     "message": "Это защищено настройками, которым нужно больше памяти или времени, чем браузер может безопасно потратить, поэтому ваш пароль не проверялся. Защитите это заново с более лёгкими настройками в программе, где оно создано, или откройте там."
   },
+  "app_error_key_changed": {
+    "message": "Этот ключ изменился во время редактирования. Ничего не сохранено; попробуйте ещё раз."
+  },
   "app_error_key_expired": {
     "message": "Срок действия одного из ключей, участвующих в операции, истёк. Попросите владельца ключа прислать обновлённый ключ и импортируйте его."
   },
@@ -560,6 +563,9 @@
   },
   "app_error_key_revoked": {
     "message": "Один из ключей, участвующих в операции, отозван владельцем. Получите у него новый ключ и импортируйте его."
+  },
+  "app_error_key_unsupported": {
+    "message": "В ключе получателя есть только ключи шифрования, которые это приложение не может использовать, например RSA длиннее 4096 бит. Попросите владельца ключа прислать подключ шифрования Curve25519 или RSA-4096 и импортируйте его."
   },
   "app_error_no_decryption_key": {
     "message": "Это сообщение зашифровано для ключа, которого у вас нет. Импортируйте этот закрытый ключ или попросите отправителя зашифровать сообщение для одного из ваших ключей."
@@ -735,7 +741,7 @@
     "message": "Следуйте запросу браузера о ключе доступа..."
   },
   "app_onboarding_preset_body": {
-    "message": "Насколько осторожно PGP Tools должен обращаться с вашими ключами? Каждый вариант показывает, что именно он задаёт, и всё это можно позже изменить в Настройках."
+    "message": "Насколько осторожно PGP Tools должен обращаться с вашими ключами? Выберите вариант, чтобы увидеть, что именно он настраивает. Всё это можно изменить позже в настройках."
   },
   "app_onboarding_preset_title": {
     "message": "Выберите профиль безопасности"
@@ -993,6 +999,9 @@
   "import_action_replace_stored": {
     "message": "Заменить сохранённый ключ"
   },
+  "import_action_revoke_own": {
+    "message": "Отозвать ключ"
+  },
   "import_action_update_contact": {
     "message": "Обновить контакт"
   },
@@ -1178,6 +1187,9 @@
   },
   "import_change_revoked": {
     "message": "Отозван владельцем"
+  },
+  "import_change_revokes_own": {
+    "message": "Это отзывает ваш ключ, и отменить это нельзя. Затем поделитесь обновлённым открытым ключом, чтобы им перестали пользоваться; уже полученные сообщения вы по-прежнему сможете прочитать."
   },
   "import_chip_crx": {
     "message": "Ключ расширения"
@@ -1629,6 +1641,9 @@
   },
   "import_optional": {
     "message": "необязательно"
+  },
+  "import_own_older_copy": {
+    "message": "Это более старая копия вашего ключа: в ней нет последующих изменений (новых подключей или отзывов). Импорт отменит их, и сообщения, отправленные на новые подключи, станет невозможно прочитать. Если вам действительно нужна эта копия, сначала удалите ключ."
   },
   "import_panel_aria_with_id": {
     "message": "Импорт $keyid$",
@@ -2133,23 +2148,207 @@
   "import_worker_unreachable": {
     "message": "Не удалось связаться с фоновым процессом расширения."
   },
+  "keyedit_add_uid_action": {
+    "message": "Добавить",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "Люди увидят его, когда получат ваш обновлённый открытый ключ.",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "Сделать основным",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "Приложения показывают это имя и адрес первыми.",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_row": {
+    "message": "Добавить имя или адрес",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "Добавить имя или адрес",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "Имя и адрес добавлены",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_identities_label": {
+    "message": "Имена и адреса",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_menu_primary": {
+    "message": "Сделать основным",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "Удалить…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_primary_badge": {
+    "message": "Основной",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "Сделать основным",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "Приложения будут показывать это имя и адрес первыми, когда люди получат ваш обновлённый открытый ключ.",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "Сделать основным",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "Основное имя и адрес изменены",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_protection_action_new_passkey": {
+    "message": "Использовать новый ключ доступа",
+    "description": "Confirm button when replacing one passkey with another."
+  },
+  "keyedit_protection_action_new_password": {
+    "message": "Сменить пароль",
+    "description": "Confirm button when replacing a password with a new one."
+  },
+  "keyedit_protection_action_to_passkey": {
+    "message": "Перейти на ключ доступа",
+    "description": "Confirm button when moving from a password to a passkey."
+  },
+  "keyedit_protection_action_to_password": {
+    "message": "Перейти на пароль",
+    "description": "Confirm button when moving from a passkey to a password."
+  },
+  "keyedit_protection_confirm_label": {
+    "message": "Подтвердите, что это вы",
+    "description": "Label above the card showing the key's current protection, where the user enters the current password."
+  },
+  "keyedit_protection_current_badge": {
+    "message": "Текущая",
+    "description": "Tag on the protection option the key uses now."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "Сначала подтвердите текущим ключом доступа.",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "Текущий пароль ключа",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_hint": {
+    "message": "Меняется только копия на этом устройстве. Ничего никуда не отправляется, а открытый ключ остаётся прежним, так что делиться нечем.",
+    "description": "Note at the bottom of the change protection page."
+  },
+  "keyedit_protection_new_label": {
+    "message": "Защитить с помощью",
+    "description": "Label above the choice of new protection."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "Защищён ключом доступа",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_password": {
+    "message": "Защищён паролем",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_row": {
+    "message": "Изменить защиту",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_title": {
+    "message": "Изменить защиту",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_toast": {
+    "message": "Защита изменена",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "Отозвать ключ",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_local_body": {
+    "message": "Ключ отзывается только на этом устройстве. Другие узнают об этом, когда вы отправите им обновлённый открытый ключ или сами загрузите его на сервер ключей. Вам напомнят им поделиться.",
+    "description": "Body of that note."
+  },
+  "keyedit_revoke_key_local_title": {
+    "message": "Ничего никуда не отправляется",
+    "description": "Title of the note on the revoke key page explaining revoking is local."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "Отозвать этот ключ",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "Вывести из использования навсегда. Ничего никуда не отправляется.",
+    "description": "Hint under 'Revoke this key'. Must make clear revoking doesn't contact any server."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "Отозвать ключ",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "Ключ отозван на этом устройстве",
+    "description": "Toast after the key was revoked locally."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "Когда люди получат ваш обновлённый открытый ключ, они не смогут шифровать для него и не будут доверять его новым подписям. Старые сообщения здесь по-прежнему можно расшифровать. Создали новый ключ? Выберите «Заменён».",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "Это нельзя отменить",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "Удалить",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "Он помечается как больше не используемый, и люди увидят это, когда получат ваш обновлённый открытый ключ. Добавить его снова будет нельзя.",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "Удалить имя или адрес",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "Имя и адрес удалены",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "Действия для $name$",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "keygen_advanced_options": {
     "message": "Дополнительные параметры"
   },
   "keygen_algorithm_hint_ecc": {
-    "message": "Современные, быстрые, компактные ключи. Рекомендуется для большинства случаев."
+    "message": "Рекомендуется. Работает с GnuPG и другими приложениями OpenPGP и добавляет ML-KEM-768, чтобы сообщения из поддерживающих его приложений были защищены и от квантовых компьютеров."
   },
-  "keygen_algorithm_hint_pq": {
-    "message": "Шифрование устойчиво и к будущим квантовым компьютерам (ML-KEM-768 + X25519). Подпись остаётся Ed25519. GnuPG и большинство других программ OpenPGP пока не умеют шифровать для этого ключа."
+  "keygen_algorithm_hint_pqc": {
+    "message": "Подписывает с ML-DSA-65 и принимает с ML-KEM-768 — оба рассчитаны на устойчивость к квантовым компьютерам. Сообщение так же надёжно, только если таков ключ каждого получателя. Открытые ключи занимают около 30 КБ."
   },
   "keygen_algorithm_hint_rsa": {
-    "message": "Широко совместим, но медленнее, и в его реализации RSA есть известный канал утечки по времени (Marvin). Выбирайте ECC, если RSA не нужен."
+    "message": "Только для старых систем: медленнее, без постквантовой защиты, а в коде RSA есть известный канал утечки по времени (Marvin). Выбирайте ECC, если RSA не нужен."
   },
   "keygen_algorithm_label": {
     "message": "Алгоритм"
   },
-  "keygen_algorithm_pq": {
+  "keygen_algorithm_pqc": {
     "message": "Постквантовый"
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "Новый формат ключа: GnuPG и большинство приложений пока не могут его импортировать, поэтому их пользователи не смогут шифровать вам сообщения и проверять ваши подписи. Шифровать им по-прежнему можно."
   },
   "keygen_comment_label": {
     "message": "Комментарий"
@@ -2672,6 +2871,33 @@
   "keygen_protection_reuse_passkey": {
     "message": "Использовать уже настроенный ключ доступа"
   },
+  "keygen_subkey_done": {
+    "message": "Готово"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Изменить подключ"
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "Действует столько же, сколько ключ. Сначала выберите дату окончания ключа, чтобы задать этому подключу свою."
+  },
+  "keygen_subkey_remove": {
+    "message": "Удалить"
+  },
+  "keygen_subkeys_hint": {
+    "message": "Создаются вместе с ключом, у каждого своя задача. Их можно изменить и позже."
+  },
+  "keygen_subkeys_label": {
+    "message": "Подключи"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Добавьте подключ для шифрования, иначе никто не сможет шифровать для этого ключа."
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Добавьте подключ для подписи, иначе этот ключ не сможет подписывать."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Подключи сброшены к значениям этого типа ключа, ваши изменения в них удалены."
+  },
   "keygen_submit_create_passkey": {
     "message": "Создать ключ доступа"
   },
@@ -2727,6 +2953,9 @@
   },
   "keys_banner_expired_own": {
     "message": "Создайте или импортируйте более новый ключ."
+  },
+  "keys_banner_expired_own_extend": {
+    "message": "Продлите его, чтобы продолжить пользоваться."
   },
   "keys_banner_expired_title": {
     "message": "Срок действия этого ключа истёк $when$",
@@ -5135,6 +5364,434 @@
   "shared_wrong_password": {
     "message": "Неверный пароль."
   },
+  "subkeys_actions_aria": {
+    "message": "Действия с подключом",
+    "description": "Accessible name of the ••• menu button on one of your own key's subkey rows."
+  },
+  "subkeys_add_action": {
+    "message": "Добавить подключ",
+    "description": "Primary button on the Add encryption subkey page."
+  },
+  "subkeys_add_row": {
+    "message": "Добавить подключ",
+    "description": "Button at the end of your own key's subkey list."
+  },
+  "subkeys_add_title": {
+    "message": "Добавить подключ",
+    "description": "Title of the page that adds a subkey to your own key."
+  },
+  "subkeys_added_toast": {
+    "message": "Подключ добавлен",
+    "description": "Toast after a subkey was added."
+  },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "Классический и компактнее, но не постквантовый.",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "Быстрый и компактный. Работает с GnuPG 2.1 и новее, OpenPGP.js и большинством современных приложений.",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
+  },
+  "subkeys_algo_hint_mldsa": {
+    "message": "Постквантовый. Подписи занимают около 3 КБ.",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_mlkem": {
+    "message": "Постквантовый. Приложения, которые его пока не поддерживают, используют ваш другой подключ шифрования.",
+    "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "Постквантовый. Рекомендуемое шифрование для постквантового ключа.",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_p384": {
+    "message": "Работает с GnuPG 2.2 и новее, OpenPGP.js и большинством современных приложений.",
+    "description": "Hint under the ECC P-384 algorithm option."
+  },
+  "subkeys_algo_hint_rsa": {
+    "message": "Только для старых систем. Медленно и без постквантовой защиты.",
+    "description": "Hint under the RSA 4096 algorithm option."
+  },
+  "subkeys_algorithm_label": {
+    "message": "Алгоритм",
+    "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_delete_action": {
+    "message": "Удалить",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "Удалить $algorithm$ …$id$",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_delete_pick_label": {
+    "message": "Отозванные и истёкшие подключи",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "Выбрать все",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "Снять выбор",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_share_first": {
+    "message": "Сначала поделитесь обновлённым открытым ключом, чтобы люди узнали, что эти подключи отозваны.",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
+  },
+  "subkeys_delete_title": {
+    "message": "Удалить подключи",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "Их секретные ключи стираются, поэтому старые сообщения, отправленные на них, больше нельзя будет расшифровать. Сделанные ими подписи нельзя будет проверить по вашему ключу после того, как вы им поделитесь.",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "Это нельзя отменить",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "Подключи удалены",
+    "description": "Toast after revoked or expired subkeys were removed."
+  },
+  "subkeys_expires_5y": {
+    "message": "5 лет",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_expires_after": {
+    "message": "Через",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
+  "subkeys_expires_capped_hint": {
+    "message": "Подключ перестаёт работать, когда истекает срок действия самого ключа ($date$), поэтому более поздние даты выбрать нельзя.",
+    "description": "Hint under the calendar. $date$ is the primary key's expiry, a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_change": {
+    "message": "Изменить",
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
+  },
+  "subkeys_expires_in_days_few": {
+    "message": "Истекает через $count$ дня",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_in_days_many": {
+    "message": "Истекает через $count$ дней",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_in_days_one": {
+    "message": "Истекает через $count$ день",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_in_days_other": {
+    "message": "Истекает через $count$ дня",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_label": {
+    "message": "Истекает",
+    "description": "Label above the subkey expiry choice."
+  },
+  "subkeys_expires_never": {
+    "message": "Бессрочно",
+    "description": "Option: the subkey never expires on its own."
+  },
+  "subkeys_expires_never_hint": {
+    "message": "Он всё равно перестанет работать, когда истечёт срок действия самого ключа, $date$. Продление ключа продлевает и его.",
+    "description": "Hint when Never is chosen but the primary key expires. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_on_date": {
+    "message": "В указанную дату",
+    "description": "Option: the subkey expires on a date picked from the calendar."
+  },
+  "subkeys_expires_same_as_key": {
+    "message": "Как у ключа",
+    "description": "Button that sets the subkey's expiry to the primary key's expiry date."
+  },
+  "subkeys_expires_today": {
+    "message": "Истекает сегодня",
+    "description": "Pill on a subkey row that expires later today."
+  },
+  "subkeys_expiry_action": {
+    "message": "Сохранить срок действия",
+    "description": "Primary button on the Change subkey expiry page."
+  },
+  "subkeys_expiry_title": {
+    "message": "Изменить срок действия подключа",
+    "description": "Title of the page that changes when one subkey expires."
+  },
+  "subkeys_expiry_toast": {
+    "message": "Срок действия подключа изменён",
+    "description": "Toast after a subkey's expiry was changed."
+  },
+  "subkeys_extend_key": {
+    "message": "Продлить ключ",
+    "description": "Button inside the expired / expiring-soon warning on your own key: opens the page to change the key's expiry."
+  },
+  "subkeys_key_expiry_now": {
+    "message": "Сейчас истекает $date$.",
+    "description": "Line at the top of the Change key expiry page. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_expired": {
+    "message": "Истёк $date$. Выберите новую дату, чтобы снова пользоваться им.",
+    "description": "Line at the top of the Change key expiry page when the key has already expired. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_never": {
+    "message": "Сейчас бессрочный.",
+    "description": "Line at the top of the Change key expiry page when the key has no expiry date."
+  },
+  "subkeys_key_expiry_title": {
+    "message": "Изменить срок действия ключа",
+    "description": "Title of the page that changes when your whole key expires."
+  },
+  "subkeys_key_expiry_toast": {
+    "message": "Срок действия ключа изменён",
+    "description": "Toast after the key's expiry date was changed."
+  },
+  "subkeys_key_expiry_with_subkeys": {
+    "message": "Продлить и подключи",
+    "description": "Switch on the Change key expiry page: give the subkeys the same new date."
+  },
+  "subkeys_key_expiry_with_subkeys_hint": {
+    "message": "Подключи, которые истекают вместе с ключом, получат ту же дату. Истёкшие раньше сами по себе останутся истёкшими.",
+    "description": "Hint under the switch that also moves subkeys to the key's new expiry date."
+  },
+  "subkeys_last_encryption_body": {
+    "message": "После отзыва никто не сможет шифровать для этого ключа. Сначала добавьте новый подключ шифрования или замените этот.",
+    "description": "Warning body when revoking the key's last working encryption subkey."
+  },
+  "subkeys_last_encryption_title": {
+    "message": "Это ваш единственный подключ шифрования",
+    "description": "Warning title when revoking the key's last working encryption subkey."
+  },
+  "subkeys_last_signing_body": {
+    "message": "После отзыва вы не сможете подписывать этим ключом. Сначала добавьте новый подключ подписи или замените этот.",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_title": {
+    "message": "Это ваш единственный подключ подписи",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_menu_delete": {
+    "message": "Удалить…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
+  },
+  "subkeys_menu_expiry": {
+    "message": "Изменить срок действия…",
+    "description": "Subkey row menu item: opens the page to pick a new expiry date for this subkey."
+  },
+  "subkeys_menu_replace": {
+    "message": "Заменить новым…",
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
+  },
+  "subkeys_menu_revoke": {
+    "message": "Отозвать…",
+    "description": "Subkey row menu item (destructive): permanently mark this subkey as unusable."
+  },
+  "subkeys_passkey_hint": {
+    "message": "Вы подтвердите действие ключом доступа.",
+    "description": "Shown on a subkey change for a passkey-protected key, above the confirm button."
+  },
+  "subkeys_password_label": {
+    "message": "Пароль ключа",
+    "description": "Label above the password field that confirms a subkey change on a password-protected key."
+  },
+  "subkeys_pq_offer_action": {
+    "message": "Добавить подключ ML-KEM",
+    "description": "Button in the post-quantum offer: opens the Add subkey page."
+  },
+  "subkeys_pq_offer_body": {
+    "message": "Добавляет подключ ML-KEM-768 рядом с текущим. Приложения, которые его поддерживают, будут его использовать; старые приложения продолжат использовать текущий.",
+    "description": "Body of the post-quantum offer on your own key."
+  },
+  "subkeys_pq_offer_dismiss": {
+    "message": "Не сейчас",
+    "description": "Button in the post-quantum offer: hides it for this key."
+  },
+  "subkeys_pq_offer_title": {
+    "message": "Добавить постквантовое шифрование",
+    "description": "Title of the offer shown on your own key when it has no ML-KEM (post-quantum) encryption subkey."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "Шифрование",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_label": {
+    "message": "Назначение",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_sign": {
+    "message": "Подпись",
+    "description": "Subkey purpose option: signing messages."
+  },
+  "subkeys_reason_compromised": {
+    "message": "Скомпрометирован",
+    "description": "Revocation reason: someone else may have the secret key."
+  },
+  "subkeys_reason_hint_compromised": {
+    "message": "Ни одной подписи, которую он когда-либо создал, больше не доверяют, так как их мог создать кто-то другой.",
+    "description": "Hint for the Compromised revocation reason."
+  },
+  "subkeys_reason_hint_soft": {
+    "message": "Подписи, созданные им до сегодняшнего дня, остаются действительными.",
+    "description": "Hint for the Replaced and Not used revocation reasons."
+  },
+  "subkeys_reason_label": {
+    "message": "Причина",
+    "description": "Label above the revocation reason choice."
+  },
+  "subkeys_reason_retired": {
+    "message": "Не используется",
+    "description": "Revocation reason: the subkey is no longer used."
+  },
+  "subkeys_reason_superseded": {
+    "message": "Заменён",
+    "description": "Revocation reason: the subkey was replaced by a newer one."
+  },
+  "subkeys_recommended": {
+    "message": "Рекомендуется",
+    "description": "Tag on the recommended algorithm."
+  },
+  "subkeys_replace_action": {
+    "message": "Заменить подключ",
+    "description": "Primary button on the Replace encryption subkey page."
+  },
+  "subkeys_replace_hint_encrypt": {
+    "message": "Он помечается как заменённый. Сообщения, отправленные на него, по-прежнему можно расшифровать.",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "Он помечается как заменённый. Уже сделанные подписи остаются действительными.",
+    "description": "Note under the signing subkey being replaced."
+  },
+  "subkeys_replace_instead": {
+    "message": "Заменить",
+    "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
+  },
+  "subkeys_replace_title": {
+    "message": "Заменить подключ",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
+  },
+  "subkeys_replaced_toast": {
+    "message": "Подключ заменён",
+    "description": "Toast after a subkey was replaced by a new one."
+  },
+  "subkeys_replacing_label": {
+    "message": "Заменяемый подключ",
+    "description": "Label above the subkey being replaced, on the Replace encryption subkey page."
+  },
+  "subkeys_retire_hint": {
+    "message": "Отмечает $algorithm$ …$id$ как заменённый. Вы по-прежнему сможете расшифровать старые сообщения, отправленные на него.",
+    "description": "Hint under the retire checkbox. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_retire_label": {
+    "message": "Вывести из использования текущий подключ шифрования",
+    "description": "Checkbox on the Add subkey page: revoke the existing encryption subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "Помечает $algorithm$ …$id$ как заменённый. Уже сделанные подписи остаются действительными.",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_retire_sign_label": {
+    "message": "Вывести из использования текущий подключ подписи",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
+  },
+  "subkeys_revoke_action": {
+    "message": "Отозвать подключ",
+    "description": "Destructive button on the Revoke subkey page."
+  },
+  "subkeys_revoke_permanent": {
+    "message": "Отзыв необратим. Те, у кого уже есть ваш ключ, продолжат шифровать для этого подключа, пока не получат обновлённую копию. Вы по-прежнему сможете расшифровать сообщения, отправленные на него.",
+    "description": "Note on the Revoke subkey page."
+  },
+  "subkeys_revoke_title": {
+    "message": "Отозвать подключ",
+    "description": "Title of the page that revokes one subkey."
+  },
+  "subkeys_revoked_toast": {
+    "message": "Подключ отозван",
+    "description": "Toast after a subkey was revoked."
+  },
+  "subkeys_share_body": {
+    "message": "Вы изменили этот ключ. У кого старая копия, тот не увидит изменений, пока вы не отправите эту.",
+    "description": "Body of the reminder to send people your updated public key."
+  },
+  "subkeys_share_dismiss": {
+    "message": "Уже отправил",
+    "description": "Button that hides the share-your-update reminder without copying or downloading the key."
+  },
+  "subkeys_share_pill": {
+    "message": "Поделиться обновлением",
+    "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_share_title": {
+    "message": "Отправьте обновлённый ключ",
+    "description": "Title of the reminder shown on your own key after you changed it, until you copy or download its public key."
+  },
   "workspace_add_a_contact": {
     "message": "Добавить контакт"
   },
@@ -5424,6 +6081,9 @@
   },
   "workspace_error_signature_invalid": {
     "message": "Проверка подписи НЕ ПРОЙДЕНА - сообщение могло быть изменено"
+  },
+  "workspace_error_signing_key_revoked": {
+    "message": "Ваш ключ отозван и не может подписывать. Создайте новый в разделе «Ключи»."
   },
   "workspace_error_unlock_failed": {
     "message": "Не удалось разблокировать. Повторите попытку."
@@ -5949,6 +6609,9 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "для подписи нужен собственный ключ OpenPGP - SSH-ключи не могут подписывать."
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "ваш ключ отозван и не может подписывать. Создайте новый в разделе «Ключи»."
+  },
   "workspace_sign_for_web_store": {
     "message": "Подписать для Web Store"
   },
@@ -5965,6 +6628,9 @@
   },
   "workspace_sign_hidden_chars_remove": {
     "message": "Удалить их"
+  },
+  "workspace_sign_key_revoked": {
+    "message": "Ваш ключ отозван."
   },
   "workspace_sign_kind_crx": {
     "message": "Расширение Chrome (.crx)"

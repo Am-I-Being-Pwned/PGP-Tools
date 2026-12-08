@@ -42,6 +42,26 @@ function subkeyChanges(
   return added === 0 ? [] : [tn("import_change_new_subkeys", added)];
 }
 
+/** Whether a private copy of your own key lacks what the stored one has:
+ *  a subkey (whose secret half would go with it), or a revocation of the
+ *  key or a subkey. Replacing it would undo edits made here. */
+function losesOwnChanges(
+  incoming: KeyDetails | null,
+  incomingInfo: KeyInfo,
+  stored: KeyDetails | null,
+  storedInfo: KeyInfo | null,
+): boolean {
+  if (storedInfo?.revoked && !incomingInfo.revoked) return true;
+  if (!stored) return false;
+  // Unparseable incoming details: nothing shows the copy is complete.
+  if (!incoming) return true;
+  const byFpr = new Map(incoming.keys.map((k) => [k.fingerprint, k]));
+  return stored.keys.some((k) => {
+    const theirs = byFpr.get(k.fingerprint);
+    return !theirs || (k.status === "revoked" && theirs.status !== "revoked");
+  });
+}
+
 /** `duplicate` = same fingerprint AND byte-identical public armor; anything
  *  else sharing a fingerprint is an `update`. */
 export async function classifyCert(
@@ -100,17 +120,31 @@ export async function classifyCert(
     };
   }
 
+  const storedInfo = await safeInfo(match.armored);
+  const storedDetails = await safeDetails(match.armored);
+  // Your own key isn't merged (its secret half is the incoming cert), so a
+  // copy that would lose anything is refused rather than offered.
+  if (
+    keyInfo.isPrivate &&
+    losesOwnChanges(details, keyInfo, storedDetails, storedInfo)
+  ) {
+    return {
+      ...base,
+      status: "rejected",
+      changes: [],
+      rejection: t("import_own_older_copy"),
+    };
+  }
   const overwrite = detectImportOverwrite(keyInfo.keyId, stored, {
     expiresAt: keyInfo.expiresAt,
     userIds: keyInfo.userIds,
   });
-  const storedInfo = await safeInfo(match.armored);
   const changes = [
     ...(keyInfo.revoked && !storedInfo?.revoked
       ? [t("import_change_revoked")]
       : []),
     ...(overwrite?.changes ?? []),
-    ...subkeyChanges(details, await safeDetails(match.armored)),
+    ...subkeyChanges(details, storedDetails),
   ];
 
   return {

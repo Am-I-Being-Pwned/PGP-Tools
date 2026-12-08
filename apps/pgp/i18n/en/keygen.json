@@ -81,23 +81,15 @@
   },
   "keygen_algorithm_label": {
     "message": "Algorithm",
-    "description": "Field label above the key algorithm dropdown (ECC / RSA)."
+    "description": "Field label above the key algorithm switch (ECC / RSA)."
   },
   "keygen_algorithm_hint_ecc": {
-    "message": "Modern, fast, small keys. Recommended for most uses.",
-    "description": "Tiny hint under the algorithm dropdown when ECC (Ed25519) is selected."
+    "message": "Recommended. Works with GnuPG and other OpenPGP apps, and adds ML-KEM-768 so messages from apps that support it also resist quantum computers.",
+    "description": "Tiny hint under the algorithm switch when the default, ECC (P-384), is selected. GnuPG, OpenPGP and ML-KEM-768 are names; keep them as is."
   },
   "keygen_algorithm_hint_rsa": {
-    "message": "Widely compatible, but slower, and its RSA code has a known timing side channel (Marvin). Prefer ECC unless you need RSA.",
-    "description": "Tiny hint under the algorithm dropdown when RSA is selected. Marvin is the name of a published RSA timing attack; keep it as is."
-  },
-  "keygen_algorithm_pq": {
-    "message": "Post-quantum",
-    "description": "Option in the key algorithm switch: a key whose encryption resists quantum computers. Keep it short; it shares a narrow row with 'ECC (Ed25519)' and 'RSA'."
-  },
-  "keygen_algorithm_hint_pq": {
-    "message": "Encryption also resists future quantum computers (ML-KEM-768 + X25519). Signing stays Ed25519. GnuPG and most other OpenPGP tools can't encrypt to this key yet.",
-    "description": "Tiny hint under the algorithm switch when Post-quantum is selected. ML-KEM-768, X25519 and Ed25519 are algorithm names; keep them as is."
+    "message": "For older systems only: slower, no post-quantum protection, and its RSA code has a known timing side channel (Marvin). Prefer ECC unless you need RSA.",
+    "description": "Tiny hint under the algorithm switch when RSA is selected. Marvin is the name of a published RSA timing attack; keep it as is."
   },
   "keygen_key_size_label": {
     "message": "Key size",
@@ -482,5 +474,53 @@
   "keygen_export_summary_contacts_other": {
     "message": "$count$ contacts",
     "description": "Substituted into keygen_export_summary as $contacts$."
+  },
+  "keygen_algorithm_pqc": {
+    "message": "Post-quantum",
+    "description": "Algorithm switch option: a post-quantum (v6) key. Keep it short; it shares a row with 'ECC (P-384)' and 'RSA'."
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "Signs with ML-DSA-65 and receives with ML-KEM-768, both built to resist quantum computers. A message is only that strong if every recipient's key is. Public keys are about 30 KB.",
+    "description": "Tiny hint under the algorithm switch when Post-quantum is selected. ML-DSA-65 and ML-KEM-768 are names; keep them as is."
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "A newer key format: GnuPG and most apps can't import it yet, so their users can't encrypt to you or check your signatures. Encrypting to them still works.",
+    "description": "Warning under the algorithm switch when Post-quantum is selected. GnuPG and Sequoia are names; keep them as is."
+  },
+  "keygen_subkeys_label": {
+    "message": "Subkeys",
+    "description": "Label above the list of subkeys a new key will be made with."
+  },
+  "keygen_subkeys_hint": {
+    "message": "Made with your key, each for one job. You can change them later too.",
+    "description": "Hint under the planned subkeys list at key creation."
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Edit subkey",
+    "description": "Accessible name and tooltip of the pencil button on a planned subkey."
+  },
+  "keygen_subkey_remove": {
+    "message": "Remove",
+    "description": "Button in a planned subkey's editor: drop it from the new key."
+  },
+  "keygen_subkey_done": {
+    "message": "Done",
+    "description": "Button that closes a planned subkey's editor."
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Add a signing subkey, or this key can't sign.",
+    "description": "Shown when the planned subkeys include no signing subkey; creation is blocked."
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Add an encryption subkey, or nobody can encrypt to this key.",
+    "description": "Shown when the planned subkeys include no encryption subkey; creation is blocked."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Subkeys reset to this key type's defaults, so your changes to them were cleared.",
+    "description": "Shown above the planned subkeys after switching key type replaced subkeys the user had changed."
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "Lasts as long as the key. Pick the key's expiry date first to give this subkey its own.",
+    "description": "In a planned subkey's editor when the key's custom expiry date is picked on a later step."
   }
 }

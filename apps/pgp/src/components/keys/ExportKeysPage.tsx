@@ -14,6 +14,7 @@ import {
 import type { CrxSigningKeyBlob } from "~/lib/crx/types";
 import { t, tn } from "~/lib/i18n";
 import { backupFileName } from "~/lib/keys/export-bundle";
+import { shortKeyId } from "~/lib/keys/key-id";
 import { encryptKeyForExportWithHandle, getKeyArmored } from "~/lib/pgp/wasm";
 import { isWebAuthnCancel } from "~/lib/protection/webauthn-prf";
 import type { PublicContactKey } from "~/lib/storage/contacts";
@@ -343,7 +344,7 @@ function ExportKeysBody({ f }: { f: ExportKeysFlow }) {
         {f.myKeys.map((blob) => (
           <KeyUnlockRow
             key={blob.keyId}
-            name={blob.userIds[0] ?? blob.keyId.slice(-16)}
+            name={blob.userIds[0] ?? shortKeyId(blob.keyId)}
             fingerprint={blob.keyId}
             unlocked={f.isUnlocked(blob.keyId)}
             isPasskey={blob.protection.method === "passkey"}

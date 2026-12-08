@@ -4,6 +4,7 @@ import { KeyAvatar } from "~/components/shared/KeyAvatar";
 import { MarkedText } from "~/components/shared/MarkedText";
 import { useContacts, useNav } from "~/hooks";
 import { t } from "~/lib/i18n";
+import { tinyKeyId } from "~/lib/keys/key-id";
 import { parseKeys } from "~/lib/pgp/wasm";
 import { parseUserId } from "~/lib/utils/key-naming";
 
@@ -52,7 +53,7 @@ export function DetectedKeyBanner({
             const uid = (stored?.userIds ?? cert.keyInfo.userIds).at(0) ?? "";
             return {
               keyId: cert.keyInfo.keyId,
-              name: parseUserId(uid).name || cert.keyInfo.keyId.slice(-8),
+              name: parseUserId(uid).name || tinyKeyId(cert.keyInfo.keyId),
               known: !!stored,
             };
           }),

@@ -81,7 +81,7 @@
     "message": "Wählen Sie eine Sicherheitsvoreinstellung"
   },
   "app_onboarding_preset_body": {
-    "message": "Wie vorsichtig soll PGP Tools mit Ihren Schlüsseln umgehen? Jede Option zeigt genau, was sie festlegt, und Sie können alles später in den Einstellungen ändern."
+    "message": "Wie vorsichtig soll PGP Tools mit Ihren Schlüsseln umgehen? Wählen Sie eine Option, um genau zu sehen, was sie festlegt. Sie können alles später in den Einstellungen ändern."
   },
   "app_onboarding_unlock_with_vault": {
     "message": "Schlüssel mit dem Tresor entsperren"
@@ -155,6 +155,9 @@
   },
   "app_error_key_revoked": {
     "message": "Ein an diesem Vorgang beteiligter Schlüssel wurde von seinem Besitzer widerrufen. Besorgen Sie sich den Ersatzschlüssel und importieren Sie ihn."
+  },
+  "app_error_key_unsupported": {
+    "message": "Der Schlüssel eines Empfängers hat nur Verschlüsselungsschlüssel, die diese App nicht verwenden kann, etwa RSA mit mehr als 4096 Bit. Bitten Sie den Besitzer um einen Curve25519- oder RSA-4096-Unterschlüssel zur Verschlüsselung und importieren Sie ihn."
   },
   "app_error_corrupted": {
     "message": "Die Daten sind beschädigt oder abgeschnitten. Besorgen Sie sich eine neue, vollständige Kopie und versuchen Sie es erneut."
@@ -263,5 +266,8 @@
   },
   "app_error_detached_needs_file": {
     "message": "Dies ist eine separate Signatur für eine eigene Datei. Um sie zu prüfen, fügen Sie die Datei und ihre Signatur zusammen hinzu."
+  },
+  "app_error_key_changed": {
+    "message": "Dieser Schlüssel wurde während der Bearbeitung geändert. Es wurde nichts gespeichert; versuchen Sie es erneut."
   }
 }

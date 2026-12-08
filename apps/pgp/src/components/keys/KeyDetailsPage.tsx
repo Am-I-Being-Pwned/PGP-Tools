@@ -23,6 +23,7 @@ import {
   type IdentityHolder,
 } from "~/lib/identity/binding";
 import { downloadPublicKey } from "~/lib/keys/export-bundle";
+import { markKeyShared } from "~/lib/keys/share-reminder";
 import type { KeyDetails, KeyInfo } from "~/lib/pgp/types";
 import { parseKey, parseKeyDetails } from "~/lib/pgp/wasm";
 import {
@@ -34,6 +35,8 @@ import { isSshRecord } from "~/lib/storage/key-kind";
 import type { ProtectedKeyBlob } from "~/lib/storage/keyring";
 import { toast } from "~/lib/toast";
 import { parseUserId, realIdentity } from "~/lib/utils/key-naming";
+import { OwnKeyActions, ShareReminder } from "./edit/own-key-controls";
+import { OwnKeyProvider } from "./edit/OwnKeyProvider";
 import { pgpKeyFacts, sshGroupKeyFacts, sshKeyFacts } from "./key-facts";
 import {
   ClashBand,
@@ -43,7 +46,10 @@ import {
 } from "./KeyDetailsSections";
 import { KeyPreviewBody, type KeyPreviewChip } from "./KeyPreviewBody";
 import { holderDetailsTarget } from "./keys-routes";
-import { useRecipientToggles } from "./useRecipientToggles";
+import {
+  RecipientTogglesContext,
+  useRecipientToggles,
+} from "./useRecipientToggles";
 
 export type KeyDetailsTarget =
   | { kind: "own"; keyBlob: ProtectedKeyBlob }
@@ -94,9 +100,16 @@ export function KeyDetailsPage({
     targetProp.kind === "contact"
       ? contacts.find((c) => c.keyId === targetProp.contact.keyId)
       : undefined;
+  // Likewise your own key: a subkey edit rewrites its stored cert.
+  const liveOwn =
+    targetProp.kind === "own"
+      ? ownKeys.find((k) => k.keyId === targetProp.keyBlob.keyId)
+      : undefined;
   const target: KeyDetailsTarget = liveContact
     ? { kind: "contact", contact: liveContact }
-    : targetProp;
+    : liveOwn
+      ? { kind: "own", keyBlob: liveOwn }
+      : targetProp;
   const contactKeyId = target.kind === "contact" ? target.contact.keyId : null;
   const derivedClash = useMemo(
     () =>
@@ -130,12 +143,13 @@ export function KeyDetailsPage({
   const { copy } = useCopyToClipboard();
 
   const isOwn = target.kind === "own";
-  const { recipients, multiRecipient, renderRecipientAction } =
-    useRecipientToggles(target, (keyId, disable) =>
+  const { recipients, multiRecipient, toggles } = useRecipientToggles(
+    target,
+    (keyId, disable) =>
       target.kind === "contact"
         ? setContactRecipientDisabled(target.contact.keyId, keyId, disable)
         : Promise.resolve(),
-    );
+  );
   // Which engine this key belongs to. Everything below that reaches for
   // an OpenPGP concept -- the certificate parse, the revocation
   // certificate, being the default key -- is gated on this.
@@ -243,8 +257,13 @@ export function KeyDetailsPage({
         ? pgpKeyFacts(info, details)
         : null;
 
+  // Only your own OpenPGP keys, and only once they're in the keyring.
+  const manageSubkeys = isOwn && !isSsh && !!liveOwn;
+
   const handleCopyPublicKey = () => {
-    void copy(armored, { label: t("common_public_key") });
+    void copy(armored, { label: t("common_public_key") }).then(
+      (ok) => ok && isOwn && markKeyShared(record.keyId),
+    );
   };
 
   const handleDownloadPublicKey = () => {
@@ -257,140 +276,159 @@ export function KeyDetailsPage({
       name || realName || target.kind,
       isSsh ? "pub" : "asc",
     );
+    if (isOwn) markKeyShared(record.keyId);
   };
 
   return (
-    <>
-      <SlideOverPanel
-        entered={entered}
-        ariaLabel={t("keys_details_aria", { name })}
-        onDismiss={close}
+    <RecipientTogglesContext value={toggles}>
+      <OwnKeyProvider
+        keyId={record.keyId}
+        rows={manageSubkeys ? (facts?.components?.rows ?? null) : null}
+        armored={armored}
+        fileName={name || realName || target.kind}
       >
-        {/* No visible title: the identity card right under it says whose
+        <SlideOverPanel
+          entered={entered}
+          ariaLabel={t("keys_details_aria", { name })}
+          onDismiss={close}
+        >
+          {/* No visible title: the identity card right under it says whose
           key this is, and the header's actions need the width. */}
-        <SlideOverHeader title={t("keys_key_details")} hideTitle onBack={close}>
-          {onEncryptTo && (
-            <IconAction label={t("keys_encrypt_to")} onClick={onEncryptTo}>
-              <LockIcon className="h-4 w-4" />
-            </IconAction>
-          )}
-          {onRename && (
-            <IconAction label={t("keys_rename")} onClick={onRename}>
-              <PencilIcon className="h-4 w-4" />
-            </IconAction>
-          )}
-          {onCheckRevocation && (
-            <IconAction
-              label={t("keys_check_revocation")}
-              onClick={onCheckRevocation}
-            >
-              <ShieldQuestionIcon className="h-4 w-4" />
-            </IconAction>
-          )}
-          {/* The default key feeds `resolveSelfKey`, which is engine-blind:
+          <SlideOverHeader
+            title={t("keys_key_details")}
+            hideTitle
+            onBack={close}
+          >
+            {onEncryptTo && (
+              <IconAction label={t("keys_encrypt_to")} onClick={onEncryptTo}>
+                <LockIcon className="h-4 w-4" />
+              </IconAction>
+            )}
+            {onRename && (
+              <IconAction label={t("keys_rename")} onClick={onRename}>
+                <PencilIcon className="h-4 w-4" />
+              </IconAction>
+            )}
+            {onCheckRevocation && (
+              <IconAction
+                label={t("keys_check_revocation")}
+                onClick={onCheckRevocation}
+              >
+                <ShieldQuestionIcon className="h-4 w-4" />
+              </IconAction>
+            )}
+            {/* The default key feeds `resolveSelfKey`, which is engine-blind:
             pointing it at an SSH key would make it the preferred
             encrypt-to-self key for PGP messages too, where it can't be
             used. Suppressed rather than disabled -- there is no version
             of this action that does something useful for an SSH key. */}
-          {onSetDefault && !isSsh && (
+            {onSetDefault && !isSsh && (
+              <IconAction
+                label={
+                  isDefault ? t("keys_remove_default") : t("keys_set_default")
+                }
+                onClick={() => {
+                  onSetDefault(!isDefault);
+                  toast.success(
+                    isDefault
+                      ? t("keys_default_removed")
+                      : t("keys_default_set"),
+                    { id: "default-key-toggled" },
+                  );
+                }}
+              >
+                {isDefault ? (
+                  <StarOffIcon className="h-4 w-4" />
+                ) : (
+                  <StarIcon className="h-4 w-4" />
+                )}
+              </IconAction>
+            )}
             <IconAction
-              label={
-                isDefault ? t("keys_remove_default") : t("keys_set_default")
-              }
-              onClick={() => {
-                onSetDefault(!isDefault);
-                toast.success(
-                  isDefault ? t("keys_default_removed") : t("keys_default_set"),
-                  { id: "default-key-toggled" },
-                );
-              }}
+              label={t("keys_copy_public_key")}
+              onClick={handleCopyPublicKey}
             >
-              {isDefault ? (
-                <StarOffIcon className="h-4 w-4" />
-              ) : (
-                <StarIcon className="h-4 w-4" />
-              )}
+              <CopyIcon className="h-4 w-4" />
             </IconAction>
-          )}
-          <IconAction
-            label={t("keys_copy_public_key")}
-            onClick={handleCopyPublicKey}
-          >
-            <CopyIcon className="h-4 w-4" />
-          </IconAction>
-          <IconAction
-            label={t("keys_download_public_key")}
-            onClick={handleDownloadPublicKey}
-          >
-            <DownloadIcon className="h-4 w-4" />
-          </IconAction>
-          {onDelete && (
             <IconAction
-              label={isOwn ? t("keys_delete_key") : t("keys_remove_contact")}
-              onClick={onDelete}
+              label={t("keys_download_public_key")}
+              onClick={handleDownloadPublicKey}
             >
-              <Trash2Icon className="h-4 w-4" />
+              <DownloadIcon className="h-4 w-4" />
             </IconAction>
-          )}
-        </SlideOverHeader>
+            {onDelete && (
+              <IconAction
+                label={isOwn ? t("keys_delete_key") : t("keys_remove_contact")}
+                onClick={onDelete}
+              >
+                <Trash2Icon className="h-4 w-4" />
+              </IconAction>
+            )}
+          </SlideOverHeader>
 
-        <div className="flex-1 space-y-3 overflow-y-auto p-3">
-          <KeyPreviewBody
-            name={name}
-            // The record's own id: the hex fingerprint, or an SSH key's
-            // `SHA256:` hash -- for a multi-key contact, its first key's,
-            // which is the record's identity (see `recipientsField`).
-            avatarFingerprint={record.keyId}
-            subtitle={alias ? realName : undefined}
-            email={email}
-            akaEmails={akaEmails}
-            chips={chips}
-            facts={facts}
-            // The armor is parsed in an effect, so there genuinely is a
-            // gap here where the facts are on their way (unlike the import
-            // preview, which is handed a finished classification). An SSH
-            // key never parses, so it never waits either.
-            loading={!isSsh && !multiRecipient && !info && !error}
-            error={error}
-            isOwn={isOwn}
-            securityWarning={securityWarning}
-            statusStrip={
-              clash && <ClashBand clash={clash} onShowHolder={onShowHolder} />
-            }
-            addedAt={addedAt}
-            lastUsedAt={isOwn ? lastUsedAt : undefined}
-            rowAction={multiRecipient ? renderRecipientAction : undefined}
-            fingerprintFooter={
-              onSetVerified && (
-                <VerifySection
-                  name={name}
-                  verified={verified}
-                  verifiedAt={verifiedAt}
-                  onSetVerified={onSetVerified}
-                />
-              )
-            }
-          >
-            {/* age has no revocation concept at all -- there is no
+          <div className="flex-1 space-y-3 overflow-y-auto p-3">
+            <KeyPreviewBody
+              name={name}
+              // The record's own id: the hex fingerprint, or an SSH key's
+              // `SHA256:` hash -- for a multi-key contact, its first key's,
+              // which is the record's identity (see `recipientsField`).
+              avatarFingerprint={record.keyId}
+              subtitle={alias ? realName : undefined}
+              email={email}
+              akaEmails={akaEmails}
+              chips={chips}
+              facts={facts}
+              // The armor is parsed in an effect, so there genuinely is a
+              // gap here where the facts are on their way (unlike the import
+              // preview, which is handed a finished classification). An SSH
+              // key never parses, so it never waits either.
+              loading={!isSsh && !multiRecipient && !info && !error}
+              error={error}
+              isOwn={isOwn}
+              securityWarning={securityWarning}
+              statusStrip={
+                <>
+                  {clash && (
+                    <ClashBand clash={clash} onShowHolder={onShowHolder} />
+                  )}
+                  <ShareReminder />
+                </>
+              }
+              addedAt={addedAt}
+              lastUsedAt={isOwn ? lastUsedAt : undefined}
+              fingerprintFooter={
+                onSetVerified && (
+                  <VerifySection
+                    name={name}
+                    verified={verified}
+                    verifiedAt={verifiedAt}
+                    onSetVerified={onSetVerified}
+                  />
+                )
+              }
+            >
+              {/* age has no revocation concept at all -- there is no
               certificate to publish and nobody to publish it to -- so
               the section is absent for an SSH key rather than offering
               a button that cannot work. */}
-            {isOwn && !isSsh && (
-              <RevocationSection
-                keyId={target.keyBlob.keyId}
-                initialCertificate={target.keyBlob.revocationCertificate}
-                onGenerate={onGenerateRevocation}
-              />
-            )}
-          </KeyPreviewBody>
-        </div>
-      </SlideOverPanel>
+              <OwnKeyActions />
+              {isOwn && !isSsh && (
+                <RevocationSection
+                  keyId={target.keyBlob.keyId}
+                  initialCertificate={target.keyBlob.revocationCertificate}
+                  onGenerate={onGenerateRevocation}
+                />
+              )}
+            </KeyPreviewBody>
+          </div>
+        </SlideOverPanel>
+      </OwnKeyProvider>
       {holderTarget && (
         <KeyDetailsPage
           target={holderTarget}
           onBack={() => setHolderTarget(null)}
         />
       )}
-    </>
+    </RecipientTogglesContext>
   );
 }

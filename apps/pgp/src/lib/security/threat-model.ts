@@ -668,10 +668,10 @@ export const THREAT_MODEL: Threat[] = [
     attacker:
       "Someone who can make the user's RSA key decrypt or sign many chosen inputs and time each operation precisely: a same-realm attacker, or a remote one whose crafted messages the user decrypts in bulk.",
     defence:
-      "None in code. The key generator's RSA option warns and recommends ECC; ECC (Ed25519/X25519) is the default.",
+      "None in code for OpenPGP RSA. The key generator's RSA option warns and recommends ECC; ECC (P-384 plus an ML-KEM-768 subkey) is the default. CRX signing is on constant-time `rsa` 0.10 and blinded.",
     status: "accepted",
     rationale:
-      "OpenPGP RSA keys (Sequoia crypto-rust), ssh-rsa age identities and CRX signing all use RustCrypto's `rsa` crate, whose private-key arithmetic is not constant-time; RustCrypto has accepted the Marvin attack (RUSTSEC-2023-0071) with no fixed release. There is no constant-time RSA available to a wasm32 build we could swap in. Imported RSA keys keep working because refusing them would break existing correspondents. Revisit when `rsa` ships a constant-time release. Related: T-VARIABLE-TIME-CRYPTO, T-ACTIVE-WASM-CALL.",
+      "OpenPGP RSA keys go through Sequoia's crypto-rust backend, which uses RustCrypto `rsa` 0.9: variable-time arithmetic, open to the Marvin attack (RUSTSEC-2023-0071), and no blinding. `rsa` 0.10 is constant-time; CRX signing and ssh-rsa age identities already use it. Imported RSA keys keep working because refusing them would break existing correspondents. Revisit when Sequoia moves to `rsa` 0.10. Related: T-VARIABLE-TIME-CRYPTO, T-ACTIVE-WASM-CALL.",
     section: "§8.3",
   },
   {

@@ -164,11 +164,12 @@ test("first open: the vault ceremony opens the key and the message decrypts, wit
   await panel.getByPlaceholder("Your full name").fill("Vault User");
   await panel.getByPlaceholder("you@example.com").fill("vault@test.local");
   await panel.getByRole("button", { name: "Create my PGP key" }).click();
-  const optIn = panel.getByRole("checkbox", {
+  const optIn = panel.getByRole("switch", {
     name: /Unlock keys with the vault/,
   });
   await expect(optIn).toBeVisible({ timeout: 30_000 });
-  await optIn.check();
+  await optIn.click();
+  await expect(optIn).toHaveAttribute("aria-checked", "true");
   await panel.getByRole("button", { name: "Keep the defaults" }).click();
   await expect(panel.getByRole("tab", { name: "Keys" })).toBeVisible({
     timeout: 30_000,

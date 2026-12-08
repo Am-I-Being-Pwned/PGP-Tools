@@ -600,6 +600,10 @@
     "message": "This is protected with settings that need more memory or time than this browser can safely spend, so your password wasn't tried. Re-protect it with lighter settings in the tool that made it, or open it there.",
     "description": "User-facing error: a key or password-encrypted message uses Argon2 settings above this app's safety limit, so the password was never tried. Shown instead of a wrong-password error."
   },
+  "app_error_key_changed": {
+    "message": "This key changed while it was being edited. Nothing was saved; try again.",
+    "description": "Error when a subkey edit finds the stored key was changed by something else meanwhile."
+  },
   "app_error_key_expired": {
     "message": "A key involved in this operation has expired. Ask the key's owner for an updated key, then import it.",
     "description": "User-facing error: a recipient or signer key has passed its expiry date."
@@ -615,6 +619,10 @@
   "app_error_key_revoked": {
     "message": "A key involved in this operation has been revoked by its owner. Get their replacement key, then import it.",
     "description": "User-facing error: a recipient or signer key carries a revocation."
+  },
+  "app_error_key_unsupported": {
+    "message": "A recipient's key uses only encryption keys this app can't use, such as RSA larger than 4096 bits. Ask the key's owner for a Curve25519 or RSA-4096 encryption subkey, then import it.",
+    "description": "User-facing error: a recipient key's only usable encryption subkeys are of a kind this app cannot encrypt to (e.g. RSA over 4096 bits)."
   },
   "app_error_no_decryption_key": {
     "message": "This message is encrypted to a key you don't hold. Import that private key, or ask the sender to encrypt to one of your keys.",
@@ -815,7 +823,7 @@
     "description": "Onboarding, generating step: status text under a spinner while the browser shows its passkey dialog."
   },
   "app_onboarding_preset_body": {
-    "message": "How careful should PGP Tools be with your keys? Each option shows exactly what it sets, and you can change any of it later in Settings.",
+    "message": "How careful should PGP Tools be with your keys? Pick one to see exactly what it sets. You can change any of it later in Settings.",
     "description": "Onboarding, final step: paragraph under the heading. 'PGP Tools' is the brand name; 'Settings' is the settings tab."
   },
   "app_onboarding_preset_title": {
@@ -1122,6 +1130,10 @@
     "message": "Replace stored key",
     "description": "Preview primary button for a private key that replaces one already stored. Button width."
   },
+  "import_action_revoke_own": {
+    "message": "Revoke your key",
+    "description": "Import preview button that applies a revocation certificate to one of the user's own keys."
+  },
   "import_action_update_contact": {
     "message": "Update contact",
     "description": "Preview primary button for a public key that updates an existing contact. Button width."
@@ -1244,6 +1256,10 @@
   "import_change_revoked": {
     "message": "Revoked by its owner",
     "description": "One line in the 'what changed' list of the update preview: the incoming copy revokes the stored key."
+  },
+  "import_change_revokes_own": {
+    "message": "This revokes your key, and can't be undone. Share your updated public key afterwards so people stop using it; you can still read messages already sent to it.",
+    "description": "The 'what changed' line when an imported revocation certificate is for one of the user's own keys."
   },
   "import_chip_crx": {
     "message": "Extension key",
@@ -1646,6 +1662,10 @@
   "import_optional": {
     "message": "optional",
     "description": "Lower-case suffix after a field label meaning the field may be left blank (\"Label optional\", \"Group as one contact optional\")."
+  },
+  "import_own_older_copy": {
+    "message": "This is an older copy of your key: it lacks changes made since (new subkeys or revocations). Importing it would undo them, and lose any messages sent to the newer subkeys. Delete your key first if you really want this copy back.",
+    "description": "Why importing a private copy of one of your own keys is refused: the stored key has subkeys, or revocations, the incoming copy lacks."
   },
   "import_panel_aria_with_id": {
     "message": "Import $keyid$",
@@ -2109,29 +2129,214 @@
     "message": "Couldn't reach the extension's background worker.",
     "description": "Error on the import source step when a lookup request to the extension's background service worker gets no reply."
   },
+  "keyedit_add_uid_action": {
+    "message": "Add",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "People see it once they have your updated public key.",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "Make it the main one",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "Apps show this name and email first.",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_row": {
+    "message": "Add name or email",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "Add name or email",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "Name and email added",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_identities_label": {
+    "message": "Names and emails",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_menu_primary": {
+    "message": "Make main",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "Remove…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_primary_badge": {
+    "message": "Main",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "Make main",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "Apps show this name and email first once people have your updated public key.",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "Make main",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "Main name and email changed",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_protection_action_new_passkey": {
+    "message": "Use new passkey",
+    "description": "Confirm button when replacing one passkey with another."
+  },
+  "keyedit_protection_action_new_password": {
+    "message": "Change password",
+    "description": "Confirm button when replacing a password with a new one."
+  },
+  "keyedit_protection_action_to_passkey": {
+    "message": "Switch to passkey",
+    "description": "Confirm button when moving from a password to a passkey."
+  },
+  "keyedit_protection_action_to_password": {
+    "message": "Switch to password",
+    "description": "Confirm button when moving from a passkey to a password."
+  },
+  "keyedit_protection_confirm_label": {
+    "message": "Confirm it's you",
+    "description": "Label above the card showing the key's current protection, where the user enters the current password."
+  },
+  "keyedit_protection_current_badge": {
+    "message": "Current",
+    "description": "Tag on the protection option the key uses now."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "You'll confirm with your current passkey first.",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "Current key password",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_hint": {
+    "message": "Only this device's copy changes. Nothing is sent anywhere, and your public key stays the same, so there's nothing to share.",
+    "description": "Note at the bottom of the change protection page."
+  },
+  "keyedit_protection_new_label": {
+    "message": "Protect it with",
+    "description": "Label above the choice of new protection."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "Protected by a passkey",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_password": {
+    "message": "Protected by a password",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_row": {
+    "message": "Change protection",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_title": {
+    "message": "Change protection",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_toast": {
+    "message": "Protection changed",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "Revoke key",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_local_body": {
+    "message": "The key is revoked on this device only. People find out when you send them your updated public key, or if you upload it to a keyserver yourself. You'll get a reminder to share it.",
+    "description": "Body of that note."
+  },
+  "keyedit_revoke_key_local_title": {
+    "message": "Nothing is sent anywhere",
+    "description": "Title of the note on the revoke key page explaining revoking is local."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "Revoke this key",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "Retire it for good. Nothing is sent anywhere.",
+    "description": "Hint under 'Revoke this key'. Must make clear revoking doesn't contact any server."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "Revoke key",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "Key revoked on this device",
+    "description": "Toast after the key was revoked locally."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "Once people have your updated public key, they can't encrypt to it and won't trust new signatures from it. You can still decrypt old messages here. Made a new key? Pick Replaced.",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "This can't be undone",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "Remove",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "It's marked as no longer used, and people see that once they get your updated public key. It can't be added back later.",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "Remove name or email",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "Name and email removed",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "Actions for $name$",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "keygen_advanced_options": {
     "message": "Advanced options",
     "description": "Toggle that reveals algorithm, key size and expiry settings."
   },
   "keygen_algorithm_hint_ecc": {
-    "message": "Modern, fast, small keys. Recommended for most uses.",
-    "description": "Tiny hint under the algorithm dropdown when ECC (Ed25519) is selected."
+    "message": "Recommended. Works with GnuPG and other OpenPGP apps, and adds ML-KEM-768 so messages from apps that support it also resist quantum computers.",
+    "description": "Tiny hint under the algorithm switch when the default, ECC (P-384), is selected. GnuPG, OpenPGP and ML-KEM-768 are names; keep them as is."
   },
-  "keygen_algorithm_hint_pq": {
-    "message": "Encryption also resists future quantum computers (ML-KEM-768 + X25519). Signing stays Ed25519. GnuPG and most other OpenPGP tools can't encrypt to this key yet.",
-    "description": "Tiny hint under the algorithm switch when Post-quantum is selected. ML-KEM-768, X25519 and Ed25519 are algorithm names; keep them as is."
+  "keygen_algorithm_hint_pqc": {
+    "message": "Signs with ML-DSA-65 and receives with ML-KEM-768, both built to resist quantum computers. A message is only that strong if every recipient's key is. Public keys are about 30 KB.",
+    "description": "Tiny hint under the algorithm switch when Post-quantum is selected. ML-DSA-65 and ML-KEM-768 are names; keep them as is."
   },
   "keygen_algorithm_hint_rsa": {
-    "message": "Widely compatible, but slower, and its RSA code has a known timing side channel (Marvin). Prefer ECC unless you need RSA.",
-    "description": "Tiny hint under the algorithm dropdown when RSA is selected. Marvin is the name of a published RSA timing attack; keep it as is."
+    "message": "For older systems only: slower, no post-quantum protection, and its RSA code has a known timing side channel (Marvin). Prefer ECC unless you need RSA.",
+    "description": "Tiny hint under the algorithm switch when RSA is selected. Marvin is the name of a published RSA timing attack; keep it as is."
   },
   "keygen_algorithm_label": {
     "message": "Algorithm",
-    "description": "Field label above the key algorithm dropdown (ECC / RSA)."
+    "description": "Field label above the key algorithm switch (ECC / RSA)."
   },
-  "keygen_algorithm_pq": {
+  "keygen_algorithm_pqc": {
     "message": "Post-quantum",
-    "description": "Option in the key algorithm switch: a key whose encryption resists quantum computers. Keep it short; it shares a narrow row with 'ECC (Ed25519)' and 'RSA'."
+    "description": "Algorithm switch option: a post-quantum (v6) key. Keep it short; it shares a row with 'ECC (P-384)' and 'RSA'."
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "A newer key format: GnuPG and most apps can't import it yet, so their users can't encrypt to you or check your signatures. Encrypting to them still works.",
+    "description": "Warning under the algorithm switch when Post-quantum is selected. GnuPG and Sequoia are names; keep them as is."
   },
   "keygen_comment_label": {
     "message": "Comment",
@@ -2646,6 +2851,42 @@
     "message": "Use the same passkey I already set up",
     "description": "Checkbox label in the passkey card offering to reuse the vault's existing passkey instead of registering a new one."
   },
+  "keygen_subkey_done": {
+    "message": "Done",
+    "description": "Button that closes a planned subkey's editor."
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Edit subkey",
+    "description": "Accessible name and tooltip of the pencil button on a planned subkey."
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "Lasts as long as the key. Pick the key's expiry date first to give this subkey its own.",
+    "description": "In a planned subkey's editor when the key's custom expiry date is picked on a later step."
+  },
+  "keygen_subkey_remove": {
+    "message": "Remove",
+    "description": "Button in a planned subkey's editor: drop it from the new key."
+  },
+  "keygen_subkeys_hint": {
+    "message": "Made with your key, each for one job. You can change them later too.",
+    "description": "Hint under the planned subkeys list at key creation."
+  },
+  "keygen_subkeys_label": {
+    "message": "Subkeys",
+    "description": "Label above the list of subkeys a new key will be made with."
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Add an encryption subkey, or nobody can encrypt to this key.",
+    "description": "Shown when the planned subkeys include no encryption subkey; creation is blocked."
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Add a signing subkey, or this key can't sign.",
+    "description": "Shown when the planned subkeys include no signing subkey; creation is blocked."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Subkeys reset to this key type's defaults, so your changes to them were cleared.",
+    "description": "Shown above the planned subkeys after switching key type replaced subkeys the user had changed."
+  },
   "keygen_submit_create_passkey": {
     "message": "Create passkey",
     "description": "Submit button on the protection step that registers a new passkey. Half-width button; keep short."
@@ -2718,6 +2959,10 @@
   "keys_banner_expired_own": {
     "message": "Generate or import a newer key.",
     "description": "Key details: expired banner advice for one of the user's own keys."
+  },
+  "keys_banner_expired_own_extend": {
+    "message": "Extend it to keep using it.",
+    "description": "Second line of the expired banner on your own key, above the Extend key button."
   },
   "keys_banner_expired_title": {
     "message": "This key expired $when$",
@@ -5054,6 +5299,416 @@
     "message": "Wrong password.",
     "description": "Vault unlock screen error"
   },
+  "subkeys_actions_aria": {
+    "message": "Subkey actions",
+    "description": "Accessible name of the ••• menu button on one of your own key's subkey rows."
+  },
+  "subkeys_add_action": {
+    "message": "Add subkey",
+    "description": "Primary button on the Add encryption subkey page."
+  },
+  "subkeys_add_row": {
+    "message": "Add subkey",
+    "description": "Button at the end of your own key's subkey list."
+  },
+  "subkeys_add_title": {
+    "message": "Add subkey",
+    "description": "Title of the page that adds a subkey to your own key."
+  },
+  "subkeys_added_toast": {
+    "message": "Subkey added",
+    "description": "Toast after a subkey was added."
+  },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "Classical and smaller, but not post-quantum.",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "Fast and compact. Works with GnuPG 2.1 and later, OpenPGP.js, and most current apps.",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
+  },
+  "subkeys_algo_hint_mldsa": {
+    "message": "Post-quantum. Signatures are about 3 KB.",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_mlkem": {
+    "message": "Post-quantum. Apps that don't support it yet use your other encryption subkey.",
+    "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "Post-quantum. The recommended encryption for a post-quantum key.",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_p384": {
+    "message": "Works with GnuPG 2.2 and later, OpenPGP.js, and most current apps.",
+    "description": "Hint under the ECC P-384 algorithm option."
+  },
+  "subkeys_algo_hint_rsa": {
+    "message": "Older systems only. Slow, with no post-quantum protection.",
+    "description": "Hint under the RSA 4096 algorithm option."
+  },
+  "subkeys_algorithm_label": {
+    "message": "Algorithm",
+    "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_delete_action": {
+    "message": "Delete",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "Delete $algorithm$ …$id$",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_delete_pick_label": {
+    "message": "Revoked and expired subkeys",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "Select all",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "Select none",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_share_first": {
+    "message": "Share your updated public key first, so people learn these subkeys are revoked.",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
+  },
+  "subkeys_delete_title": {
+    "message": "Delete subkeys",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "Their secret keys are erased, so old messages sent to them can no longer be decrypted. Signatures they made can't be checked against your key once you share it.",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "This can't be undone",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "Subkeys deleted",
+    "description": "Toast after revoked or expired subkeys were removed."
+  },
+  "subkeys_expires_5y": {
+    "message": "5 years",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_expires_after": {
+    "message": "After",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
+  "subkeys_expires_capped_hint": {
+    "message": "A subkey stops working when the key itself expires ($date$), so later dates can't be picked.",
+    "description": "Hint under the calendar. $date$ is the primary key's expiry, a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_change": {
+    "message": "Change",
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
+  },
+  "subkeys_expires_in_days_one": {
+    "message": "Expires in $count$ day",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_in_days_other": {
+    "message": "Expires in $count$ days",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_label": {
+    "message": "Expires",
+    "description": "Label above the subkey expiry choice."
+  },
+  "subkeys_expires_never": {
+    "message": "Never",
+    "description": "Option: the subkey never expires on its own."
+  },
+  "subkeys_expires_never_hint": {
+    "message": "It still stops when the key itself expires, $date$. Extending the key extends this too.",
+    "description": "Hint when Never is chosen but the primary key expires. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_on_date": {
+    "message": "On a date",
+    "description": "Option: the subkey expires on a date picked from the calendar."
+  },
+  "subkeys_expires_same_as_key": {
+    "message": "Same as the key",
+    "description": "Button that sets the subkey's expiry to the primary key's expiry date."
+  },
+  "subkeys_expires_today": {
+    "message": "Expires today",
+    "description": "Pill on a subkey row that expires later today."
+  },
+  "subkeys_expiry_action": {
+    "message": "Save expiry",
+    "description": "Primary button on the Change subkey expiry page."
+  },
+  "subkeys_expiry_title": {
+    "message": "Change subkey expiry",
+    "description": "Title of the page that changes when one subkey expires."
+  },
+  "subkeys_expiry_toast": {
+    "message": "Subkey expiry changed",
+    "description": "Toast after a subkey's expiry was changed."
+  },
+  "subkeys_extend_key": {
+    "message": "Extend key",
+    "description": "Button inside the expired / expiring-soon warning on your own key: opens the page to change the key's expiry."
+  },
+  "subkeys_key_expiry_now": {
+    "message": "Currently expires $date$.",
+    "description": "Line at the top of the Change key expiry page. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_expired": {
+    "message": "Expired on $date$. Pick a new date to start using it again.",
+    "description": "Line at the top of the Change key expiry page when the key has already expired. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_never": {
+    "message": "Currently never expires.",
+    "description": "Line at the top of the Change key expiry page when the key has no expiry date."
+  },
+  "subkeys_key_expiry_title": {
+    "message": "Change key expiry",
+    "description": "Title of the page that changes when your whole key expires."
+  },
+  "subkeys_key_expiry_toast": {
+    "message": "Key expiry changed",
+    "description": "Toast after the key's expiry date was changed."
+  },
+  "subkeys_key_expiry_with_subkeys": {
+    "message": "Move subkeys too",
+    "description": "Switch on the Change key expiry page: give the subkeys the same new date."
+  },
+  "subkeys_key_expiry_with_subkeys_hint": {
+    "message": "Subkeys that expire with the key get the same date. Ones that ran out earlier on their own stay expired.",
+    "description": "Hint under the switch that also moves subkeys to the key's new expiry date."
+  },
+  "subkeys_last_encryption_body": {
+    "message": "After revoking it, nobody can encrypt to this key. Add a new encryption subkey first, or replace this one instead.",
+    "description": "Warning body when revoking the key's last working encryption subkey."
+  },
+  "subkeys_last_encryption_title": {
+    "message": "This is your only encryption subkey",
+    "description": "Warning title when revoking the key's last working encryption subkey."
+  },
+  "subkeys_last_signing_body": {
+    "message": "After revoking it, you can't sign with this key. Add a new signing subkey first, or replace this one instead.",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_title": {
+    "message": "This is your only signing subkey",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_menu_delete": {
+    "message": "Delete…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
+  },
+  "subkeys_menu_expiry": {
+    "message": "Change expiry…",
+    "description": "Subkey row menu item: opens the page to pick a new expiry date for this subkey."
+  },
+  "subkeys_menu_replace": {
+    "message": "Replace with a new one…",
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
+  },
+  "subkeys_menu_revoke": {
+    "message": "Revoke…",
+    "description": "Subkey row menu item (destructive): permanently mark this subkey as unusable."
+  },
+  "subkeys_passkey_hint": {
+    "message": "You'll confirm with your passkey.",
+    "description": "Shown on a subkey change for a passkey-protected key, above the confirm button."
+  },
+  "subkeys_password_label": {
+    "message": "Key password",
+    "description": "Label above the password field that confirms a subkey change on a password-protected key."
+  },
+  "subkeys_pq_offer_action": {
+    "message": "Add ML-KEM subkey",
+    "description": "Button in the post-quantum offer: opens the Add subkey page."
+  },
+  "subkeys_pq_offer_body": {
+    "message": "Adds an ML-KEM-768 subkey beside your current one. Apps that support it use it; older apps keep using the one you have.",
+    "description": "Body of the post-quantum offer on your own key."
+  },
+  "subkeys_pq_offer_dismiss": {
+    "message": "Not now",
+    "description": "Button in the post-quantum offer: hides it for this key."
+  },
+  "subkeys_pq_offer_title": {
+    "message": "Add post-quantum encryption",
+    "description": "Title of the offer shown on your own key when it has no ML-KEM (post-quantum) encryption subkey."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "Encryption",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_label": {
+    "message": "Used for",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_sign": {
+    "message": "Signing",
+    "description": "Subkey purpose option: signing messages."
+  },
+  "subkeys_reason_compromised": {
+    "message": "Compromised",
+    "description": "Revocation reason: someone else may have the secret key."
+  },
+  "subkeys_reason_hint_compromised": {
+    "message": "Every signature it ever made stops being trusted, since someone else may have made them.",
+    "description": "Hint for the Compromised revocation reason."
+  },
+  "subkeys_reason_hint_soft": {
+    "message": "Signatures it made before today stay valid.",
+    "description": "Hint for the Replaced and Not used revocation reasons."
+  },
+  "subkeys_reason_label": {
+    "message": "Why",
+    "description": "Label above the revocation reason choice."
+  },
+  "subkeys_reason_retired": {
+    "message": "Not used",
+    "description": "Revocation reason: the subkey is no longer used."
+  },
+  "subkeys_reason_superseded": {
+    "message": "Replaced",
+    "description": "Revocation reason: the subkey was replaced by a newer one."
+  },
+  "subkeys_recommended": {
+    "message": "Recommended",
+    "description": "Tag on the recommended algorithm."
+  },
+  "subkeys_replace_action": {
+    "message": "Replace subkey",
+    "description": "Primary button on the Replace encryption subkey page."
+  },
+  "subkeys_replace_hint_encrypt": {
+    "message": "It's marked as replaced. You can still decrypt messages sent to it.",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "It's marked as replaced. Signatures it already made stay valid.",
+    "description": "Note under the signing subkey being replaced."
+  },
+  "subkeys_replace_instead": {
+    "message": "Replace instead",
+    "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
+  },
+  "subkeys_replace_title": {
+    "message": "Replace subkey",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
+  },
+  "subkeys_replaced_toast": {
+    "message": "Subkey replaced",
+    "description": "Toast after a subkey was replaced by a new one."
+  },
+  "subkeys_replacing_label": {
+    "message": "Replacing",
+    "description": "Label above the subkey being replaced, on the Replace encryption subkey page."
+  },
+  "subkeys_retire_hint": {
+    "message": "Marks $algorithm$ …$id$ as replaced. You can still decrypt old messages sent to it.",
+    "description": "Hint under the retire checkbox. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_retire_label": {
+    "message": "Retire the current encryption subkey",
+    "description": "Checkbox on the Add subkey page: revoke the existing encryption subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "Marks $algorithm$ …$id$ as replaced. Signatures it already made stay valid.",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_retire_sign_label": {
+    "message": "Retire the current signing subkey",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
+  },
+  "subkeys_revoke_action": {
+    "message": "Revoke subkey",
+    "description": "Destructive button on the Revoke subkey page."
+  },
+  "subkeys_revoke_permanent": {
+    "message": "Revoking is permanent. People who already have your key keep encrypting to this subkey until they get the updated copy. You can still decrypt messages sent to it.",
+    "description": "Note on the Revoke subkey page."
+  },
+  "subkeys_revoke_title": {
+    "message": "Revoke subkey",
+    "description": "Title of the page that revokes one subkey."
+  },
+  "subkeys_revoked_toast": {
+    "message": "Subkey revoked",
+    "description": "Toast after a subkey was revoked."
+  },
+  "subkeys_share_body": {
+    "message": "You changed this key. Anyone with the old copy won't see the change until you send them this one.",
+    "description": "Body of the reminder to send people your updated public key."
+  },
+  "subkeys_share_dismiss": {
+    "message": "Already shared",
+    "description": "Button that hides the share-your-update reminder without copying or downloading the key."
+  },
+  "subkeys_share_pill": {
+    "message": "Share update",
+    "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_share_title": {
+    "message": "Send people your updated key",
+    "description": "Title of the reminder shown on your own key after you changed it, until you copy or download its public key."
+  },
   "workspace_add_a_contact": {
     "message": "Add a contact",
     "description": "Button in the recipient picker's empty state; goes to the Keys tab."
@@ -5382,6 +6037,10 @@
   "workspace_error_signature_invalid": {
     "message": "Signature verification FAILED - this message may have been tampered with",
     "description": "Error in verify mode when the signature does not match the message. Keep the emphasis on FAILED."
+  },
+  "workspace_error_signing_key_revoked": {
+    "message": "Your key is revoked, so it can't sign. Make a new one in Keys.",
+    "description": "Error when signing is attempted and every OpenPGP key of yours is revoked."
   },
   "workspace_error_unlock_failed": {
     "message": "Unlock failed. Try again.",
@@ -5887,6 +6546,10 @@
     "message": "signing needs an OpenPGP key of your own - SSH keys can't sign.",
     "description": "Reason shown on the dimmed Sign toggle when the user has no OpenPGP private key. Starts lowercase in English."
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "your key is revoked, so it can't sign. Make a new one in Keys.",
+    "description": "Reason shown on the dimmed Sign toggle when every OpenPGP key the user has is revoked. 'Keys' is the Keys tab. Starts lowercase in English."
+  },
   "workspace_sign_for_web_store": {
     "message": "Sign for Web Store",
     "description": "Main button label when signing a zipped extension as a Chrome .crx package. 'Web Store' = the Chrome Web Store."
@@ -5907,6 +6570,10 @@
   "workspace_sign_hidden_chars_remove": {
     "message": "Remove them",
     "description": "Button on the hidden-characters note: delete the invisible characters from the message box (a lone carriage return becomes a line break). Short."
+  },
+  "workspace_sign_key_revoked": {
+    "message": "Your key is revoked.",
+    "description": "Shown under 'Sign with' instead of 'No keys yet' when every OpenPGP key the user has is revoked; followed by the 'Create one' link."
   },
   "workspace_sign_kind_crx": {
     "message": "Chrome extension (.crx)",

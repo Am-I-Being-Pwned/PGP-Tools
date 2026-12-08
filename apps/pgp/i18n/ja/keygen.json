@@ -63,16 +63,10 @@
     "message": "アルゴリズム"
   },
   "keygen_algorithm_hint_ecc": {
-    "message": "最新の方式で高速、鍵も小さめです。ほとんどの用途におすすめです。"
+    "message": "おすすめです。GnuPG などの OpenPGP アプリで使え、ML-KEM-768 も追加するので、対応アプリからのメッセージは量子コンピューターにも耐えられます。"
   },
   "keygen_algorithm_hint_rsa": {
-    "message": "互換性は高いものの低速で、RSA の実装には既知のタイミングサイドチャネル (Marvin) があります。RSA が必要でなければ ECC を選んでください。"
-  },
-  "keygen_algorithm_pq": {
-    "message": "耐量子"
-  },
-  "keygen_algorithm_hint_pq": {
-    "message": "暗号化は将来の量子コンピューターにも耐えます（ML-KEM-768 + X25519）。署名は引き続き Ed25519 です。GnuPG をはじめ、ほとんどの OpenPGP ツールはまだこの鍵宛てに暗号化できません。"
+    "message": "古いシステム向けです。低速で耐量子保護がなく、RSA の実装には既知のタイミングサイドチャネル (Marvin) があります。RSA が必要でなければ ECC を選んでください。"
   },
   "keygen_key_size_label": {
     "message": "鍵のサイズ"
@@ -361,5 +355,41 @@
   },
   "keygen_prf_unsupported_chrome": {
     "message": "Chrome プロファイルのパスキーは PRF に対応していない場合があります。Google パスワード マネージャーまたは外部のキーをお試しください。"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "耐量子"
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "ML-DSA-65 で署名し、ML-KEM-768 で受信します。どちらも量子コンピュータへの耐性を目的としています。メッセージがその強度を持つのは、すべての受信者の鍵が同様の場合だけです。公開鍵は約 30 KB です。"
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "新しい鍵形式です。GnuPG や多くのアプリはまだインポートできないため、それらの利用者はあなた宛てに暗号化したり署名を検証したりできません。あなたから相手への暗号化は従来どおり使えます。"
+  },
+  "keygen_subkeys_label": {
+    "message": "サブ鍵"
+  },
+  "keygen_subkeys_hint": {
+    "message": "鍵と一緒に作成され、それぞれが1つの役割を担います。あとから変更することもできます。"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "サブ鍵を編集"
+  },
+  "keygen_subkey_remove": {
+    "message": "削除"
+  },
+  "keygen_subkey_done": {
+    "message": "完了"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "署名用サブ鍵を追加してください。ないとこの鍵で署名できません。"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "暗号化用サブ鍵を追加してください。ないと誰もこの鍵宛てに暗号化できません。"
+  },
+  "keygen_subkeys_reset": {
+    "message": "サブキーをこの鍵の種類の既定に戻したため、サブキーへの変更は消去されました。"
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "鍵と同じ期間有効です。このサブキーに独自の期限を設定するには、先に鍵の有効期限を選んでください。"
   }
 }

@@ -63,16 +63,10 @@
     "message": "Algoritmo"
   },
   "keygen_algorithm_hint_ecc": {
-    "message": "Chaves modernas, rápidas e pequenas. Recomendado para a maioria dos usos."
+    "message": "Recomendado. Funciona com o GnuPG e outros apps OpenPGP e adiciona ML-KEM-768 para que as mensagens de apps compatíveis também resistam a computadores quânticos."
   },
   "keygen_algorithm_hint_rsa": {
-    "message": "Muito compatível, mas mais lento, e o código RSA tem um canal lateral de tempo conhecido (Marvin). Prefira ECC, a menos que precise de RSA."
-  },
-  "keygen_algorithm_pq": {
-    "message": "Pós-quântico"
-  },
-  "keygen_algorithm_hint_pq": {
-    "message": "A criptografia também resiste a futuros computadores quânticos (ML-KEM-768 + X25519). A assinatura continua Ed25519. O GnuPG e a maioria das outras ferramentas OpenPGP ainda não conseguem criptografar para esta chave."
+    "message": "Só para sistemas antigos: mais lento, sem proteção pós-quântica, e o código RSA tem um canal lateral de tempo conhecido (Marvin). Prefira ECC, a menos que precise de RSA."
   },
   "keygen_key_size_label": {
     "message": "Tamanho da chave"
@@ -361,5 +355,41 @@
   },
   "keygen_export_summary_private_keys_other": {
     "message": "suas $count$ chaves privadas desbloqueadas"
+  },
+  "keygen_algorithm_pqc": {
+    "message": "Pós-quântica"
+  },
+  "keygen_algorithm_hint_pqc": {
+    "message": "Assina com ML-DSA-65 e recebe com ML-KEM-768, ambos feitos para resistir a computadores quânticos. Uma mensagem só é tão forte se a chave de cada destinatário também for. As chaves públicas têm cerca de 30 KB."
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "Um formato de chave mais novo: o GnuPG e a maioria dos apps ainda não conseguem importá-lo, então quem os usa não pode criptografar para você nem verificar suas assinaturas. Criptografar para essas pessoas continua funcionando."
+  },
+  "keygen_subkeys_label": {
+    "message": "Subchaves"
+  },
+  "keygen_subkeys_hint": {
+    "message": "Criadas com sua chave, cada uma para uma função. Você também pode mudá-las depois."
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Editar subchave"
+  },
+  "keygen_subkey_remove": {
+    "message": "Remover"
+  },
+  "keygen_subkey_done": {
+    "message": "Concluído"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Adicione uma subchave de assinatura, ou esta chave não poderá assinar."
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Adicione uma subchave de criptografia, ou ninguém poderá criptografar para esta chave."
+  },
+  "keygen_subkeys_reset": {
+    "message": "As subchaves voltaram ao padrão deste tipo de chave, então suas alterações nelas foram descartadas."
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "Dura o mesmo que a chave. Escolha primeiro a data de expiração da chave para dar uma própria a esta subchave."
   }
 }

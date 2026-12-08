@@ -51,6 +51,12 @@ function fromAppError(e: AppError): PresentedError {
           action: "import-key",
         },
       };
+    case "key-changed":
+      return {
+        message: t("app_error_key_changed"),
+        detail: e.message,
+        remedy: retry(),
+      };
     case "key-locked":
       return {
         message: t("app_error_key_locked"),
@@ -156,6 +162,12 @@ function fromEngineError(e: EngineError): PresentedError {
     case "key-revoked":
       return {
         message: t("app_error_key_revoked"),
+        detail: raw,
+        remedy: checkKey(),
+      };
+    case "key-unsupported":
+      return {
+        message: t("app_error_key_unsupported"),
         detail: raw,
         remedy: checkKey(),
       };

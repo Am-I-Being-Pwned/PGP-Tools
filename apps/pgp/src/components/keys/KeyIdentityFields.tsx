@@ -1,12 +1,17 @@
 import { useState } from "react";
-import { ChevronRightIcon } from "lucide-react";
+import {
+  AtomIcon,
+  ChevronRightIcon,
+  KeyRoundIcon,
+  KeySquareIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 
 import {
   Block,
   BlockLabel,
   BlockStack,
   Input,
-  Segmented,
   Select,
   SelectContent,
   SelectItem,
@@ -14,10 +19,13 @@ import {
   SelectValue,
 } from "@amibeingpwned/ui";
 
+import { FitSegmented } from "~/components/shared/FitSegmented";
 import { t } from "~/lib/i18n";
-import type { ExpiryOption } from "~/lib/keys/expiry";
+import { keyEndFor, type ExpiryOption } from "~/lib/keys/expiry";
+import { PlannedSubkeys } from "./PlannedSubkeys";
+import { defaultPlan, isDefaultPlan, type PlannedSubkey } from "./subkey-plan";
 
-export type KeyAlgorithm = "ecc" | "rsa" | "pq";
+export type KeyAlgorithm = "ecc" | "rsa" | "pqc";
 
 export interface KeyIdentity {
   name: string;
@@ -67,14 +75,18 @@ interface KeyIdentityFieldsProps {
   expiry: ExpiryOption;
   onExpiryChange: (expiry: ExpiryOption) => void;
   allowCustomExpiry?: boolean;
-  /** Offer the ML-KEM option. Off in onboarding: a first key stays simple. */
-  offerPostQuantum?: boolean;
+  /** The date picked for a "custom" expiry, once there is one. */
+  customExpiry?: Date;
+  /** The subkeys it will be made with. A new key type starts over from
+   *  that type's defaults. */
+  subkeys: readonly PlannedSubkey[];
+  onSubkeysChange: (plan: PlannedSubkey[]) => void;
 }
 
 const ALGORITHM_HINT = {
   ecc: "keygen_algorithm_hint_ecc",
   rsa: "keygen_algorithm_hint_rsa",
-  pq: "keygen_algorithm_hint_pq",
+  pqc: "keygen_algorithm_hint_pqc",
 } as const satisfies Record<KeyAlgorithm, string>;
 
 export function KeyIdentityFields({
@@ -85,8 +97,18 @@ export function KeyIdentityFields({
   expiry,
   onExpiryChange,
   allowCustomExpiry,
-  offerPostQuantum,
+  customExpiry,
+  subkeys,
+  onSubkeysChange,
 }: KeyIdentityFieldsProps) {
+  // Subkeys the user had changed, replaced by a type switch: say so.
+  const [subkeysReset, setSubkeysReset] = useState(false);
+  const pickAlgorithm = (next: KeyAlgorithm) => {
+    onAlgorithmChange(next);
+    if (next === algorithm) return;
+    setSubkeysReset(!isDefaultPlan(subkeys, algorithm));
+    onSubkeysChange(defaultPlan(next));
+  };
   const [showAdvanced, setShowAdvanced] = useState(false);
   const field = (key: keyof KeyIdentity) => ({
     value: identity[key],
@@ -135,24 +157,31 @@ export function KeyIdentityFields({
         <div className="space-y-3">
           <div className="space-y-1.5">
             <BlockLabel>{t("keygen_algorithm_label")}</BlockLabel>
-            <Segmented
-              fill
+            <FitSegmented
               ariaLabel={t("keygen_algorithm_label")}
               value={algorithm}
-              onValueChange={onAlgorithmChange}
+              onValueChange={pickAlgorithm}
               options={[
                 // i18n-ignore
-                { value: "ecc", label: "ECC (Ed25519)" },
+                { value: "ecc", label: "ECC (P-384)", icon: KeyRoundIcon },
                 // i18n-ignore
-                { value: "rsa", label: "RSA" },
-                ...(offerPostQuantum
-                  ? [{ value: "pq" as const, label: t("keygen_algorithm_pq") }]
-                  : []),
+                { value: "rsa", label: "RSA", icon: KeySquareIcon },
+                {
+                  value: "pqc",
+                  label: t("keygen_algorithm_pqc"),
+                  icon: AtomIcon,
+                },
               ]}
             />
             <p className="text-muted-foreground/60 px-1 text-[10px]">
               {t(ALGORITHM_HINT[algorithm])}
             </p>
+            {algorithm === "pqc" && (
+              <p className="text-warn flex gap-1.5 px-1 text-[11px]">
+                <TriangleAlertIcon className="mt-px size-3 shrink-0" />
+                {t("keygen_algorithm_pqc_warning")}
+              </p>
+            )}
           </div>
 
           {algorithm === "rsa" && (
@@ -199,6 +228,17 @@ export function KeyIdentityFields({
           </div>
         </div>
       )}
+
+      <PlannedSubkeys
+        plan={subkeys}
+        onChange={(plan) => {
+          setSubkeysReset(false);
+          onSubkeysChange(plan);
+        }}
+        v6={algorithm === "pqc"}
+        keyExpiresAt={keyEndFor(expiry, customExpiry)}
+        notice={subkeysReset ? t("keygen_subkeys_reset") : undefined}
+      />
     </>
   );
 }

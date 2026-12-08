@@ -80,6 +80,11 @@ export interface PgpPreferences {
    *  their own salt/passkey/password keep their prompt
    *  (`lib/protection/vault-unlock.ts`). */
   unlockKeysOnOpen: boolean;
+  /** Own keys whose "Add post-quantum encryption" offer was dismissed. */
+  postQuantumOfferDismissed: string[];
+  /** Own keys edited (subkeys, expiry) since their public key was last
+   *  copied or downloaded: they get a "share your update" reminder. */
+  unsharedKeyChanges: string[];
 }
 
 /** Shipped defaults. Stored blobs are partial overlays on these, so newer
@@ -106,6 +111,8 @@ export const DEFAULT_PREFERENCES: PgpPreferences = {
   translationTargetLanguage: "en",
   defaultKeyId: null,
   unlockKeysOnOpen: false,
+  postQuantumOfferDismissed: [],
+  unsharedKeyChanges: [],
 };
 
 // -- bootstrap vs settings split --
@@ -162,6 +169,13 @@ const AUTO_LOCK_MINUTES: readonly number[] = [
 
 /** Generous over `RECENT_RECIPIENTS_CAP`: only a bound, not the policy. */
 const MAX_RECENT_RECIPIENTS = 50;
+/** Bounds the per-key lists (dismissed offers, unshared changes). */
+export const MAX_PER_KEY_LIST = 200;
+
+const perKeyList = (v: unknown): string[] | undefined =>
+  Array.isArray(v) && v.length <= MAX_PER_KEY_LIST && v.every(isKeyIdLike)
+    ? [...v]
+    : undefined;
 
 /** An OpenPGP fingerprint/key id (hex) or OpenSSH `SHA256:` fingerprint. */
 function isKeyIdLike(v: unknown): v is string {
@@ -223,6 +237,10 @@ export function sanitizeSettings(
   ) {
     out.recentRecipients = [...o.recentRecipients];
   }
+  const dismissed = perKeyList(o.postQuantumOfferDismissed);
+  if (dismissed) out.postQuantumOfferDismissed = dismissed;
+  const unshared = perKeyList(o.unsharedKeyChanges);
+  if (unshared) out.unsharedKeyChanges = unshared;
   if (isLanguageTag(o.translationTargetLanguage)) {
     out.translationTargetLanguage = o.translationTargetLanguage;
   }

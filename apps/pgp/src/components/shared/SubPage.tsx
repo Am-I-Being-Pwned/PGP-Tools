@@ -43,6 +43,8 @@ interface SubPageProps {
   actions?: SubPageAction[];
   headerActions?: React.ReactNode;
   bodyClassName?: string;
+  /** Appear without sliding in: it replaces a page already open. */
+  alreadyOpen?: boolean;
   children: React.ReactNode | ((api: SubPageApi) => React.ReactNode);
 }
 
@@ -54,9 +56,10 @@ export function SubPage({
   actions,
   headerActions,
   bodyClassName,
+  alreadyOpen,
   children,
 }: SubPageProps) {
-  const { entered, close, isTop } = useSlideOver(onClose);
+  const { entered, close, isTop } = useSlideOver(onClose, alreadyOpen);
   const [busyIndex, setBusyIndex] = useState<number | null>(null);
   const footer = useAsyncAction(t("shared_something_went_wrong"));
   const error = footer.error;

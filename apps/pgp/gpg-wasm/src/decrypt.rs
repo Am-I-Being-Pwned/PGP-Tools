@@ -228,8 +228,13 @@ pub fn decrypt_with_handle(
         encrypted: false,
     };
 
+    let repaired = crate::gnupg_compat::repair(ciphertext);
     let limit = decrypt_limit(ciphertext.len());
-    let mut builder = DecryptorBuilder::from_bytes(ciphertext).str_err()?;
+    let mut builder = match &repaired {
+        Some(r) => DecryptorBuilder::from_reader(r.reader()),
+        None => DecryptorBuilder::from_bytes(ciphertext),
+    }
+    .str_err()?;
     if let Some(size) = stream_buffer(max_output, limit) {
         builder = builder.buffer_size(size);
     }

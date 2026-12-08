@@ -485,6 +485,9 @@
   "app_error_kdf_too_costly": {
     "message": "此内容使用的保护设置需要的内存或时间超出了本浏览器可安全承受的范围，因此未尝试你的密码。请在创建它的工具中用更轻的设置重新保护，或在那里打开。"
   },
+  "app_error_key_changed": {
+    "message": "此密钥在编辑期间发生了变化。未保存任何内容，请重试。"
+  },
   "app_error_key_expired": {
     "message": "此操作涉及的某个密钥已过期。请向密钥所有者索取更新后的密钥并导入。"
   },
@@ -496,6 +499,9 @@
   },
   "app_error_key_revoked": {
     "message": "此操作涉及的某个密钥已被其所有者吊销。请获取其替代密钥并导入。"
+  },
+  "app_error_key_unsupported": {
+    "message": "某个收件人的密钥只包含本应用无法使用的加密密钥,例如超过 4096 位的 RSA。请向密钥所有者索取 Curve25519 或 RSA-4096 加密子密钥并导入。"
   },
   "app_error_no_decryption_key": {
     "message": "此消息加密给了一个你没有的密钥。请导入该私钥，或让发送者加密给你的某个密钥。"
@@ -649,7 +655,7 @@
     "message": "请按照浏览器的通行密钥提示操作…"
   },
   "app_onboarding_preset_body": {
-    "message": "PGP Tools 应以多谨慎的方式对待你的密钥？每个选项都会明确列出它所设置的内容，之后你随时可以在“设置”中更改其中任何一项。"
+    "message": "PGP Tools 应该多谨慎地对待你的密钥？选择一项即可查看它具体会设置什么。之后可以随时在设置中更改。"
   },
   "app_onboarding_preset_title": {
     "message": "选择一个安全预设"
@@ -885,6 +891,9 @@
   "import_action_replace_stored": {
     "message": "替换已存储的密钥"
   },
+  "import_action_revoke_own": {
+    "message": "吊销你的密钥"
+  },
   "import_action_update_contact": {
     "message": "更新联系人"
   },
@@ -990,6 +999,9 @@
   },
   "import_change_revoked": {
     "message": "已被所有者吊销"
+  },
+  "import_change_revokes_own": {
+    "message": "这会吊销你的密钥，且无法撤销。之后请分享更新后的公钥，让别人停止使用它；已发给你的消息仍可阅读。"
   },
   "import_chip_crx": {
     "message": "扩展程序密钥"
@@ -1329,6 +1341,9 @@
   },
   "import_optional": {
     "message": "可选"
+  },
+  "import_own_older_copy": {
+    "message": "这是你的密钥的旧副本：缺少之后的更改（新的子密钥或吊销）。导入它会撤销这些更改，发往新子密钥的消息将无法再读取。如果你确实要恢复这个副本，请先删除你的密钥。"
   },
   "import_panel_aria_with_id": {
     "message": "导入 $keyid$",
@@ -1721,23 +1736,207 @@
   "import_worker_unreachable": {
     "message": "无法连接到扩展程序的后台工作进程。"
   },
+  "keyedit_add_uid_action": {
+    "message": "添加",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "别人拿到你更新后的公钥后就能看到。",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "设为主要",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "应用会优先显示此名称和邮箱。",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_row": {
+    "message": "添加名称或邮箱",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "添加名称或邮箱",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "已添加名称和邮箱",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_identities_label": {
+    "message": "名称和邮箱",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_menu_primary": {
+    "message": "设为主要",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "移除…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_primary_badge": {
+    "message": "主要",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "设为主要",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "别人拿到你更新后的公钥后，应用会优先显示此名称和邮箱。",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "设为主要",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "主要名称和邮箱已更改",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_protection_action_new_passkey": {
+    "message": "使用新的通行密钥",
+    "description": "Confirm button when replacing one passkey with another."
+  },
+  "keyedit_protection_action_new_password": {
+    "message": "更改密码",
+    "description": "Confirm button when replacing a password with a new one."
+  },
+  "keyedit_protection_action_to_passkey": {
+    "message": "改用通行密钥",
+    "description": "Confirm button when moving from a password to a passkey."
+  },
+  "keyedit_protection_action_to_password": {
+    "message": "改用密码",
+    "description": "Confirm button when moving from a passkey to a password."
+  },
+  "keyedit_protection_confirm_label": {
+    "message": "确认是你本人",
+    "description": "Label above the card showing the key's current protection, where the user enters the current password."
+  },
+  "keyedit_protection_current_badge": {
+    "message": "当前",
+    "description": "Tag on the protection option the key uses now."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "你需要先用当前的通行密钥确认。",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "当前密钥密码",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_hint": {
+    "message": "只有此设备上的副本会改变。不会发送任何内容，你的公钥也保持不变，无需分享。",
+    "description": "Note at the bottom of the change protection page."
+  },
+  "keyedit_protection_new_label": {
+    "message": "保护方式",
+    "description": "Label above the choice of new protection."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "受通行密钥保护",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_password": {
+    "message": "受密码保护",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_row": {
+    "message": "更改保护方式",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_title": {
+    "message": "更改保护方式",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_toast": {
+    "message": "保护方式已更改",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "吊销密钥",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_local_body": {
+    "message": "密钥仅在此设备上吊销。当你把更新后的公钥发给别人，或自己上传到密钥服务器时，别人才会知道。之后会提醒你分享。",
+    "description": "Body of that note."
+  },
+  "keyedit_revoke_key_local_title": {
+    "message": "不会发送任何内容",
+    "description": "Title of the note on the revoke key page explaining revoking is local."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "吊销此密钥",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "永久停用。不会发送任何内容。",
+    "description": "Hint under 'Revoke this key'. Must make clear revoking doesn't contact any server."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "吊销密钥",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "已在此设备上吊销密钥",
+    "description": "Toast after the key was revoked locally."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "别人拿到你更新后的公钥后，将无法再加密给它，也不会信任它的新签名。你仍可在这里解密旧消息。创建了新密钥？请选择“已替换”。",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "此操作无法撤销",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "移除",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "它会被标记为不再使用，别人拿到你更新后的公钥后会看到。之后无法再添加回来。",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "移除名称或邮箱",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "已移除名称和邮箱",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "$name$ 的操作",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID).",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "keygen_advanced_options": {
     "message": "高级选项"
   },
   "keygen_algorithm_hint_ecc": {
-    "message": "现代、快速、密钥体积小。推荐大多数用途使用。"
+    "message": "推荐。可与 GnuPG 和其他 OpenPGP 应用配合使用，并额外加入 ML-KEM-768，让来自支持它的应用的消息也能抵御量子计算机。"
   },
-  "keygen_algorithm_hint_pq": {
-    "message": "加密也能抵御未来的量子计算机（ML-KEM-768 + X25519）。签名仍使用 Ed25519。GnuPG 和大多数其他 OpenPGP 工具还无法向此密钥加密。"
+  "keygen_algorithm_hint_pqc": {
+    "message": "使用 ML-DSA-65 签名、ML-KEM-768 接收，两者都旨在抵御量子计算机。只有当每个收件人的密钥都同样安全时，消息才有这种强度。公钥约 30 KB。"
   },
   "keygen_algorithm_hint_rsa": {
-    "message": "兼容性好，但速度较慢，且其 RSA 实现存在已知的时序侧信道 (Marvin)。除非需要 RSA，否则请选择 ECC。"
+    "message": "仅适用于旧系统：速度较慢，没有抗量子保护，而且其 RSA 代码存在已知的时序侧信道（Marvin）。除非需要 RSA，否则请选择 ECC。"
   },
   "keygen_algorithm_label": {
     "message": "算法"
   },
-  "keygen_algorithm_pq": {
+  "keygen_algorithm_pqc": {
     "message": "抗量子"
+  },
+  "keygen_algorithm_pqc_warning": {
+    "message": "较新的密钥格式：GnuPG 和大多数应用暂时无法导入，因此它们的用户无法给你加密消息，也无法验证你的签名。你给他们加密仍然可以正常使用。"
   },
   "keygen_comment_label": {
     "message": "备注"
@@ -2148,6 +2347,33 @@
   "keygen_protection_reuse_passkey": {
     "message": "使用我已设置的同一个通行密钥"
   },
+  "keygen_subkey_done": {
+    "message": "完成"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "编辑子密钥"
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "与密钥同时到期。要为此子密钥单独设置日期，请先选择密钥的到期日期。"
+  },
+  "keygen_subkey_remove": {
+    "message": "移除"
+  },
+  "keygen_subkeys_hint": {
+    "message": "随密钥一起创建，各司其职。之后也可以更改。"
+  },
+  "keygen_subkeys_label": {
+    "message": "子密钥"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "请添加加密子密钥，否则没人能加密给此密钥。"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "请添加签名子密钥，否则此密钥无法签名。"
+  },
+  "keygen_subkeys_reset": {
+    "message": "子密钥已重置为此密钥类型的默认设置，你对它们的更改已清除。"
+  },
   "keygen_submit_create_passkey": {
     "message": "创建通行密钥"
   },
@@ -2203,6 +2429,9 @@
   },
   "keys_banner_expired_own": {
     "message": "请生成或导入更新的密钥。"
+  },
+  "keys_banner_expired_own_extend": {
+    "message": "延长有效期即可继续使用。"
   },
   "keys_banner_expired_title": {
     "message": "此密钥已于$when$过期",
@@ -4119,6 +4348,416 @@
   "shared_wrong_password": {
     "message": "密码错误。"
   },
+  "subkeys_actions_aria": {
+    "message": "子密钥操作",
+    "description": "Accessible name of the ••• menu button on one of your own key's subkey rows."
+  },
+  "subkeys_add_action": {
+    "message": "添加子密钥",
+    "description": "Primary button on the Add encryption subkey page."
+  },
+  "subkeys_add_row": {
+    "message": "添加子密钥",
+    "description": "Button at the end of your own key's subkey list."
+  },
+  "subkeys_add_title": {
+    "message": "添加子密钥",
+    "description": "Title of the page that adds a subkey to your own key."
+  },
+  "subkeys_added_toast": {
+    "message": "已添加子密钥",
+    "description": "Toast after a subkey was added."
+  },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "传统算法，体积更小，但不抗量子。",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "快速且紧凑。适用于 GnuPG 2.1 及以上、OpenPGP.js 和大多数现有应用。",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
+  },
+  "subkeys_algo_hint_mldsa": {
+    "message": "抗量子。签名约 3 KB。",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_mlkem": {
+    "message": "抗量子。尚不支持它的应用会使用你的另一个加密子密钥。",
+    "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "抗量子。抗量子密钥推荐使用的加密方式。",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_p384": {
+    "message": "适用于 GnuPG 2.2 及更高版本、OpenPGP.js 以及大多数现有应用。",
+    "description": "Hint under the ECC P-384 algorithm option."
+  },
+  "subkeys_algo_hint_rsa": {
+    "message": "仅适用于旧系统。速度慢，且没有抗量子保护。",
+    "description": "Hint under the RSA 4096 algorithm option."
+  },
+  "subkeys_algorithm_label": {
+    "message": "算法",
+    "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_delete_action": {
+    "message": "删除",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "删除 $algorithm$ …$id$",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_delete_pick_label": {
+    "message": "已吊销和已过期的子密钥",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "全选",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "全不选",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_share_first": {
+    "message": "请先分享更新后的公钥，让别人知道这些子密钥已被吊销。",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
+  },
+  "subkeys_delete_title": {
+    "message": "删除子密钥",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "它们的私钥会被清除，发给它们的旧消息将无法再解密。分享密钥后，它们生成的签名将无法用你的密钥验证。",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "此操作无法撤销",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "子密钥已删除",
+    "description": "Toast after revoked or expired subkeys were removed."
+  },
+  "subkeys_expires_5y": {
+    "message": "5 年",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_expires_after": {
+    "message": "之后",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
+  "subkeys_expires_capped_hint": {
+    "message": "密钥本身过期（$date$）后子密钥也会停止工作，因此无法选择更晚的日期。",
+    "description": "Hint under the calendar. $date$ is the primary key's expiry, a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_change": {
+    "message": "更改",
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
+  },
+  "subkeys_expires_in_days_one": {
+    "message": "$count$ 天后过期",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_in_days_other": {
+    "message": "$count$ 天后过期",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_label": {
+    "message": "过期时间",
+    "description": "Label above the subkey expiry choice."
+  },
+  "subkeys_expires_never": {
+    "message": "永不过期",
+    "description": "Option: the subkey never expires on its own."
+  },
+  "subkeys_expires_never_hint": {
+    "message": "密钥本身过期时（$date$）它仍会停止工作。延长密钥有效期也会延长它的有效期。",
+    "description": "Hint when Never is chosen but the primary key expires. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_expires_on_date": {
+    "message": "指定日期",
+    "description": "Option: the subkey expires on a date picked from the calendar."
+  },
+  "subkeys_expires_same_as_key": {
+    "message": "与密钥相同",
+    "description": "Button that sets the subkey's expiry to the primary key's expiry date."
+  },
+  "subkeys_expires_today": {
+    "message": "今天过期",
+    "description": "Pill on a subkey row that expires later today."
+  },
+  "subkeys_expiry_action": {
+    "message": "保存过期时间",
+    "description": "Primary button on the Change subkey expiry page."
+  },
+  "subkeys_expiry_title": {
+    "message": "更改子密钥过期时间",
+    "description": "Title of the page that changes when one subkey expires."
+  },
+  "subkeys_expiry_toast": {
+    "message": "已更改子密钥过期时间",
+    "description": "Toast after a subkey's expiry was changed."
+  },
+  "subkeys_extend_key": {
+    "message": "延长密钥",
+    "description": "Button inside the expired / expiring-soon warning on your own key: opens the page to change the key's expiry."
+  },
+  "subkeys_key_expiry_now": {
+    "message": "当前将于 $date$ 过期。",
+    "description": "Line at the top of the Change key expiry page. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_expired": {
+    "message": "已于 $date$ 过期。选择新的日期即可重新使用。",
+    "description": "Line at the top of the Change key expiry page when the key has already expired. $date$ is a localised long date.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "subkeys_key_expiry_now_never": {
+    "message": "当前永不过期。",
+    "description": "Line at the top of the Change key expiry page when the key has no expiry date."
+  },
+  "subkeys_key_expiry_title": {
+    "message": "更改密钥有效期",
+    "description": "Title of the page that changes when your whole key expires."
+  },
+  "subkeys_key_expiry_toast": {
+    "message": "已更改密钥有效期",
+    "description": "Toast after the key's expiry date was changed."
+  },
+  "subkeys_key_expiry_with_subkeys": {
+    "message": "子密钥一并调整",
+    "description": "Switch on the Change key expiry page: give the subkeys the same new date."
+  },
+  "subkeys_key_expiry_with_subkeys_hint": {
+    "message": "与密钥同时过期的子密钥将使用相同日期。之前已自行过期的子密钥保持过期。",
+    "description": "Hint under the switch that also moves subkeys to the key's new expiry date."
+  },
+  "subkeys_last_encryption_body": {
+    "message": "吊销后，任何人都无法再加密给此密钥。请先添加新的加密子密钥，或改为替换此子密钥。",
+    "description": "Warning body when revoking the key's last working encryption subkey."
+  },
+  "subkeys_last_encryption_title": {
+    "message": "这是你唯一的加密子密钥",
+    "description": "Warning title when revoking the key's last working encryption subkey."
+  },
+  "subkeys_last_signing_body": {
+    "message": "吊销后将无法用此密钥签名。请先添加新的签名子密钥，或改为替换此子密钥。",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_title": {
+    "message": "这是你唯一的签名子密钥",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_menu_delete": {
+    "message": "删除…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
+  },
+  "subkeys_menu_expiry": {
+    "message": "更改过期时间…",
+    "description": "Subkey row menu item: opens the page to pick a new expiry date for this subkey."
+  },
+  "subkeys_menu_replace": {
+    "message": "替换为新的子密钥…",
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
+  },
+  "subkeys_menu_revoke": {
+    "message": "吊销…",
+    "description": "Subkey row menu item (destructive): permanently mark this subkey as unusable."
+  },
+  "subkeys_passkey_hint": {
+    "message": "你将使用通行密钥进行确认。",
+    "description": "Shown on a subkey change for a passkey-protected key, above the confirm button."
+  },
+  "subkeys_password_label": {
+    "message": "密钥密码",
+    "description": "Label above the password field that confirms a subkey change on a password-protected key."
+  },
+  "subkeys_pq_offer_action": {
+    "message": "添加 ML-KEM 子密钥",
+    "description": "Button in the post-quantum offer: opens the Add subkey page."
+  },
+  "subkeys_pq_offer_body": {
+    "message": "在当前子密钥之外再添加一个 ML-KEM-768 子密钥。支持它的应用会使用它；较旧的应用继续使用你现有的子密钥。",
+    "description": "Body of the post-quantum offer on your own key."
+  },
+  "subkeys_pq_offer_dismiss": {
+    "message": "暂不",
+    "description": "Button in the post-quantum offer: hides it for this key."
+  },
+  "subkeys_pq_offer_title": {
+    "message": "添加抗量子加密",
+    "description": "Title of the offer shown on your own key when it has no ML-KEM (post-quantum) encryption subkey."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "加密",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_label": {
+    "message": "用途",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_sign": {
+    "message": "签名",
+    "description": "Subkey purpose option: signing messages."
+  },
+  "subkeys_reason_compromised": {
+    "message": "已泄露",
+    "description": "Revocation reason: someone else may have the secret key."
+  },
+  "subkeys_reason_hint_compromised": {
+    "message": "它创建过的所有签名都不再受信任，因为这些签名可能是其他人创建的。",
+    "description": "Hint for the Compromised revocation reason."
+  },
+  "subkeys_reason_hint_soft": {
+    "message": "它在今天之前创建的签名仍然有效。",
+    "description": "Hint for the Replaced and Not used revocation reasons."
+  },
+  "subkeys_reason_label": {
+    "message": "原因",
+    "description": "Label above the revocation reason choice."
+  },
+  "subkeys_reason_retired": {
+    "message": "不再使用",
+    "description": "Revocation reason: the subkey is no longer used."
+  },
+  "subkeys_reason_superseded": {
+    "message": "已替换",
+    "description": "Revocation reason: the subkey was replaced by a newer one."
+  },
+  "subkeys_recommended": {
+    "message": "推荐",
+    "description": "Tag on the recommended algorithm."
+  },
+  "subkeys_replace_action": {
+    "message": "替换子密钥",
+    "description": "Primary button on the Replace encryption subkey page."
+  },
+  "subkeys_replace_hint_encrypt": {
+    "message": "它会被标记为已替换。发送给它的消息仍可解密。",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "它会被标记为已替换。它已做出的签名仍然有效。",
+    "description": "Note under the signing subkey being replaced."
+  },
+  "subkeys_replace_instead": {
+    "message": "改为替换",
+    "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
+  },
+  "subkeys_replace_title": {
+    "message": "替换子密钥",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
+  },
+  "subkeys_replaced_toast": {
+    "message": "已替换子密钥",
+    "description": "Toast after a subkey was replaced by a new one."
+  },
+  "subkeys_replacing_label": {
+    "message": "将被替换",
+    "description": "Label above the subkey being replaced, on the Replace encryption subkey page."
+  },
+  "subkeys_retire_hint": {
+    "message": "将 $algorithm$ …$id$ 标记为已替换。你仍可解密之前发给它的消息。",
+    "description": "Hint under the retire checkbox. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_retire_label": {
+    "message": "停用当前的加密子密钥",
+    "description": "Checkbox on the Add subkey page: revoke the existing encryption subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "将 $algorithm$ …$id$ 标记为已替换。它已做出的签名仍然有效。",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint.",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1"
+      },
+      "id": {
+        "content": "$2"
+      }
+    }
+  },
+  "subkeys_retire_sign_label": {
+    "message": "停用当前的签名子密钥",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
+  },
+  "subkeys_revoke_action": {
+    "message": "吊销子密钥",
+    "description": "Destructive button on the Revoke subkey page."
+  },
+  "subkeys_revoke_permanent": {
+    "message": "吊销是永久性的。已有你密钥的人在获取更新后的副本之前，仍会继续加密给此子密钥。你仍可解密发给它的消息。",
+    "description": "Note on the Revoke subkey page."
+  },
+  "subkeys_revoke_title": {
+    "message": "吊销子密钥",
+    "description": "Title of the page that revokes one subkey."
+  },
+  "subkeys_revoked_toast": {
+    "message": "已吊销子密钥",
+    "description": "Toast after a subkey was revoked."
+  },
+  "subkeys_share_body": {
+    "message": "你更改了此密钥。持有旧副本的人在你发送此副本之前看不到更改。",
+    "description": "Body of the reminder to send people your updated public key."
+  },
+  "subkeys_share_dismiss": {
+    "message": "已分享",
+    "description": "Button that hides the share-your-update reminder without copying or downloading the key."
+  },
+  "subkeys_share_pill": {
+    "message": "分享更新",
+    "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_share_title": {
+    "message": "发送更新后的密钥",
+    "description": "Title of the reminder shown on your own key after you changed it, until you copy or download its public key."
+  },
   "workspace_add_a_contact": {
     "message": "添加联系人"
   },
@@ -4392,6 +5031,9 @@
   },
   "workspace_error_signature_invalid": {
     "message": "签名验证失败，此消息可能已被篡改"
+  },
+  "workspace_error_signing_key_revoked": {
+    "message": "你的密钥已吊销，无法签名。请在“密钥”中创建新密钥。"
   },
   "workspace_error_unlock_failed": {
     "message": "解锁失败。请重试。"
@@ -4809,6 +5451,9 @@
   "workspace_sign_blocked_no_pgp_key": {
     "message": "签名需要你自己的 OpenPGP 密钥，SSH 密钥不能签名。"
   },
+  "workspace_sign_blocked_revoked": {
+    "message": "你的密钥已吊销，无法签名。请在“密钥”中创建新密钥。"
+  },
   "workspace_sign_for_web_store": {
     "message": "为应用商店签名"
   },
@@ -4825,6 +5470,9 @@
   },
   "workspace_sign_hidden_chars_remove": {
     "message": "删除它们"
+  },
+  "workspace_sign_key_revoked": {
+    "message": "你的密钥已吊销。"
   },
   "workspace_sign_kind_crx": {
     "message": "Chrome 扩展程序 (.crx)"

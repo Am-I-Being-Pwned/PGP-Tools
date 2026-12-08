@@ -1,0 +1,358 @@
+{
+  "subkeys_actions_aria": {
+    "message": "Ações da subchave",
+    "description": "Accessible name of the ••• menu button on one of your own key's subkey rows."
+  },
+  "subkeys_menu_expiry": {
+    "message": "Alterar validade…",
+    "description": "Subkey row menu item: opens the page to pick a new expiry date for this subkey."
+  },
+  "subkeys_menu_replace": {
+    "message": "Substituir por uma nova…",
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
+  },
+  "subkeys_menu_revoke": {
+    "message": "Revogar…",
+    "description": "Subkey row menu item (destructive): permanently mark this subkey as unusable."
+  },
+  "subkeys_add_row": {
+    "message": "Adicionar subchave",
+    "description": "Button at the end of your own key's subkey list."
+  },
+  "subkeys_pq_offer_title": {
+    "message": "Adicionar criptografia pós-quântica",
+    "description": "Title of the offer shown on your own key when it has no ML-KEM (post-quantum) encryption subkey."
+  },
+  "subkeys_pq_offer_body": {
+    "message": "Adiciona uma subchave ML-KEM-768 ao lado da atual. Os apps compatíveis a usam; os mais antigos continuam usando a que você já tem.",
+    "description": "Body of the post-quantum offer on your own key."
+  },
+  "subkeys_pq_offer_action": {
+    "message": "Adicionar subchave ML-KEM",
+    "description": "Button in the post-quantum offer: opens the Add subkey page."
+  },
+  "subkeys_pq_offer_dismiss": {
+    "message": "Agora não",
+    "description": "Button in the post-quantum offer: hides it for this key."
+  },
+  "subkeys_add_title": {
+    "message": "Adicionar subchave",
+    "description": "Title of the page that adds a subkey to your own key."
+  },
+  "subkeys_expiry_title": {
+    "message": "Alterar a validade da subchave",
+    "description": "Title of the page that changes when one subkey expires."
+  },
+  "subkeys_revoke_title": {
+    "message": "Revogar subchave",
+    "description": "Title of the page that revokes one subkey."
+  },
+  "subkeys_add_action": {
+    "message": "Adicionar subchave",
+    "description": "Primary button on the Add encryption subkey page."
+  },
+  "subkeys_expiry_action": {
+    "message": "Salvar validade",
+    "description": "Primary button on the Change subkey expiry page."
+  },
+  "subkeys_revoke_action": {
+    "message": "Revogar subchave",
+    "description": "Destructive button on the Revoke subkey page."
+  },
+  "subkeys_algorithm_label": {
+    "message": "Algoritmo",
+    "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_recommended": {
+    "message": "Recomendado",
+    "description": "Tag on the recommended algorithm."
+  },
+  "subkeys_algo_hint_mlkem": {
+    "message": "Pós-quântico. Os apps que ainda não o suportam usam sua outra subchave de criptografia.",
+    "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_p384": {
+    "message": "Funciona com GnuPG 2.2 e posteriores, OpenPGP.js e a maioria dos apps atuais.",
+    "description": "Hint under the ECC P-384 algorithm option."
+  },
+  "subkeys_algo_hint_rsa": {
+    "message": "Somente para sistemas antigos. Lento e sem proteção pós-quântica.",
+    "description": "Hint under the RSA 4096 algorithm option."
+  },
+  "subkeys_expires_label": {
+    "message": "Expira",
+    "description": "Label above the subkey expiry choice."
+  },
+  "subkeys_expires_on_date": {
+    "message": "Em uma data",
+    "description": "Option: the subkey expires on a date picked from the calendar."
+  },
+  "subkeys_expires_never": {
+    "message": "Nunca",
+    "description": "Option: the subkey never expires on its own."
+  },
+  "subkeys_expires_same_as_key": {
+    "message": "Igual à chave",
+    "description": "Button that sets the subkey's expiry to the primary key's expiry date."
+  },
+  "subkeys_expires_capped_hint": {
+    "message": "Uma subchave para de funcionar quando a própria chave expira ($date$), então datas posteriores não podem ser escolhidas.",
+    "description": "Hint under the calendar. $date$ is the primary key's expiry, a localised long date."
+  },
+  "subkeys_expires_never_hint": {
+    "message": "Ela ainda para quando a própria chave expira, em $date$. Estender a chave estende esta também.",
+    "description": "Hint when Never is chosen but the primary key expires. $date$ is a localised long date."
+  },
+  "subkeys_retire_label": {
+    "message": "Aposentar a subchave de criptografia atual",
+    "description": "Checkbox on the Add subkey page: revoke the existing encryption subkey as replaced."
+  },
+  "subkeys_retire_hint": {
+    "message": "Marca $algorithm$ …$id$ como substituída. Você ainda pode descriptografar mensagens antigas enviadas a ela.",
+    "description": "Hint under the retire checkbox. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_reason_label": {
+    "message": "Motivo",
+    "description": "Label above the revocation reason choice."
+  },
+  "subkeys_reason_superseded": {
+    "message": "Substituída",
+    "description": "Revocation reason: the subkey was replaced by a newer one."
+  },
+  "subkeys_reason_compromised": {
+    "message": "Comprometida",
+    "description": "Revocation reason: someone else may have the secret key."
+  },
+  "subkeys_reason_retired": {
+    "message": "Não usada",
+    "description": "Revocation reason: the subkey is no longer used."
+  },
+  "subkeys_reason_hint_soft": {
+    "message": "As assinaturas feitas antes de hoje continuam válidas.",
+    "description": "Hint for the Replaced and Not used revocation reasons."
+  },
+  "subkeys_reason_hint_compromised": {
+    "message": "Nenhuma assinatura que ela já fez continua sendo confiável, pois outra pessoa pode tê-las feito.",
+    "description": "Hint for the Compromised revocation reason."
+  },
+  "subkeys_last_encryption_title": {
+    "message": "Esta é sua única subchave de criptografia",
+    "description": "Warning title when revoking the key's last working encryption subkey."
+  },
+  "subkeys_last_encryption_body": {
+    "message": "Depois de revogá-la, ninguém poderá criptografar para esta chave. Adicione primeiro uma nova subchave de criptografia ou substitua esta.",
+    "description": "Warning body when revoking the key's last working encryption subkey."
+  },
+  "subkeys_replace_instead": {
+    "message": "Substituir em vez disso",
+    "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
+  },
+  "subkeys_revoke_permanent": {
+    "message": "A revogação é permanente. Quem já tem sua chave continua criptografando para esta subchave até receber a cópia atualizada. Você ainda pode descriptografar mensagens enviadas a ela.",
+    "description": "Note on the Revoke subkey page."
+  },
+  "subkeys_password_label": {
+    "message": "Senha da chave",
+    "description": "Label above the password field that confirms a subkey change on a password-protected key."
+  },
+  "subkeys_passkey_hint": {
+    "message": "Você vai confirmar com sua chave de acesso.",
+    "description": "Shown on a subkey change for a passkey-protected key, above the confirm button."
+  },
+  "subkeys_added_toast": {
+    "message": "Subchave adicionada",
+    "description": "Toast after a subkey was added."
+  },
+  "subkeys_expiry_toast": {
+    "message": "Validade da subchave alterada",
+    "description": "Toast after a subkey's expiry was changed."
+  },
+  "subkeys_revoked_toast": {
+    "message": "Subchave revogada",
+    "description": "Toast after a subkey was revoked."
+  },
+  "subkeys_expires_in_days_one": {
+    "message": "Expira em $count$ dia",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
+  },
+  "subkeys_expires_in_days_other": {
+    "message": "Expira em $count$ dias",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
+  },
+  "subkeys_replace_title": {
+    "message": "Substituir subchave",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
+  },
+  "subkeys_replace_action": {
+    "message": "Substituir subchave",
+    "description": "Primary button on the Replace encryption subkey page."
+  },
+  "subkeys_replacing_label": {
+    "message": "Será substituída",
+    "description": "Label above the subkey being replaced, on the Replace encryption subkey page."
+  },
+  "subkeys_replaced_toast": {
+    "message": "Subchave substituída",
+    "description": "Toast after a subkey was replaced by a new one."
+  },
+  "subkeys_expires_today": {
+    "message": "Expira hoje",
+    "description": "Pill on a subkey row that expires later today."
+  },
+  "subkeys_key_expiry_title": {
+    "message": "Alterar validade da chave",
+    "description": "Title of the page that changes when your whole key expires."
+  },
+  "subkeys_key_expiry_toast": {
+    "message": "Validade da chave alterada",
+    "description": "Toast after the key's expiry date was changed."
+  },
+  "subkeys_key_expiry_now": {
+    "message": "Expira atualmente em $date$.",
+    "description": "Line at the top of the Change key expiry page. $date$ is a localised long date."
+  },
+  "subkeys_key_expiry_now_expired": {
+    "message": "Expirou em $date$. Escolha uma nova data para voltar a usá-la.",
+    "description": "Line at the top of the Change key expiry page when the key has already expired. $date$ is a localised long date."
+  },
+  "subkeys_key_expiry_now_never": {
+    "message": "Atualmente nunca expira.",
+    "description": "Line at the top of the Change key expiry page when the key has no expiry date."
+  },
+  "subkeys_key_expiry_with_subkeys": {
+    "message": "Mover as subchaves também",
+    "description": "Switch on the Change key expiry page: give the subkeys the same new date."
+  },
+  "subkeys_key_expiry_with_subkeys_hint": {
+    "message": "Subchaves que expiram junto com a chave recebem a mesma data. As que expiraram antes por conta própria continuam expiradas.",
+    "description": "Hint under the switch that also moves subkeys to the key's new expiry date."
+  },
+  "subkeys_extend_key": {
+    "message": "Estender chave",
+    "description": "Button inside the expired / expiring-soon warning on your own key: opens the page to change the key's expiry."
+  },
+  "subkeys_share_title": {
+    "message": "Envie sua chave atualizada",
+    "description": "Title of the reminder shown on your own key after you changed it, until you copy or download its public key."
+  },
+  "subkeys_share_body": {
+    "message": "Você alterou esta chave. Quem tem a cópia antiga só verá a mudança quando você enviar esta.",
+    "description": "Body of the reminder to send people your updated public key."
+  },
+  "subkeys_share_dismiss": {
+    "message": "Já compartilhei",
+    "description": "Button that hides the share-your-update reminder without copying or downloading the key."
+  },
+  "subkeys_share_pill": {
+    "message": "Compartilhar atualização",
+    "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_expires_after": {
+    "message": "Depois de",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
+  "subkeys_expires_5y": {
+    "message": "5 anos",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_purpose_label": {
+    "message": "Usada para",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "Criptografia",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_sign": {
+    "message": "Assinatura",
+    "description": "Subkey purpose option: signing messages."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "Rápida e compacta. Funciona com GnuPG 2.1 ou posterior, OpenPGP.js e a maioria dos apps atuais.",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
+  },
+  "subkeys_retire_sign_label": {
+    "message": "Aposentar a subchave de assinatura atual",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "Marca $algorithm$ …$id$ como substituída. As assinaturas que ela já fez continuam válidas.",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_last_signing_title": {
+    "message": "Esta é sua única subchave de assinatura",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_body": {
+    "message": "Depois de revogá-la, você não poderá assinar com esta chave. Adicione primeiro uma nova subchave de assinatura ou substitua esta.",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_replace_hint_encrypt": {
+    "message": "Ela é marcada como substituída. Você ainda pode descriptografar mensagens enviadas a ela.",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "Ela é marcada como substituída. As assinaturas que ela já fez continuam válidas.",
+    "description": "Note under the signing subkey being replaced."
+  },
+  "subkeys_expires_change": {
+    "message": "Alterar",
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "Pós-quântica. A criptografia recomendada para uma chave pós-quântica.",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_mldsa": {
+    "message": "Pós-quântica. As assinaturas têm cerca de 3 KB.",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "Clássico e menor, mas não pós-quântico.",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_menu_delete": {
+    "message": "Excluir…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
+  },
+  "subkeys_delete_title": {
+    "message": "Excluir subchaves",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_action": {
+    "message": "Excluir",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "Subchaves excluídas",
+    "description": "Toast after revoked or expired subkeys were removed."
+  },
+  "subkeys_delete_pick_label": {
+    "message": "Subchaves revogadas e expiradas",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "Selecionar tudo",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "Desmarcar tudo",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "Excluir $algorithm$ …$id$",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "Não dá para desfazer",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "As chaves secretas delas são apagadas, então mensagens antigas enviadas a elas não poderão mais ser descriptografadas. Assinaturas feitas por elas não poderão ser verificadas com sua chave depois que você a compartilhar.",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_share_first": {
+    "message": "Compartilhe primeiro sua chave pública atualizada, para que as pessoas saibam que essas subchaves foram revogadas.",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
+  }
+}

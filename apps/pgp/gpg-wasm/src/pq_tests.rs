@@ -1,4 +1,5 @@
-//! Post-quantum ("pq") generation and the PQ-preferring recipient selection
+//! Default generation (P-384 plus an ML-KEM-768 subkey) and the
+//! PQ-preferring recipient selection
 //! in `encrypt_impl`.
 
 use super::*;
@@ -19,7 +20,7 @@ const DAY: Duration = Duration::from_secs(86_400);
 const MLKEM768_EK_LEN: usize = 1184;
 
 fn pq_cert() -> openpgp::Cert {
-    build_cert_from_options(r#"{"name":"PQ User","email":"pq@example.com","type":"pq"}"#)
+    build_test_cert(r#"{"name":"PQ User","email":"pq@example.com","type":"pq"}"#)
         .unwrap()
         .0
 }
@@ -170,58 +171,94 @@ fn is_post_quantum_covers_exactly_the_composite_kems() {
 }
 
 #[test]
-fn pq_generation_is_v4_eddsa_with_mlkem_encryption_subkeys() {
-    let cert = pq_cert();
-    assert_eq!(cert.primary_key().key().version(), 4);
-    assert_eq!(cert.primary_key().key().pk_algo(), PublicKeyAlgorithm::EdDSA);
+fn default_generation_is_v4_p384_with_one_mlkem_subkey() {
+    // "pq" is the retired ML-KEM-only option; it now builds the default too.
+    for opts in [r#"{"name":"D"}"#, r#"{"name":"E","type":"ecc"}"#, r#"{"name":"P","type":"pq"}"#] {
+        let (cert, _) = build_test_cert(opts).unwrap();
+        let vc = cert.with_policy(policy(), None).expect("default cert passes policy()");
+        vc.alive().unwrap();
+        let primary = vc.primary_key().key();
+        assert_eq!(primary.version(), 4, "{opts}");
+        assert_eq!(primary.pk_algo(), PublicKeyAlgorithm::ECDSA, "{opts}");
+        assert_eq!(primary.mpis().bits(), Some(384), "{opts}");
 
-    let vc = cert.with_policy(policy(), None).expect("pq cert passes policy()");
-    vc.alive().unwrap();
+        let (mut sig, mut classical, mut pq) = (0, 0, 0);
+        for ka in vc.keys().subkeys() {
+            assert_eq!(ka.key().version(), 4);
+            assert_eq!(ka.key().creation_time(), primary.creation_time());
+            let flags = ka.key_flags().unwrap();
+            match ka.key().pk_algo() {
+                PublicKeyAlgorithm::ECDSA => {
+                    assert!(flags.for_signing() && !flags.for_storage_encryption());
+                    assert_eq!(ka.key().mpis().bits(), Some(384));
+                    sig += 1;
+                }
+                PublicKeyAlgorithm::ECDH => {
+                    assert_eq!(ka.key().mpis().bits(), Some(384));
+                    classical += 1;
+                }
+                PublicKeyAlgorithm::MLKEM768_X25519 => {
+                    assert!(flags.for_transport_encryption() && flags.for_storage_encryption());
+                    assert!(!flags.for_signing());
+                    pq += 1;
+                }
+                other => panic!("{opts}: unexpected subkey {other}"),
+            }
+        }
+        // One P-384 encryption subkey for GnuPG and OpenPGP.js senders;
+        // one ML-KEM subkey. Each carries transport and storage flags.
+        assert_eq!((sig, classical, pq), (1, 1, 1), "{opts}");
 
-    let mut enc = 0;
-    let mut sig = 0;
-    for ka in vc.keys().subkeys() {
-        assert_eq!(ka.key().version(), 4);
-        let flags = ka.key_flags().unwrap();
-        if flags.for_transport_encryption() || flags.for_storage_encryption() {
-            enc += 1;
-            assert_eq!(ka.key().pk_algo(), PublicKeyAlgorithm::MLKEM768_X25519);
-            assert!(!flags.for_signing());
-        }
-        if flags.for_signing() {
-            sig += 1;
-            assert!(!is_post_quantum(ka.key().pk_algo()));
-            assert_eq!(ka.key().pk_algo(), PublicKeyAlgorithm::EdDSA);
-        }
+        let info = extract_key_info(&cert, true);
+        assert!(info.usable_for_encryption);
+        assert!(info.usable_for_signing);
+        assert!(info.policy_error.is_none());
+        assert!(info.security_warning.is_none());
+        assert_eq!(info.algorithm, "ECDSA");
     }
-    // Separate transport and storage subkeys, as for "ecc".
-    assert_eq!(enc, 2);
-    assert_eq!(sig, 1);
-    assert!(vc.keys().for_transport_encryption().all(|k| is_post_quantum(k.key().pk_algo())));
-    assert!(vc.keys().for_storage_encryption().all(|k| is_post_quantum(k.key().pk_algo())));
-
-    let info = extract_key_info(&cert, true);
-    assert!(info.usable_for_encryption);
-    assert!(info.usable_for_signing);
-    assert!(info.policy_error.is_none());
-    assert!(info.security_warning.is_none());
-    assert_eq!(info.algorithm, "EdDSA");
 }
 
 #[test]
-fn ecc_and_rsa_generation_have_no_pq_subkeys() {
-    for opts in [
-        r#"{"name":"E","type":"ecc"}"#,
-        r#"{"name":"D"}"#,
-        r#"{"name":"R","type":"rsa"}"#,
-    ] {
-        let (cert, _) = build_cert_from_options(opts).unwrap();
-        assert!(
-            cert.keys().all(|k| !is_post_quantum(k.key().pk_algo())),
-            "{opts}"
-        );
-        assert!(!encryption_subkeys(&cert).is_empty(), "{opts}");
+fn only_rsa_generation_has_no_pq_subkey() {
+    let (cert, _) = build_test_cert(r#"{"name":"R","type":"rsa"}"#).unwrap();
+    assert!(cert.keys().all(|k| !is_post_quantum(k.key().pk_algo())));
+    assert!(!encryption_subkeys(&cert).is_empty());
+}
+
+#[test]
+fn default_key_with_expiry_expires_its_mlkem_subkey_too() {
+    let (cert, _) =
+        build_test_cert(r#"{"name":"X","expiresIn":86400}"#).unwrap();
+    let later = SystemTime::now() + 2 * DAY;
+    let vc = cert.with_policy(policy(), None).unwrap();
+    for ka in vc.keys().subkeys() {
+        assert!(ka.key_expiration_time().is_some(), "{}", ka.key().pk_algo());
     }
+    let vc_later = cert.with_policy(policy(), later).unwrap();
+    assert_eq!(vc_later.keys().alive().count(), 0);
+}
+
+/// GnuPG and OpenPGP.js skip the ML-KEM subkey and encrypt to P-384 alone.
+#[test]
+fn a_classical_only_sender_reaches_the_p384_subkey() {
+    use openpgp::serialize::stream::{Encryptor, LiteralWriter, Message};
+    let bob = pq_cert();
+    let vc = bob.with_policy(policy(), None).unwrap();
+    let classical: Vec<_> = vc
+        .keys()
+        .for_transport_encryption()
+        .filter(|k| !is_post_quantum(k.key().pk_algo()))
+        .collect();
+    assert_eq!(classical.len(), 1);
+    let mut ct = Vec::new();
+    let m = Message::new(&mut ct);
+    let m = Encryptor::for_recipients(m, classical).build().unwrap();
+    let mut w = LiteralWriter::new(m).build().unwrap();
+    std::io::Write::write_all(&mut w, b"from gpg").unwrap();
+    w.finalize().unwrap();
+    assert!(pkesks(&ct).iter().all(|(_, a)| *a == PublicKeyAlgorithm::ECDH));
+    let (_, pt) = open(&ct, &bob, None);
+    assert_eq!(pt, b"from gpg");
 }
 
 #[test]
@@ -238,7 +275,7 @@ fn pq_public_key_armors_reparses_and_has_an_mlkem768_ek() {
         .subkeys()
         .filter(|k| k.key().pk_algo() == PublicKeyAlgorithm::MLKEM768_X25519)
         .collect();
-    assert_eq!(pq.len(), 2);
+    assert_eq!(pq.len(), 1);
     for ka in pq {
         match ka.key().mpis() {
             mpi::PublicKey::MLKEM768_X25519 { ecdh, mlkem } => {
@@ -260,7 +297,7 @@ fn pq_public_key_armors_reparses_and_has_an_mlkem768_ek() {
     let rows = details["keys"].as_array().unwrap();
     let pq_rows: Vec<_> =
         rows.iter().filter(|r| r["algorithm"] == "ML-KEM-768+X25519").collect();
-    assert_eq!(pq_rows.len(), 2);
+    assert_eq!(pq_rows.len(), 1);
     for r in pq_rows {
         assert_eq!(r["canEncrypt"], true);
         assert_eq!(r["canSign"], false);
@@ -293,7 +330,7 @@ fn pq_generate_key_encrypt_decrypt_round_trip() {
 fn pq_generate_protected_unlock_and_decrypt() {
     let pw = b"correct horse".to_vec();
     let packed = generate_protected_with_password(
-        r#"{"name":"PQ","email":"pq@example.com","type":"pq"}"#,
+        &with_test_plan(r#"{"name":"PQ","email":"pq@example.com","type":"pq"}"#),
         pw.clone(),
         4096,
         3,
@@ -329,12 +366,13 @@ fn pq_cert_signs_and_encrypts_and_both_verify() {
 // ── PKESK selection ─────────────────────────────────────────────────
 
 #[test]
-fn pq_recipient_gets_one_mlkem_pkesk_per_pq_subkey() {
+fn default_recipient_gets_only_its_mlkem_pkesk() {
     let bob = pq_cert();
     let ct = encrypt_impl(b"x", &keys_json(&[&bob]), None, None).unwrap();
     let got = pkesks(&ct);
-    let subs = encryption_subkeys(&bob);
-    assert_eq!(subs.len(), 2);
+    let subs: Vec<_> =
+        encryption_subkeys(&bob).into_iter().filter(|(_, a)| is_post_quantum(*a)).collect();
+    assert_eq!(subs.len(), 1);
     assert_eq!(got.len(), subs.len());
     assert!(got.iter().all(|(_, a)| *a == PublicKeyAlgorithm::MLKEM768_X25519));
     for (fp, _) in &subs {
@@ -412,15 +450,15 @@ fn classical_and_pq_recipients_each_get_their_own_kind() {
     let bob = pq_cert();
     let ct = encrypt_impl(b"both", &keys_json(&[&alice, &bob]), Some(&alice), None).unwrap();
     let got = pkesks(&ct);
-    assert_eq!(got.len(), 3);
+    assert_eq!(got.len(), 2);
 
     let alice_fp = classical_encryption_fp(&alice);
     assert_eq!(addressed_to(&got, &alice_fp), 1);
     let alice_algo = got.iter().find(|(h, _)| h.aliases(&KeyHandle::from(alice_fp.clone()))).unwrap().1;
     assert!(!is_post_quantum(alice_algo));
     for (fp, algo) in encryption_subkeys(&bob) {
-        assert_eq!(algo, PublicKeyAlgorithm::MLKEM768_X25519);
-        assert_eq!(addressed_to(&got, &fp), 1);
+        let expected = usize::from(algo == PublicKeyAlgorithm::MLKEM768_X25519);
+        assert_eq!(addressed_to(&got, &fp), expected, "{algo}");
     }
 
     let (sig, pt) = open(&ct, &alice, Some(&alice));

@@ -59,6 +59,28 @@ describe("resolveSelfKey", () => {
 });
 
 describe("buildEncryptRecipients", () => {
+  it("never encrypts to a revoked own key, even the default", () => {
+    const result = buildEncryptRecipients({
+      recipients: [RECIPIENT],
+      encryptToSelf: true,
+      ownKeys: [{ ...OWN_A, revoked: true }, OWN_B],
+      defaultKeyId: OWN_A.keyId,
+    });
+    expect(result.recipientPublicKeys).toEqual([
+      RECIPIENT.armored,
+      OWN_B.publicKeyArmored,
+    ]);
+    expect(result.selfKeyId).toBe(OWN_B.keyId);
+
+    const only = buildEncryptRecipients({
+      recipients: [RECIPIENT],
+      encryptToSelf: true,
+      ownKeys: [{ ...OWN_A, revoked: true }],
+    });
+    expect(only.recipientPublicKeys).toEqual([RECIPIENT.armored]);
+    expect(only.selfExcluded).toBe(true);
+  });
+
   it("adds the first own key when encrypt-to-self is enabled", () => {
     const result = buildEncryptRecipients({
       recipients: [RECIPIENT],
@@ -682,6 +704,14 @@ describe("resolveSelectedRecipients", () => {
       [own],
     );
     expect(resolved).toBe(own);
+  });
+
+  it("drops a revoked own key, and doesn't hand its id to a contact", () => {
+    const revoked = { ...ownKeyWithSameFingerprint, revoked: true };
+    // `contact` claims the same id: it must not stand in for your key.
+    expect(
+      resolveSelectedRecipients([head.keyId], [contact], [revoked]),
+    ).toEqual([]);
   });
 
   it("drops an id that matches nothing", () => {

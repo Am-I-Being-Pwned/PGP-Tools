@@ -307,5 +307,6 @@
   },
   "keys_check_revocation_needs_review": {
     "message": "密钥服务器上 $name$ 的密钥有新的名字或地址。请在保存前检查。"
-  }
+  },
+  "keys_banner_expired_own_extend": { "message": "延长有效期即可继续使用。" }
 }

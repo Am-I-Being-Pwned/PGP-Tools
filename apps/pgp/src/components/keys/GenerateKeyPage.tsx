@@ -14,8 +14,10 @@ import type { CrxSigningKeyBlob } from "~/lib/crx/types";
 import { t } from "~/lib/i18n";
 import { formatDate } from "~/lib/i18n/format";
 import {
+  DAY_MS,
   DEFAULT_EXPIRY,
   expiryToSeconds,
+  keyEndFor,
   type ExpiryOption,
 } from "~/lib/keys/expiry";
 import { generateAndProtect } from "~/lib/protection/protect-flow";
@@ -29,12 +31,11 @@ import {
   type KeyAlgorithm,
 } from "./KeyIdentityFields";
 import { ProtectionMethodPicker } from "./ProtectionMethodPicker";
+import { defaultPlan, missingPurpose, planToOptions } from "./subkey-plan";
 import { useProtectionChoice } from "./useProtectionChoice";
 
 type Step = "identity" | "expiry" | "protection" | "generating";
 type KeyType = "pgp" | "crx";
-
-const DAY_MS = 86_400_000;
 
 interface GenerateKeyPageProps {
   onClose: () => void;
@@ -74,6 +75,7 @@ export function GenerateKeyPage({
   const setError = generation.setError;
 
   const [keyAlgorithm, setKeyAlgorithm] = useState<KeyAlgorithm>("ecc");
+  const [subkeys, setSubkeys] = useState(() => defaultPlan("ecc"));
   const [expiryOption, setExpiryOption] =
     useState<ExpiryOption>(DEFAULT_EXPIRY);
   const [customExpiry, setCustomExpiry] = useState<Date | undefined>();
@@ -175,6 +177,9 @@ export function GenerateKeyPage({
           ...identityUserId(identity),
           type: keyAlgorithm,
           expiresIn: expiresIn || undefined,
+          subkeys: planToOptions(subkeys, {
+            keyEnd: keyEndFor(expiryOption, customExpiry),
+          }),
         },
         choice.toInput({ cache: cacheKey }),
       );
@@ -255,7 +260,9 @@ export function GenerateKeyPage({
                   expiry={expiryOption}
                   onExpiryChange={setExpiryOption}
                   allowCustomExpiry
-                  offerPostQuantum
+                  customExpiry={customExpiry}
+                  subkeys={subkeys}
+                  onSubkeysChange={setSubkeys}
                 />
               )}
             </div>
@@ -266,7 +273,11 @@ export function GenerateKeyPage({
                   {error}
                 </p>
               )}
-              <Button className="w-full" onClick={handleNext}>
+              <Button
+                className="w-full"
+                disabled={keyType !== "crx" && missingPurpose(subkeys) !== null}
+                onClick={handleNext}
+              >
                 {t("keygen_next")}
               </Button>
             </div>

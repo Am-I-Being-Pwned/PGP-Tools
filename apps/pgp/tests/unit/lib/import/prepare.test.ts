@@ -186,6 +186,77 @@ describe("classifyCert: a contact we already hold", () => {
   });
 });
 
+describe("classifyCert: an older private copy of your own key", () => {
+  const SUB = "B".repeat(40);
+  const NEW_SUB = "C".repeat(40);
+  const own = (armored = "ARMOR-A") => [storedKey({ armored })];
+  /** Stored armor parses to `stored`; the incoming copy to `incoming`. */
+  function detailsFor(stored: KeyDetails, incoming: KeyDetails) {
+    vi.mocked(parseKeyDetails).mockImplementation((armored) =>
+      Promise.resolve(armored === "ARMOR-A" ? stored : incoming),
+    );
+  }
+  const withStatus = (d: KeyDetails, fpr: string, status: "revoked") => ({
+    ...d,
+    keys: d.keys.map((k) => (k.fingerprint === fpr ? { ...k, status } : k)),
+  });
+
+  it("is refused when it lacks a subkey added here", async () => {
+    detailsFor(details([FP, SUB, NEW_SUB]), details([FP, SUB]));
+    const result = await classifyCert(
+      info({ isPrivate: true }),
+      "ARMOR-OLD",
+      own(),
+    );
+    expect(result.status).toBe("rejected");
+    expect(result.rejection).toMatch(/older copy of your key/);
+  });
+
+  it("is refused when it would un-revoke a subkey", async () => {
+    detailsFor(
+      withStatus(details([FP, SUB]), SUB, "revoked"),
+      details([FP, SUB]),
+    );
+    const result = await classifyCert(
+      info({ isPrivate: true }),
+      "ARMOR-OLD",
+      own(),
+    );
+    expect(result.status).toBe("rejected");
+  });
+
+  it("is refused when it would un-revoke the key", async () => {
+    vi.mocked(parseKeys).mockResolvedValue([
+      { keyInfo: revokedInfo(), armored: "ARMOR-A" },
+    ]);
+    detailsFor(details([FP, SUB]), details([FP, SUB]));
+    const result = await classifyCert(
+      info({ isPrivate: true }),
+      "ARMOR-OLD",
+      own(),
+    );
+    expect(result.status).toBe("rejected");
+  });
+
+  it("is offered as an update when it has everything and more", async () => {
+    detailsFor(details([FP, SUB]), details([FP, SUB, NEW_SUB]));
+    const result = await classifyCert(
+      info({ isPrivate: true }),
+      "ARMOR-NEWER",
+      own(),
+    );
+    expect(result.status).toBe("update");
+    expect(result.changes).toContain("1 new subkey");
+  });
+
+  it("leaves a contact's older public copy to the merge", async () => {
+    parsesAs(info(), info());
+    detailsFor(details([FP, SUB, NEW_SUB]), details([FP, SUB]));
+    const result = await classifyCert(info(), "ARMOR-OLD", own());
+    expect(result.status).not.toBe("rejected");
+  });
+});
+
 describe("prepareImport: a bare revocation certificate", () => {
   it("revokes the stored contact it names", async () => {
     vi.mocked(revocationIssuers).mockResolvedValue([FP.slice(-16)]);
@@ -211,6 +282,58 @@ describe("prepareImport: a bare revocation certificate", () => {
       publicArmored: "MERGED",
     });
     expect(prepared.keys[0].changes).toContain("Revoked by its owner");
+  });
+
+  /** The bare revocation fails to parse as a key; merges come back revoked. */
+  function revocationParses() {
+    vi.mocked(revocationIssuers).mockResolvedValue([FP.slice(-16)]);
+    parsesAs(info(), revokedInfo());
+    vi.mocked(parseKeys).mockImplementation((armored) =>
+      armored === "REVOCATION"
+        ? Promise.reject(new Error("Unrecognized token Signature Packet"))
+        : Promise.resolve([
+            armored === "MERGED"
+              ? { keyInfo: revokedInfo(), armored: "MERGED" }
+              : { keyInfo: info(), armored },
+          ]),
+    );
+  }
+
+  it("revokes your own key, flagged so it never becomes a contact", async () => {
+    revocationParses();
+    const prepared = await prepareImport("REVOCATION", {
+      own: [storedKey()],
+      contacts: [],
+    });
+    expect(prepared.keys[0]).toMatchObject({
+      status: "update",
+      revokesOwnKey: true,
+      publicArmored: "MERGED",
+    });
+    expect(prepared.keys[0].changes[0]).toMatch(/revokes your key/);
+  });
+
+  it("picks your key over a contact holding the same id", async () => {
+    revocationParses();
+    const prepared = await prepareImport("REVOCATION", {
+      own: [storedKey({ armored: "ARMOR-OWN" })],
+      contacts: [storedKey({ armored: "ARMOR-CONTACT" })],
+    });
+    expect(prepared.keys[0].revokesOwnKey).toBe(true);
+    expect(mergePublicKey).toHaveBeenCalledWith("ARMOR-OWN", "REVOCATION");
+    expect(mergePublicKey).not.toHaveBeenCalledWith(
+      "ARMOR-CONTACT",
+      "REVOCATION",
+    );
+  });
+
+  it("leaves a contact's revocation a contact update", async () => {
+    revocationParses();
+    const prepared = await prepareImport("REVOCATION", {
+      own: [],
+      contacts: [storedKey()],
+    });
+    expect(prepared.keys[0].revokesOwnKey).toBeUndefined();
   });
 
   it("says it names a key you don't have, rather than 'not a key'", async () => {

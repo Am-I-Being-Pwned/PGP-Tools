@@ -595,5 +595,8 @@
   },
   "keys_check_revocation_needs_review": {
     "message": "La chiave di $name$ sul server delle chiavi ha nuovi nomi o indirizzi. Controllali prima che vengano salvati."
+  },
+  "keys_banner_expired_own_extend": {
+    "message": "Estendila per continuare a usarla."
   }
 }

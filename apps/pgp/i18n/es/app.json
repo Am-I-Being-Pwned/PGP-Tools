@@ -129,7 +129,7 @@
     "message": "Elija un perfil de seguridad"
   },
   "app_onboarding_preset_body": {
-    "message": "¿Cuánto cuidado debe tener PGP Tools con sus claves? Cada opción muestra exactamente qué ajustes aplica, y podrá cambiar cualquiera de ellos más tarde en Configuración."
+    "message": "¿Con cuánto cuidado debe tratar PGP Tools tus claves? Elige una para ver exactamente qué ajusta. Puedes cambiar cualquier cosa más tarde en Ajustes."
   },
   "app_onboarding_unlock_with_vault": {
     "message": "Desbloquear las claves con la bóveda"
@@ -217,6 +217,9 @@
   },
   "app_error_key_revoked": {
     "message": "Una de las claves implicadas en esta operación ha sido revocada por su propietario. Consiga su clave de reemplazo e impórtela."
+  },
+  "app_error_key_unsupported": {
+    "message": "La clave de un destinatario solo tiene claves de cifrado que esta aplicación no puede usar, como RSA de más de 4096 bits. Pida al propietario una subclave de cifrado Curve25519 o RSA-4096 e impórtela."
   },
   "app_error_corrupted": {
     "message": "Los datos están dañados o incompletos. Consiga una copia nueva y completa e inténtelo de nuevo."
@@ -325,5 +328,8 @@
   },
   "app_error_detached_needs_file": {
     "message": "Esta es una firma independiente, que cubre un archivo aparte. Para comprobarla, añada el archivo y su firma juntos."
+  },
+  "app_error_key_changed": {
+    "message": "Esta clave cambió mientras se editaba. No se guardó nada; inténtelo de nuevo."
   }
 }

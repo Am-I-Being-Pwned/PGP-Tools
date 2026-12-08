@@ -1,3 +1,4 @@
+import { shortKeyId } from "~/lib/keys/key-id";
 import { t, tn } from "./i18n";
 import { formatDate } from "./i18n/format";
 
@@ -49,7 +50,7 @@ export function detectImportOverwrite(
   }
 
   return {
-    userId: match.userIds[0] ?? match.keyId.slice(-16),
+    userId: match.userIds[0] ?? shortKeyId(match.keyId),
     addedAt: match.addedAt ?? match.createdAt ?? null,
     changes,
   };

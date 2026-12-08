@@ -34,7 +34,11 @@ interface KeySessionOptions {
    *  same ceremony. */
   masterReseal: {
     master: MasterPasskey;
-    replaceProtection: (keyId: string, parts: SealedParts) => Promise<void>;
+    replaceProtection: (
+      keyId: string,
+      expectedCiphertext: string,
+      parts: SealedParts,
+    ) => Promise<void>;
   } | null;
 }
 
@@ -90,6 +94,15 @@ export interface KeySessionStore {
   unlockMany: (
     entries: UnlockEntry[] | (() => Promise<UnlockEntry[]>),
   ) => Promise<number>;
+  /**
+   * For an edit that will reopen an unlocked key from its new blob: the
+   * generation is captured NOW, when the edit starts, so a lock during the
+   * edit (Argon2, WebAuthn) drops the new handle instead of reopening the
+   * key behind the lock screen. Resolves like `unlock`, but never rejects:
+   * the edit is saved by then. Whenever the new handle doesn't go live,
+   * the pre-edit one (the old cert) is dropped too.
+   */
+  adopter: (keyId: string) => (open: () => Promise<number>) => Promise<boolean>;
   lock: (keyId: string) => void;
   lockAll: () => void;
   getHandle: (keyId: string) => number | null;
@@ -164,8 +177,8 @@ export function createKeySessionStore(
     keyId: string,
     kind: StoredKeyKind,
     open: () => Promise<number>,
+    startedAt = generation,
   ): Promise<boolean> => {
-    const startedAt = generation;
     const handle = await open();
 
     // INVARIANT 1.
@@ -214,7 +227,44 @@ export function createKeySessionStore(
   };
 
   return {
-    unlock,
+    // Hides `startedAt`: only `adopter` may backdate an unlock.
+    unlock: (keyId, kind, open) => unlock(keyId, kind, open),
+    adopter: (keyId) => {
+      const startedAt = generation;
+      const before = handles.get(keyId);
+      // The pre-edit handle holds the old cert: if the new one doesn't go
+      // live, this one mustn't stay either. No generation bump, so other
+      // keys' unlocks in flight are left alone.
+      const dropStale = () => {
+        if (before === undefined || handles.get(keyId) !== before) return;
+        handles.delete(keyId);
+        void deps.dropHandle(before);
+        publish();
+      };
+      return async (open) => {
+        let handle: number;
+        try {
+          handle = await open();
+        } catch {
+          dropStale();
+          return false;
+        }
+        try {
+          const live = await unlock(
+            keyId,
+            "pgp",
+            () => Promise.resolve(handle),
+            startedAt,
+          );
+          if (!live) dropStale();
+          return live;
+        } catch {
+          // Only the last-used write after the swap can throw here: the
+          // new handle is already live.
+          return handles.get(keyId)?.handle === handle;
+        }
+      };
+    },
     unlockMany,
     lock,
     lockAll,
@@ -390,6 +440,7 @@ export function useKeySession(opts: KeySessionOptions) {
               ? async (handle) =>
                   reseal.replaceProtection(
                     blob.keyId,
+                    blob.encryptedPrivateKey,
                     await resealUnderMaster(
                       blob,
                       handle,
@@ -450,6 +501,17 @@ export function useKeySession(opts: KeySessionOptions) {
     [unlockedKeyIds],
   );
 
+  // Call when the edit starts, not when it ends: see `adopter`.
+  const adoptAfterEdit = useCallback(
+    (keyId: string): ((open: () => Promise<number>) => Promise<void>) => {
+      const adopt = store.adopter(keyId);
+      return async (open) => {
+        await adopt(open);
+      };
+    },
+    [store],
+  );
+
   // An already-open handle still goes through the funnel for INVARIANT 2.
   const cacheKeyHandle = useCallback(
     async (keyId: string, handle: number, kind: StoredKeyKind = "pgp") => {
@@ -471,6 +533,7 @@ export function useKeySession(opts: KeySessionOptions) {
       isUnlocked,
       unlockedKeyIds,
       cacheKeyHandle,
+      adoptAfterEdit,
     }),
     [
       unlockWithPassword,
@@ -484,6 +547,7 @@ export function useKeySession(opts: KeySessionOptions) {
       isUnlocked,
       unlockedKeyIds,
       cacheKeyHandle,
+      adoptAfterEdit,
     ],
   );
 }

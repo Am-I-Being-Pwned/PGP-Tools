@@ -13,6 +13,8 @@ import { expect, type BrowserContext, type Page } from "@playwright/test";
 export async function onboardWithPassword(
   panel: Page,
   password: string,
+  /** Pick this algorithm under Advanced options; default ECC. */
+  algorithm?: "RSA" | "Post-quantum",
 ): Promise<void> {
   // Storage step (default: local).
   await panel.getByRole("button", { name: "Next" }).click();
@@ -26,6 +28,10 @@ export async function onboardWithPassword(
   // Identity step: fill name/email, generate an ECC key (fast).
   await panel.getByPlaceholder("Your full name").fill("E2E Test");
   await panel.getByPlaceholder("you@example.com").fill("e2e@test.local");
+  if (algorithm) {
+    await panel.getByRole("button", { name: "Advanced options" }).click();
+    await panel.getByRole("radio", { name: algorithm }).click();
+  }
   await panel.getByRole("button", { name: "Create my PGP key" }).click();
 
   // Preset step: keep the defaults so specs see the stock preferences.

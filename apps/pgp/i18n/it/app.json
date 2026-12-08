@@ -129,7 +129,7 @@
     "message": "Scegli un profilo di sicurezza"
   },
   "app_onboarding_preset_body": {
-    "message": "Quanto deve essere prudente PGP Tools con le tue chiavi? Ogni opzione mostra esattamente cosa imposta, e potrai cambiare tutto in seguito nelle Impostazioni."
+    "message": "Quanto deve essere prudente PGP Tools con le tue chiavi? Scegline una per vedere esattamente cosa imposta. Puoi cambiare tutto in seguito nelle Impostazioni."
   },
   "app_onboarding_unlock_with_vault": {
     "message": "Sblocca le chiavi insieme alla cassaforte"
@@ -217,6 +217,9 @@
   },
   "app_error_key_revoked": {
     "message": "Una chiave coinvolta in questa operazione è stata revocata dal proprietario. Procurati la chiave sostitutiva, poi importala."
+  },
+  "app_error_key_unsupported": {
+    "message": "La chiave di un destinatario ha solo chiavi di cifratura che questa app non può usare, come RSA oltre 4096 bit. Chiedi al proprietario una sottochiave di cifratura Curve25519 o RSA-4096, poi importala."
   },
   "app_error_corrupted": {
     "message": "I dati sono danneggiati o troncati. Procurati una copia nuova e completa e riprova."
@@ -325,5 +328,8 @@
   },
   "app_error_detached_needs_file": {
     "message": "Questa è una firma separata, che copre un file a parte. Per verificarla, aggiungi insieme il file e la sua firma."
+  },
+  "app_error_key_changed": {
+    "message": "Questa chiave è cambiata durante la modifica. Non è stato salvato nulla; riprova."
   }
 }

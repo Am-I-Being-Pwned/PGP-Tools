@@ -1,0 +1,178 @@
+{
+  "keyedit_identities_label": {
+    "message": "名前とメール",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_primary_badge": {
+    "message": "メイン",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "$name$ の操作",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID)."
+  },
+  "keyedit_menu_primary": {
+    "message": "メインにする",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "削除…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_add_uid_row": {
+    "message": "名前またはメールを追加",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "名前またはメールを追加",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_action": {
+    "message": "追加",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "名前とメールを追加しました",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "メインにする",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "アプリはこの名前とメールを最初に表示します。",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "更新した公開鍵を相手が受け取ると表示されます。",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "メインにする",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "メインにする",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "メインの名前とメールを変更しました",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "更新した公開鍵を相手が受け取ると、アプリはこの名前とメールを最初に表示します。",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "名前またはメールを削除",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "削除",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "名前とメールを削除しました",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "使用終了としてマークされ、更新した公開鍵を受け取った相手にはそれが表示されます。後から再追加することはできません。",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "この鍵を失効",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "完全に使用を終了します。どこにも送信されません。",
+    "description": "Hint under 'Revoke this key'. Must make clear revoking doesn't contact any server."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "鍵を失効",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "鍵を失効",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "このデバイスで鍵を失効しました",
+    "description": "Toast after the key was revoked locally."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "元に戻せません",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "更新した公開鍵を受け取った相手は、この鍵宛てに暗号化できなくなり、この鍵の新しい署名も信頼しなくなります。古いメッセージはここで引き続き復号できます。新しい鍵を作成した場合は「置き換え」を選んでください。",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_protection_row": {
+    "message": "保護を変更",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_now_password": {
+    "message": "パスワードで保護",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "パスキーで保護",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_title": {
+    "message": "保護を変更",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_toast": {
+    "message": "保護を変更しました",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "現在の鍵のパスワード",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "先に現在のパスキーで確認します。",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_new_label": {
+    "message": "保護方法",
+    "description": "Label above the choice of new protection."
+  },
+  "keyedit_protection_hint": {
+    "message": "変わるのはこのデバイス上のコピーだけです。どこにも送信されず、公開鍵も変わらないため、共有する必要はありません。",
+    "description": "Note at the bottom of the change protection page."
+  },
+  "keyedit_revoke_key_local_title": {
+    "message": "どこにも送信されません",
+    "description": "Title of the note on the revoke key page explaining revoking is local."
+  },
+  "keyedit_revoke_key_local_body": {
+    "message": "鍵はこのデバイス上でのみ失効します。更新した公開鍵を相手に送るか、自分で鍵サーバーにアップロードすると、相手に伝わります。共有するようリマインドが表示されます。",
+    "description": "Body of that note."
+  },
+  "keyedit_protection_confirm_label": {
+    "message": "本人確認",
+    "description": "Label above the card showing the key's current protection, where the user enters the current password."
+  },
+  "keyedit_protection_current_badge": {
+    "message": "現在",
+    "description": "Tag on the protection option the key uses now."
+  },
+  "keyedit_protection_action_to_passkey": {
+    "message": "パスキーに切り替え",
+    "description": "Confirm button when moving from a password to a passkey."
+  },
+  "keyedit_protection_action_new_passkey": {
+    "message": "新しいパスキーを使用",
+    "description": "Confirm button when replacing one passkey with another."
+  },
+  "keyedit_protection_action_to_password": {
+    "message": "パスワードに切り替え",
+    "description": "Confirm button when moving from a passkey to a password."
+  },
+  "keyedit_protection_action_new_password": {
+    "message": "パスワードを変更",
+    "description": "Confirm button when replacing a password with a new one."
+  }
+}

@@ -44,6 +44,7 @@ function withCertMeta(
   if (result.meta.revocationCertificate) {
     blob.revocationCertificate = result.meta.revocationCertificate;
   }
+  if (result.meta.keyInfo.revoked) blob.revoked = true;
   if (result.meta.keyInfo.securityWarning) {
     blob.securityWarning = result.meta.keyInfo.securityWarning;
   }

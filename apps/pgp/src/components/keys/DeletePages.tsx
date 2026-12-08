@@ -2,6 +2,7 @@ import { ConfirmPage } from "~/components/shared/ConfirmPage";
 import { useContacts, useCrxKeys, useVault } from "~/hooks";
 import { t, tn } from "~/lib/i18n";
 import { reviewed } from "~/lib/import/review";
+import { shortKeyId } from "~/lib/keys/key-id";
 import { toast } from "~/lib/toast";
 import { displayUserId, parseUserId } from "~/lib/utils/key-naming";
 import type { DeleteTarget } from "./keys-routes";
@@ -183,7 +184,7 @@ function DeleteSummary({ target }: { target: DeleteTarget }) {
     <>
       <p className="font-medium">{name}</p>
       <p className="text-muted-foreground mt-0.5 font-mono text-[10px]">
-        {keyId.slice(-16)}
+        {shortKeyId(keyId)}
       </p>
       <p className="mt-2">
         {isOwn ? t("keys_delete_key_body") : t("keys_remove_contact_body")}

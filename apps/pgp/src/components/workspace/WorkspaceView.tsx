@@ -154,14 +154,16 @@ export function WorkspaceView({
     myKeys,
   );
   const encryptEngine = selectionEngine(selectedRecipientKeys);
-  const signKeyChoices = myKeys.filter(isPgpRecord);
+  const signKeyChoices = myKeys.filter((k) => isPgpRecord(k) && !k.revoked);
   const signerInHeader =
     s.mode === "sign" && !v.showCrxSign && signKeyChoices.length > 0;
   const signBlockedReason =
     encryptEngine === "ssh"
       ? t("workspace_sign_blocked_age")
       : signKeyChoices.length === 0
-        ? t("workspace_sign_blocked_no_pgp_key")
+        ? myKeys.some((k) => isPgpRecord(k) && k.revoked)
+          ? t("workspace_sign_blocked_revoked")
+          : t("workspace_sign_blocked_no_pgp_key")
         : undefined;
   const signer =
     signKeyChoices.find((k) => k.keyId === ws.selectedKeyId) ??
@@ -176,7 +178,9 @@ export function WorkspaceView({
           recipients: selectedRecipientKeys.map(toSelectedRecipient),
           encryptToSelf,
           ownKeys: myKeys,
-          signingKeyId: alsoSign ? ws.selectedKeyId : null,
+          // The operation's own signer (`pgpSignerId`), never a revoked key.
+          signingKeyId:
+            alsoSign && !signBlockedReason ? (signer?.keyId ?? null) : null,
           defaultKeyId,
         }).selfExcluded
       : false;
@@ -452,7 +456,8 @@ export function WorkspaceView({
                     {t("common_sign")}
                     <Switch
                       size="sm"
-                      checked={alsoSign}
+                      // Off while it can't happen: the message goes unsigned.
+                      checked={alsoSign && signBlockedReason === undefined}
                       onCheckedChange={setAlsoSign}
                       disabled={signBlockedReason !== undefined}
                     />

@@ -34,6 +34,8 @@ import {
   isSecretKind,
   type IncomingKey,
 } from "~/lib/import/types";
+import { saveOwnRevocation } from "~/lib/keys/own-revocation";
+import { markKeyChanged } from "~/lib/keys/share-reminder";
 import { importAndProtect } from "~/lib/protection/protect-flow";
 import type { PublicContactKey } from "~/lib/storage/contacts";
 import type { ProtectedKeyBlob } from "~/lib/storage/keyring";
@@ -370,6 +372,16 @@ export function ImportKeyPage({
           group: { ...incoming.group, label: name },
         },
       ]);
+      return;
+    }
+    if (incoming.revokesOwnKey) {
+      void runImport(async () => {
+        await saveOwnRevocation(incoming.keyId, incoming.publicArmored);
+        // People only learn of it from the updated public key.
+        markKeyChanged(incoming.keyId);
+        toast.success(t("keyedit_revoke_key_toast"), { id: "own-revoked" });
+        finish([incoming.keyId]);
+      });
       return;
     }
     if (isPublicKind(incoming.kind)) {

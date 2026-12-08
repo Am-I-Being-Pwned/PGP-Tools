@@ -1,0 +1,358 @@
+{
+  "subkeys_actions_aria": {
+    "message": "उपकुंजी की कार्रवाइयां",
+    "description": "Accessible name of the ••• menu button on one of your own key's subkey rows."
+  },
+  "subkeys_menu_expiry": {
+    "message": "समाप्ति बदलें…",
+    "description": "Subkey row menu item: opens the page to pick a new expiry date for this subkey."
+  },
+  "subkeys_menu_replace": {
+    "message": "नई उपकुंजी से बदलें…",
+    "description": "Subkey row menu item: add a new subkey of the same kind and retire this one in the same step."
+  },
+  "subkeys_menu_revoke": {
+    "message": "निरस्त करें…",
+    "description": "Subkey row menu item (destructive): permanently mark this subkey as unusable."
+  },
+  "subkeys_add_row": {
+    "message": "उपकुंजी जोड़ें",
+    "description": "Button at the end of your own key's subkey list."
+  },
+  "subkeys_pq_offer_title": {
+    "message": "पोस्ट-क्वांटम एन्क्रिप्शन जोड़ें",
+    "description": "Title of the offer shown on your own key when it has no ML-KEM (post-quantum) encryption subkey."
+  },
+  "subkeys_pq_offer_body": {
+    "message": "आपकी मौजूदा उपकुंजी के साथ एक ML-KEM-768 उपकुंजी जोड़ता है। जो ऐप्स इसे सपोर्ट करते हैं वे इसका इस्तेमाल करते हैं; पुराने ऐप्स आपकी मौजूदा उपकुंजी का ही इस्तेमाल करते रहते हैं।",
+    "description": "Body of the post-quantum offer on your own key."
+  },
+  "subkeys_pq_offer_action": {
+    "message": "ML-KEM उपकुंजी जोड़ें",
+    "description": "Button in the post-quantum offer: opens the Add subkey page."
+  },
+  "subkeys_pq_offer_dismiss": {
+    "message": "अभी नहीं",
+    "description": "Button in the post-quantum offer: hides it for this key."
+  },
+  "subkeys_add_title": {
+    "message": "उपकुंजी जोड़ें",
+    "description": "Title of the page that adds a subkey to your own key."
+  },
+  "subkeys_expiry_title": {
+    "message": "उपकुंजी की समाप्ति बदलें",
+    "description": "Title of the page that changes when one subkey expires."
+  },
+  "subkeys_revoke_title": {
+    "message": "उपकुंजी निरस्त करें",
+    "description": "Title of the page that revokes one subkey."
+  },
+  "subkeys_add_action": {
+    "message": "उपकुंजी जोड़ें",
+    "description": "Primary button on the Add encryption subkey page."
+  },
+  "subkeys_expiry_action": {
+    "message": "समाप्ति सहेजें",
+    "description": "Primary button on the Change subkey expiry page."
+  },
+  "subkeys_revoke_action": {
+    "message": "उपकुंजी निरस्त करें",
+    "description": "Destructive button on the Revoke subkey page."
+  },
+  "subkeys_algorithm_label": {
+    "message": "एल्गोरिदम",
+    "description": "Label above the list of algorithms for a new encryption subkey."
+  },
+  "subkeys_recommended": {
+    "message": "अनुशंसित",
+    "description": "Tag on the recommended algorithm."
+  },
+  "subkeys_algo_hint_mlkem": {
+    "message": "पोस्ट-क्वांटम। जो ऐप्स इसे अभी सपोर्ट नहीं करते, वे आपकी दूसरी एन्क्रिप्शन उपकुंजी का इस्तेमाल करते हैं।",
+    "description": "Hint under the ML-KEM-768 + X25519 algorithm option."
+  },
+  "subkeys_algo_hint_p384": {
+    "message": "GnuPG 2.2 और नए वर्शन, OpenPGP.js और ज़्यादातर मौजूदा ऐप्स के साथ काम करती है।",
+    "description": "Hint under the ECC P-384 algorithm option."
+  },
+  "subkeys_algo_hint_rsa": {
+    "message": "सिर्फ़ पुराने सिस्टम के लिए। धीमी है और इसमें पोस्ट-क्वांटम सुरक्षा नहीं है।",
+    "description": "Hint under the RSA 4096 algorithm option."
+  },
+  "subkeys_expires_label": {
+    "message": "समाप्ति",
+    "description": "Label above the subkey expiry choice."
+  },
+  "subkeys_expires_on_date": {
+    "message": "किसी तारीख को",
+    "description": "Option: the subkey expires on a date picked from the calendar."
+  },
+  "subkeys_expires_never": {
+    "message": "कभी नहीं",
+    "description": "Option: the subkey never expires on its own."
+  },
+  "subkeys_expires_same_as_key": {
+    "message": "कुंजी के समान",
+    "description": "Button that sets the subkey's expiry to the primary key's expiry date."
+  },
+  "subkeys_expires_capped_hint": {
+    "message": "कुंजी के खुद समाप्त होने पर ($date$) उपकुंजी काम करना बंद कर देती है, इसलिए बाद की तारीखें नहीं चुनी जा सकतीं।",
+    "description": "Hint under the calendar. $date$ is the primary key's expiry, a localised long date."
+  },
+  "subkeys_expires_never_hint": {
+    "message": "कुंजी के खुद समाप्त होने पर, $date$ को, यह फिर भी बंद हो जाएगी। कुंजी की अवधि बढ़ाने से इसकी अवधि भी बढ़ जाती है।",
+    "description": "Hint when Never is chosen but the primary key expires. $date$ is a localised long date."
+  },
+  "subkeys_retire_label": {
+    "message": "मौजूदा एन्क्रिप्शन उपकुंजी को हटाएं",
+    "description": "Checkbox on the Add subkey page: revoke the existing encryption subkey as replaced."
+  },
+  "subkeys_retire_hint": {
+    "message": "$algorithm$ …$id$ को बदली गई के रूप में चिह्नित करता है। इसे भेजे गए पुराने संदेश आप अब भी डिक्रिप्ट कर सकते हैं।",
+    "description": "Hint under the retire checkbox. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_reason_label": {
+    "message": "कारण",
+    "description": "Label above the revocation reason choice."
+  },
+  "subkeys_reason_superseded": {
+    "message": "बदली गई",
+    "description": "Revocation reason: the subkey was replaced by a newer one."
+  },
+  "subkeys_reason_compromised": {
+    "message": "लीक हो गई",
+    "description": "Revocation reason: someone else may have the secret key."
+  },
+  "subkeys_reason_retired": {
+    "message": "इस्तेमाल में नहीं",
+    "description": "Revocation reason: the subkey is no longer used."
+  },
+  "subkeys_reason_hint_soft": {
+    "message": "आज से पहले इसके बनाए हस्ताक्षर मान्य रहते हैं।",
+    "description": "Hint for the Replaced and Not used revocation reasons."
+  },
+  "subkeys_reason_hint_compromised": {
+    "message": "इसके बनाए किसी भी हस्ताक्षर पर अब भरोसा नहीं किया जाता, क्योंकि हो सकता है उन्हें किसी और ने बनाया हो।",
+    "description": "Hint for the Compromised revocation reason."
+  },
+  "subkeys_last_encryption_title": {
+    "message": "यह आपकी एकमात्र एन्क्रिप्शन उपकुंजी है",
+    "description": "Warning title when revoking the key's last working encryption subkey."
+  },
+  "subkeys_last_encryption_body": {
+    "message": "इसे निरस्त करने के बाद कोई भी इस कुंजी के लिए एन्क्रिप्ट नहीं कर पाएगा। पहले नई एन्क्रिप्शन उपकुंजी जोड़ें, या इसके बजाय इसे बदलें।",
+    "description": "Warning body when revoking the key's last working encryption subkey."
+  },
+  "subkeys_replace_instead": {
+    "message": "इसके बजाय बदलें",
+    "description": "Link in the last-encryption-subkey warning: switches to adding a new subkey that retires this one."
+  },
+  "subkeys_revoke_permanent": {
+    "message": "निरस्त करना स्थायी है। जिनके पास पहले से आपकी कुंजी है, वे अपडेट की गई कॉपी मिलने तक इस उपकुंजी के लिए एन्क्रिप्ट करते रहेंगे। इसे भेजे गए संदेश आप अब भी डिक्रिप्ट कर सकते हैं।",
+    "description": "Note on the Revoke subkey page."
+  },
+  "subkeys_password_label": {
+    "message": "कुंजी का पासवर्ड",
+    "description": "Label above the password field that confirms a subkey change on a password-protected key."
+  },
+  "subkeys_passkey_hint": {
+    "message": "आप अपनी पासकी से पुष्टि करेंगे।",
+    "description": "Shown on a subkey change for a passkey-protected key, above the confirm button."
+  },
+  "subkeys_added_toast": {
+    "message": "उपकुंजी जोड़ी गई",
+    "description": "Toast after a subkey was added."
+  },
+  "subkeys_expiry_toast": {
+    "message": "उपकुंजी की समाप्ति बदली गई",
+    "description": "Toast after a subkey's expiry was changed."
+  },
+  "subkeys_revoked_toast": {
+    "message": "उपकुंजी निरस्त की गई",
+    "description": "Toast after a subkey was revoked."
+  },
+  "subkeys_expires_in_days_one": {
+    "message": "$count$ दिन में समाप्त होगी",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
+  },
+  "subkeys_expires_in_days_other": {
+    "message": "$count$ दिनों में समाप्त होगी",
+    "description": "Pill on a subkey row that expires soon. $count$ is a number of days."
+  },
+  "subkeys_replace_title": {
+    "message": "उपकुंजी बदलें",
+    "description": "Title of the page that adds a new subkey and retires the chosen one in the same step."
+  },
+  "subkeys_replace_action": {
+    "message": "उपकुंजी बदलें",
+    "description": "Primary button on the Replace encryption subkey page."
+  },
+  "subkeys_replacing_label": {
+    "message": "इसे बदला जा रहा है",
+    "description": "Label above the subkey being replaced, on the Replace encryption subkey page."
+  },
+  "subkeys_replaced_toast": {
+    "message": "उपकुंजी बदली गई",
+    "description": "Toast after a subkey was replaced by a new one."
+  },
+  "subkeys_expires_today": {
+    "message": "आज समाप्त होगी",
+    "description": "Pill on a subkey row that expires later today."
+  },
+  "subkeys_key_expiry_title": {
+    "message": "कुंजी की समाप्ति बदलें",
+    "description": "Title of the page that changes when your whole key expires."
+  },
+  "subkeys_key_expiry_toast": {
+    "message": "कुंजी की समाप्ति बदली गई",
+    "description": "Toast after the key's expiry date was changed."
+  },
+  "subkeys_key_expiry_now": {
+    "message": "अभी $date$ को समाप्त होगी।",
+    "description": "Line at the top of the Change key expiry page. $date$ is a localised long date."
+  },
+  "subkeys_key_expiry_now_expired": {
+    "message": "$date$ को समाप्त हो गई। इसे फिर से इस्तेमाल करने के लिए नई तारीख चुनें।",
+    "description": "Line at the top of the Change key expiry page when the key has already expired. $date$ is a localised long date."
+  },
+  "subkeys_key_expiry_now_never": {
+    "message": "अभी कभी समाप्त नहीं होती।",
+    "description": "Line at the top of the Change key expiry page when the key has no expiry date."
+  },
+  "subkeys_key_expiry_with_subkeys": {
+    "message": "उपकुंजियों को भी बढ़ाएं",
+    "description": "Switch on the Change key expiry page: give the subkeys the same new date."
+  },
+  "subkeys_key_expiry_with_subkeys_hint": {
+    "message": "जो उपकुंजियाँ कुंजी के साथ समाप्त होती हैं उन्हें वही तारीख मिलेगी। जो पहले खुद समाप्त हो चुकी हैं वे समाप्त ही रहेंगी।",
+    "description": "Hint under the switch that also moves subkeys to the key's new expiry date."
+  },
+  "subkeys_extend_key": {
+    "message": "कुंजी बढ़ाएं",
+    "description": "Button inside the expired / expiring-soon warning on your own key: opens the page to change the key's expiry."
+  },
+  "subkeys_share_title": {
+    "message": "अपनी अपडेट की गई कुंजी भेजें",
+    "description": "Title of the reminder shown on your own key after you changed it, until you copy or download its public key."
+  },
+  "subkeys_share_body": {
+    "message": "आपने यह कुंजी बदली है। जिनके पास पुरानी कॉपी है वे यह बदलाव तब तक नहीं देखेंगे जब तक आप उन्हें यह नहीं भेजते।",
+    "description": "Body of the reminder to send people your updated public key."
+  },
+  "subkeys_share_dismiss": {
+    "message": "पहले ही साझा की",
+    "description": "Button that hides the share-your-update reminder without copying or downloading the key."
+  },
+  "subkeys_share_pill": {
+    "message": "अपडेट साझा करें",
+    "description": "Small tag on your key in the key list: it was changed and the new public key hasn't been copied or downloaded yet."
+  },
+  "subkeys_expires_after": {
+    "message": "इसके बाद",
+    "description": "Expiry mode option: the subkey or key expires after a span (1 year, 2 years, …) from today."
+  },
+  "subkeys_expires_5y": {
+    "message": "5 साल",
+    "description": "Expiry span choice: five years from today."
+  },
+  "subkeys_purpose_label": {
+    "message": "उपयोग",
+    "description": "Label above the choice of what a new subkey is for (encryption or signing)."
+  },
+  "subkeys_purpose_encrypt": {
+    "message": "एन्क्रिप्शन",
+    "description": "Subkey purpose option: receiving encrypted messages."
+  },
+  "subkeys_purpose_sign": {
+    "message": "हस्ताक्षर",
+    "description": "Subkey purpose option: signing messages."
+  },
+  "subkeys_algo_hint_ed25519": {
+    "message": "तेज़ और छोटी। GnuPG 2.1 और बाद के संस्करण, OpenPGP.js और अधिकांश मौजूदा ऐप्स के साथ काम करती है।",
+    "description": "Hint under the Ed25519 algorithm option for a signing subkey."
+  },
+  "subkeys_retire_sign_label": {
+    "message": "मौजूदा हस्ताक्षर उपकुंजी को हटाएं",
+    "description": "Switch on the Add subkey page: revoke the existing signing subkey as replaced."
+  },
+  "subkeys_retire_sign_hint": {
+    "message": "$algorithm$ …$id$ को बदली गई के रूप में चिह्नित करता है। इसके पहले बनाए गए हस्ताक्षर मान्य रहते हैं।",
+    "description": "Hint under the retire switch for a signing subkey. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_last_signing_title": {
+    "message": "यह आपकी एकमात्र हस्ताक्षर उपकुंजी है",
+    "description": "Warning title when revoking the key's last working signing subkey."
+  },
+  "subkeys_last_signing_body": {
+    "message": "इसे रद्द करने के बाद आप इस कुंजी से हस्ताक्षर नहीं कर पाएंगे। पहले एक नई हस्ताक्षर उपकुंजी जोड़ें, या इसके बजाय इसे बदलें।",
+    "description": "Warning body when revoking the key's last working signing subkey."
+  },
+  "subkeys_replace_hint_encrypt": {
+    "message": "इसे बदली गई के रूप में चिह्नित किया जाता है। इसे भेजे गए संदेश आप अब भी डिक्रिप्ट कर सकते हैं।",
+    "description": "Note under the encryption subkey being replaced."
+  },
+  "subkeys_replace_hint_sign": {
+    "message": "इसे बदली गई के रूप में चिह्नित किया जाता है। इसके पहले बनाए गए हस्ताक्षर मान्य रहते हैं।",
+    "description": "Note under the signing subkey being replaced."
+  },
+  "subkeys_expires_change": {
+    "message": "बदलें",
+    "description": "Button on your own key's Expires row (a verb): opens the page to change the key's expiry."
+  },
+  "subkeys_algo_hint_mlkem_v6": {
+    "message": "पोस्ट-क्वांटम। पोस्ट-क्वांटम कुंजी के लिए अनुशंसित एन्क्रिप्शन।",
+    "description": "Hint under the ML-KEM-768 + X25519 option when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_mldsa": {
+    "message": "पोस्ट-क्वांटम। हस्ताक्षर लगभग 3 KB के होते हैं।",
+    "description": "Hint under the ML-DSA-65 + Ed25519 option when adding a signing subkey to a post-quantum (v6) key."
+  },
+  "subkeys_algo_hint_classical_v6": {
+    "message": "पारंपरिक और छोटा, पर पोस्ट-क्वांटम नहीं।",
+    "description": "Hint under a classical algorithm (ECC P-384, Ed25519) when adding a subkey to a post-quantum (v6) key."
+  },
+  "subkeys_menu_delete": {
+    "message": "हटाएँ…",
+    "description": "Subkey row menu item on a revoked or expired subkey: opens the delete page."
+  },
+  "subkeys_delete_title": {
+    "message": "उपकुंजियाँ हटाएँ",
+    "description": "Title of the page that removes revoked or expired subkeys from your key."
+  },
+  "subkeys_delete_action": {
+    "message": "हटाएँ",
+    "description": "Confirm button on the delete subkeys page."
+  },
+  "subkeys_deleted_toast": {
+    "message": "उपकुंजियाँ हटा दी गईं",
+    "description": "Toast after revoked or expired subkeys were removed."
+  },
+  "subkeys_delete_pick_label": {
+    "message": "रद्द और समाप्त उपकुंजियाँ",
+    "description": "Label above the checklist of subkeys that can be deleted."
+  },
+  "subkeys_delete_select_all": {
+    "message": "सभी चुनें",
+    "description": "Button: tick every subkey in the delete checklist."
+  },
+  "subkeys_delete_select_none": {
+    "message": "कोई नहीं चुनें",
+    "description": "Button: untick every subkey in the delete checklist."
+  },
+  "subkeys_delete_pick_aria": {
+    "message": "$algorithm$ …$id$ हटाएँ",
+    "description": "Accessible name of a checkbox in the delete checklist. $algorithm$ is an algorithm name, $id$ the last 4 characters of its fingerprint."
+  },
+  "subkeys_delete_warning_title": {
+    "message": "इसे पूर्ववत नहीं किया जा सकता",
+    "description": "Warning title on the delete subkeys page."
+  },
+  "subkeys_delete_warning_body": {
+    "message": "इनकी गुप्त कुंजियाँ मिटा दी जाती हैं, इसलिए इन्हें भेजे गए पुराने संदेश फिर डिक्रिप्ट नहीं हो सकेंगे। आपकी कुंजी साझा करने के बाद इनके बनाए हस्ताक्षर उससे जाँचे नहीं जा सकेंगे।",
+    "description": "Warning body on the delete subkeys page."
+  },
+  "subkeys_delete_share_first": {
+    "message": "पहले अपनी अपडेट की गई सार्वजनिक कुंजी साझा करें, ताकि लोगों को पता चले कि ये उपकुंजियाँ रद्द हैं।",
+    "description": "Shown, with the Delete button disabled, while a revocation hasn't been shared yet."
+  }
+}

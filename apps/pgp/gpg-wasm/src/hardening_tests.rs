@@ -294,7 +294,7 @@ fn entries_addressed_elsewhere_are_skipped_not_tried() {
 #[test]
 fn a_long_hidden_recipient_list_still_decrypts() {
     // Our key has two encryption subkeys: the cap counts entries, not tries.
-    let me = build_cert_from_options(r#"{"name":"Me","type":"pq"}"#).unwrap().0;
+    let me = build_test_cert(r#"{"name":"Me","type":"pq"}"#).unwrap().0;
     let others: Vec<_> = (0..100).map(|_| encryption_cert()).collect();
     assert_eq!(open(&message_to(&others, Some(&me), true), &me).unwrap(), b"hello");
 }

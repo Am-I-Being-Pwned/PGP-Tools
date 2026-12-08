@@ -11,6 +11,7 @@ export const ENGINE_ERROR_CODES = [
   "text-outside-signature",
   "key-expired",
   "key-revoked",
+  "key-unsupported",
   "not-pgp-data",
   "kdf-too-costly",
   "sign-line-too-long",

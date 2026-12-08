@@ -259,5 +259,8 @@
   "settings_translation_failed": { "message": "अनुवाद विफल रहा।" },
   "settings_translation_unavailable_device": {
     "message": "इस डिवाइस पर अनुवाद उपलब्ध नहीं है।"
+  },
+  "settings_shortcuts_reply": {
+    "message": "डिक्रिप्ट किए गए संदेश के भेजने वाले को जवाब दें"
   }
 }

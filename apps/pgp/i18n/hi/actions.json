@@ -152,5 +152,9 @@
     "message": "संदेश का अनुवाद इस भाषा में करें"
   },
   "actions_pick_language_placeholder": { "message": "कोई भाषा चुनें..." },
-  "actions_translate_result_to": { "message": "$language$ में अनुवाद करें" }
+  "actions_translate_result_to": { "message": "$language$ में अनुवाद करें" },
+  "actions_reply_to_signer": { "message": "भेजने वाले को जवाब दें" },
+  "actions_no_active_key_reason": {
+    "message": "इस संपर्क की सभी कुंजियां बंद हैं। इसके लिए एन्क्रिप्ट करने के लिए संपर्क के विवरण में किसी एक को फिर से चालू करें।"
+  }
 }

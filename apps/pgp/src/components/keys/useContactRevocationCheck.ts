@@ -6,6 +6,7 @@ import {
   checkRevocation,
   fingerprintQuery,
 } from "~/lib/import/revocation-check";
+import { shortKeyId } from "~/lib/keys/key-id";
 import type { PublicContactKey } from "~/lib/storage/contacts";
 import { toast } from "~/lib/toast";
 import { displayUserId, parseUserId } from "~/lib/utils/key-naming";
@@ -25,7 +26,7 @@ export function useContactRevocationCheck(
   return async (contact: PublicContactKey) => {
     const name =
       parseUserId(displayUserId(contact) ?? "").name ||
-      contact.keyId.slice(-16);
+      shortKeyId(contact.keyId);
     const id = `revocation-check-${contact.keyId}`;
     toast.message(
       t("keys_check_revocation_running", { host: KEYSERVER_HOST }),

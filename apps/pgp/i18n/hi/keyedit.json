@@ -1,0 +1,178 @@
+{
+  "keyedit_identities_label": {
+    "message": "नाम और ईमेल",
+    "description": "Label above the list of your key's names and email addresses (user IDs)."
+  },
+  "keyedit_primary_badge": {
+    "message": "मुख्य",
+    "description": "Badge on the user ID apps show first."
+  },
+  "keyedit_uid_actions_aria": {
+    "message": "$name$ के लिए कार्रवाइयाँ",
+    "description": "Accessible name of the ••• menu on a user ID row. $name$ is the name and email (the whole user ID)."
+  },
+  "keyedit_menu_primary": {
+    "message": "मुख्य बनाएँ",
+    "description": "User ID menu item: make this the name and email apps show first."
+  },
+  "keyedit_menu_revoke_uid": {
+    "message": "हटाएँ…",
+    "description": "User ID menu item: opens the page that revokes this name and email."
+  },
+  "keyedit_add_uid_row": {
+    "message": "नाम या ईमेल जोड़ें",
+    "description": "Button under the user ID list."
+  },
+  "keyedit_add_uid_title": {
+    "message": "नाम या ईमेल जोड़ें",
+    "description": "Title of the page that adds a user ID."
+  },
+  "keyedit_add_uid_action": {
+    "message": "जोड़ें",
+    "description": "Confirm button on the add user ID page."
+  },
+  "keyedit_add_uid_toast": {
+    "message": "नाम और ईमेल जोड़ा गया",
+    "description": "Toast after a user ID was added."
+  },
+  "keyedit_add_uid_primary": {
+    "message": "इसे मुख्य बनाएँ",
+    "description": "Switch on the add user ID page."
+  },
+  "keyedit_add_uid_primary_hint": {
+    "message": "ऐप यह नाम और ईमेल पहले दिखाते हैं।",
+    "description": "Hint under the 'Make it the main one' switch."
+  },
+  "keyedit_add_uid_hint": {
+    "message": "आपकी अपडेट की गई सार्वजनिक कुंजी मिलने पर लोग इसे देखेंगे।",
+    "description": "Hint on the add user ID page."
+  },
+  "keyedit_primary_uid_title": {
+    "message": "मुख्य बनाएँ",
+    "description": "Title of the page that makes a user ID the main one."
+  },
+  "keyedit_primary_uid_action": {
+    "message": "मुख्य बनाएँ",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_primary_uid_toast": {
+    "message": "मुख्य नाम और ईमेल बदला गया",
+    "description": "Toast after the main user ID changed."
+  },
+  "keyedit_primary_uid_hint": {
+    "message": "लोगों को आपकी अपडेट की गई सार्वजनिक कुंजी मिलने पर ऐप यह नाम और ईमेल पहले दिखाएँगे।",
+    "description": "Hint on the make-main page."
+  },
+  "keyedit_revoke_uid_title": {
+    "message": "नाम या ईमेल हटाएँ",
+    "description": "Title of the page that revokes a user ID."
+  },
+  "keyedit_revoke_uid_action": {
+    "message": "हटाएँ",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_uid_toast": {
+    "message": "नाम और ईमेल हटाया गया",
+    "description": "Toast after a user ID was revoked."
+  },
+  "keyedit_revoke_uid_hint": {
+    "message": "इसे अब उपयोग में नहीं के रूप में चिह्नित किया जाता है, और अपडेट की गई सार्वजनिक कुंजी मिलने पर लोग यह देखेंगे। इसे बाद में फिर से नहीं जोड़ा जा सकता।",
+    "description": "Hint on the remove user ID page."
+  },
+  "keyedit_revoke_key_row": {
+    "message": "इस कुंजी को रद्द करें",
+    "description": "Row on your key's details page that opens the revoke key page."
+  },
+  "keyedit_revoke_key_row_hint": {
+    "message": "इसे हमेशा के लिए बंद करें। कुछ भी कहीं नहीं भेजा जाता।",
+    "description": "Hint under 'Revoke this key'. Must make clear revoking doesn't contact any server."
+  },
+  "keyedit_revoke_key_title": {
+    "message": "कुंजी रद्द करें",
+    "description": "Title of the page that revokes your whole key."
+  },
+  "keyedit_revoke_key_action": {
+    "message": "कुंजी रद्द करें",
+    "description": "Confirm button on that page."
+  },
+  "keyedit_revoke_key_toast": {
+    "message": "इस डिवाइस पर कुंजी रद्द की गई",
+    "description": "Toast after the key was revoked locally."
+  },
+  "keyedit_revoke_key_warning_title": {
+    "message": "इसे पूर्ववत नहीं किया जा सकता",
+    "description": "Warning title on the revoke key page."
+  },
+  "keyedit_revoke_key_warning_body": {
+    "message": "लोगों को आपकी अपडेट की गई सार्वजनिक कुंजी मिलने के बाद वे इसके लिए एन्क्रिप्ट नहीं कर सकेंगे और इसके नए हस्ताक्षरों पर भरोसा नहीं करेंगे। आप पुराने संदेश यहाँ अब भी डिक्रिप्ट कर सकते हैं। नई कुंजी बनाई? बदली गई चुनें।",
+    "description": "Warning body on the revoke key page. 'Replaced' is the revocation reason option."
+  },
+  "keyedit_protection_row": {
+    "message": "सुरक्षा बदलें",
+    "description": "Row on your key's details page that opens the change protection page."
+  },
+  "keyedit_protection_now_password": {
+    "message": "पासवर्ड से सुरक्षित",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_now_passkey": {
+    "message": "पासकी से सुरक्षित",
+    "description": "Hint under 'Change protection'."
+  },
+  "keyedit_protection_title": {
+    "message": "सुरक्षा बदलें",
+    "description": "Title of the page that changes a key's password or passkey."
+  },
+  "keyedit_protection_toast": {
+    "message": "सुरक्षा बदली गई",
+    "description": "Toast after the key's protection changed."
+  },
+  "keyedit_protection_current_placeholder": {
+    "message": "मौजूदा कुंजी पासवर्ड",
+    "description": "Placeholder of the current password field."
+  },
+  "keyedit_protection_current_passkey": {
+    "message": "आप पहले अपनी मौजूदा पासकी से पुष्टि करेंगे।",
+    "description": "Shown instead of a password field when the key uses a passkey."
+  },
+  "keyedit_protection_new_label": {
+    "message": "इससे सुरक्षित करें",
+    "description": "Label above the choice of new protection."
+  },
+  "keyedit_protection_hint": {
+    "message": "केवल इस डिवाइस की प्रति बदलती है। कुछ भी कहीं नहीं भेजा जाता, और आपकी सार्वजनिक कुंजी वही रहती है, इसलिए साझा करने को कुछ नहीं है।",
+    "description": "Note at the bottom of the change protection page."
+  },
+  "keyedit_revoke_key_local_title": {
+    "message": "कुछ भी कहीं नहीं भेजा जाता",
+    "description": "Title of the note on the revoke key page explaining revoking is local."
+  },
+  "keyedit_revoke_key_local_body": {
+    "message": "कुंजी केवल इस डिवाइस पर रद्द होती है। लोगों को तब पता चलता है जब आप उन्हें अपनी अपडेट की गई सार्वजनिक कुंजी भेजते हैं, या आप खुद उसे किसी कीसर्वर पर अपलोड करते हैं। आपको इसे साझा करने की याद दिलाई जाएगी।",
+    "description": "Body of that note."
+  },
+  "keyedit_protection_confirm_label": {
+    "message": "पुष्टि करें कि यह आप हैं",
+    "description": "Label above the card showing the key's current protection, where the user enters the current password."
+  },
+  "keyedit_protection_current_badge": {
+    "message": "मौजूदा",
+    "description": "Tag on the protection option the key uses now."
+  },
+  "keyedit_protection_action_to_passkey": {
+    "message": "पासकी पर जाएँ",
+    "description": "Confirm button when moving from a password to a passkey."
+  },
+  "keyedit_protection_action_new_passkey": {
+    "message": "नई पासकी उपयोग करें",
+    "description": "Confirm button when replacing one passkey with another."
+  },
+  "keyedit_protection_action_to_password": {
+    "message": "पासवर्ड पर जाएँ",
+    "description": "Confirm button when moving from a passkey to a password."
+  },
+  "keyedit_protection_action_new_password": {
+    "message": "पासवर्ड बदलें",
+    "description": "Confirm button when replacing a password with a new one."
+  }
+}

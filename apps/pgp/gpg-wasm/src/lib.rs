@@ -146,6 +146,8 @@ mod certs;
 mod decrypt;
 mod detached;
 mod encryption;
+mod gnupg_compat;
+mod key_edits;
 mod key_store;
 mod limits;
 mod protect;
@@ -153,6 +155,7 @@ mod s2k;
 mod sanitize;
 mod sessions;
 mod sign;
+mod subkeys;
 
 pub(crate) use aead::*;
 pub use certs::*;
@@ -166,6 +169,7 @@ pub(crate) use s2k::*;
 pub(crate) use sanitize::*;
 pub use sessions::*;
 pub use sign::*;
+pub use subkeys::*;
 
 /// At-rest key-protection envelope shared by every key type (see module header).
 mod protected;
@@ -187,6 +191,9 @@ mod rng;
 mod tests;
 
 #[cfg(test)]
+mod key_edits_tests;
+
+#[cfg(test)]
 mod kat_tests;
 
 #[cfg(test)]
@@ -196,7 +203,22 @@ mod trust_tests;
 mod pq_tests;
 
 #[cfg(test)]
+mod gnupg_compat_tests;
+
+#[cfg(test)]
+mod rsa_size_tests;
+
+#[cfg(test)]
 mod hardening_tests;
 
 #[cfg(test)]
 mod detached_tests;
+
+#[cfg(test)]
+mod subkeys_tests;
+
+#[cfg(test)]
+mod pqc_tests;
+
+#[cfg(test)]
+mod keygen_plan_tests;

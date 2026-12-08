@@ -5,6 +5,7 @@
  */
 
 import { t, tn } from "~/lib/i18n";
+import { keyIdMatches } from "~/lib/keys/key-id";
 import type { KeyserverQuery } from "~/lib/keyserver/query";
 import type { KeyserverKeyFailure } from "~/lib/messages";
 import type { ContactSource } from "~/lib/storage/contacts";
@@ -92,7 +93,7 @@ export function answersQuery(key: IncomingKey, query: KeyserverQuery): boolean {
     case "fingerprint":
       return candidates.some((fpr) => fpr === want);
     case "keyid":
-      return candidates.some((fpr) => fpr.endsWith(want));
+      return candidates.some((fpr) => keyIdMatches(fpr, want));
     case "email":
       return key.userIds.some((uid) => asciiUpper(emailIn(uid)) === want);
   }
