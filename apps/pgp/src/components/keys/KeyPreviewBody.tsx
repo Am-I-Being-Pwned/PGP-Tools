@@ -17,10 +17,20 @@ import { t, tn } from "~/lib/i18n";
 import { formatDate, formatDateShort, formatRelative } from "~/lib/i18n/format";
 import { DAY_MS } from "~/lib/keys/expiry";
 import { formatAlgorithm } from "~/lib/utils/formatting";
+import { useOwnKey } from "./edit/context";
+import {
+  AddSubkeyRow,
+  ChangeExpiryButton,
+  ExtendKeyButton,
+  OwnIdentities,
+  PostQuantumOffer,
+  SubkeyMenu,
+} from "./edit/own-key-controls";
 import { fingerprintLines } from "./fingerprint-lines";
 import type { ComponentKeyRow, KeyFacts, KeyHealth } from "./key-facts";
 import { daysUntilExpiry, EXPIRING_SOON_DAYS } from "./subkey-rules";
 import { useJustChanged } from "./useJustImported";
+import { RecipientToggle } from "./useRecipientToggles";
 
 /**
  * The read-only body of a key, presentational over `KeyFacts`, so the
@@ -283,10 +293,9 @@ export function SubkeyRow({
 }: {
   row: ComponentKeyRow;
   label?: string;
-  /** Optional trailing control for this row, supplied by the page (the
-   *  details page's include/exclude toggle). Absent -- as it is in the
-   *  import preview -- renders nothing, so the two screens keep sharing
-   *  one component instead of forking. */
+  /** Trailing controls: your own key's menu, a contact's include/exclude
+   *  toggle. Each renders nothing outside its page, so the import preview
+   *  and the edit pages show bare rows. */
   action?: React.ReactNode;
   /** Just changed by an edit: scrolls into view and pulses once. */
   highlight?: boolean;
@@ -337,7 +346,8 @@ export function SubkeyRow({
             </span>
           ))}
         </div>
-        {action && <span className="shrink-0">{action}</span>}
+        {/* `empty:` because a control can decide, inside, to render nothing. */}
+        {action && <span className="shrink-0 empty:hidden">{action}</span>}
       </div>
       {/* A subkey not made yet (key creation) has no fingerprint. */}
       {row.fingerprint && (
@@ -410,28 +420,16 @@ export interface KeyPreviewBodyProps {
   /** Blocks stacked under the fingerprint: the contact's "Mark as
    *  verified", which is about exactly that fingerprint. */
   fingerprintFooter?: React.ReactNode;
-  /** Controls placed through the body. The import preview passes none. */
-  controls?: KeyBodyControls;
 }
 
-export interface KeyBodyControls {
-  /** In each component-key row's header: your own key's edit menu, or a
-   *  contact's include/exclude toggle per key. */
-  rowAction?: (row: ComponentKeyRow) => React.ReactNode;
-  /** First and last blocks of the active-subkey stack: your own key's
-   *  post-quantum offer and its "Add subkey" row. */
-  subkeysHeader?: React.ReactNode;
-  subkeysFooter?: React.ReactNode;
-  /** Trailing control on the Expires row: your own key's "Change". */
-  expiryAction?: React.ReactNode;
-  /** Under an expired / expiring-soon banner: your own key's "Extend". */
-  expiryBannerAction?: React.ReactNode;
-  /** Fingerprints an edit just changed. The primary's lights up the
-   *  Expires row; a subkey that went inactive opens the inactive list. */
-  highlight?: ReadonlySet<string>;
-  /** Your own key's names and addresses, editable; replaces "also known
-   *  as" under the identity card. */
-  identities?: React.ReactNode;
+/** A row's controls; each is a no-op outside its page. */
+function RowControls({ row }: { row: ComponentKeyRow }) {
+  return (
+    <>
+      <SubkeyMenu row={row} />
+      <RecipientToggle row={row} />
+    </>
+  );
 }
 
 export function KeyPreviewBody({
@@ -451,17 +449,11 @@ export function KeyPreviewBody({
   statusStrip,
   children,
   fingerprintFooter,
-  controls = {},
 }: KeyPreviewBodyProps) {
-  const {
-    rowAction,
-    subkeysHeader,
-    subkeysFooter,
-    expiryAction,
-    expiryBannerAction,
-    highlight,
-    identities,
-  } = controls;
+  // Your own key's details page: what an edit just changed lights up (the
+  // primary's on the Expires row; a retired subkey opens the inactive list).
+  const own = useOwnKey();
+  const highlight = own?.highlight;
   const [showInactive, setShowInactive] = useState(false);
   const [copiedFp, setCopiedFp] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -482,11 +474,16 @@ export function KeyPreviewBody({
   const activeSubkeys = subkeys.filter((r) => r.status === "active");
   const inactiveSubkeys = subkeys.filter((r) => r.status !== "active");
   // An edit that just retired a subkey shows where it went.
-  const [revealedFor, setRevealedFor] = useState(highlight);
-  if (highlight !== revealedFor) {
+  // Checked on every render, not only when `highlight` arrives: the
+  // re-parsed facts can land after it, and only they show the subkey gone.
+  const [revealedFor, setRevealedFor] = useState<ReadonlySet<string>>();
+  if (
+    highlight &&
+    highlight !== revealedFor &&
+    inactiveSubkeys.some((r) => highlight.has(r.fingerprint))
+  ) {
     setRevealedFor(highlight);
-    if (inactiveSubkeys.some((r) => highlight?.has(r.fingerprint)))
-      setShowInactive(true);
+    setShowInactive(true);
   }
   const primaryChanged =
     !!primaryRow && !!highlight?.has(primaryRow.fingerprint);
@@ -505,7 +502,7 @@ export function KeyPreviewBody({
         expiresAt,
         primaryRow,
         isOwn,
-        expiryBannerAction != null,
+        !!own?.expiryEditable,
       )
     : null;
   const keyExpired = expiresAt !== null && expiresAt < now;
@@ -599,7 +596,7 @@ export function KeyPreviewBody({
           </div>
         </Block>
         {/* Your own key lists every identity, editable, instead. */}
-        {!identities && akaEmails.length > 0 && (
+        {!own?.listsIdentities && akaEmails.length > 0 && (
           <Block className="px-3.5 py-2.5">
             <p className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
               {t("keys_also_known_as")}
@@ -618,9 +615,11 @@ export function KeyPreviewBody({
           <StatusBanner
             banner={banner}
             action={
-              expiresAt !== null && expiresAt - now < EXPIRING_SOON_MS
-                ? expiryBannerAction
-                : undefined
+              own?.expiryEditable &&
+              expiresAt !== null &&
+              expiresAt - now < EXPIRING_SOON_MS ? (
+                <ExtendKeyButton />
+              ) : undefined
             }
           />
         )}
@@ -635,7 +634,7 @@ export function KeyPreviewBody({
         )}
       </BlockStack>
 
-      {identities}
+      <OwnIdentities />
 
       {error && <p className="text-destructive px-1 text-xs">{error}</p>}
       {!error && loading && (
@@ -692,9 +691,7 @@ export function KeyPreviewBody({
           )}
           {facts.expiresAt !== undefined && (
             <InfoRow label={t("keys_fact_expires")} highlight={primaryChanged}>
-              {expiryAction && (
-                <span className="float-right -my-1 ml-2">{expiryAction}</span>
-              )}
+              <ChangeExpiryButton />
               {expiresAt === null ? (
                 t("keys_never")
               ) : (
@@ -760,21 +757,19 @@ export function KeyPreviewBody({
               {t("keys_no_subkeys")}
             </p>
           )}
-          {(activeSubkeys.length > 0 ||
-            subkeysHeader != null ||
-            subkeysFooter != null) && (
+          {(activeSubkeys.length > 0 || own?.editable) && (
             <BlockStack>
-              {subkeysHeader}
+              <PostQuantumOffer />
               {activeSubkeys.map((row) => (
                 <SubkeyRow
                   key={row.fingerprint}
                   row={row}
                   label={facts.components?.rowLabel}
-                  action={rowAction?.(row)}
+                  action={<RowControls row={row} />}
                   highlight={highlight?.has(row.fingerprint)}
                 />
               ))}
-              {subkeysFooter}
+              <AddSubkeyRow />
             </BlockStack>
           )}
           {inactiveSubkeys.length > 0 && (
@@ -799,7 +794,7 @@ export function KeyPreviewBody({
                       key={row.fingerprint}
                       row={row}
                       label={facts.components?.rowLabel}
-                      action={rowAction?.(row)}
+                      action={<RowControls row={row} />}
                       highlight={highlight?.has(row.fingerprint)}
                     />
                   ))}

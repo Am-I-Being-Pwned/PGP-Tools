@@ -98,9 +98,11 @@ export interface KeySessionStore {
    * For an edit that will reopen an unlocked key from its new blob: the
    * generation is captured NOW, when the edit starts, so a lock during the
    * edit (Argon2, WebAuthn) drops the new handle instead of reopening the
-   * key behind the lock screen. Resolves like `unlock`.
+   * key behind the lock screen. Resolves like `unlock`, but never rejects:
+   * the edit is saved by then, so a reopen that fails locks the key rather
+   * than keep its pre-edit handle live or fail the edit.
    */
-  adopter: (keyId: string) => (handle: number) => Promise<boolean>;
+  adopter: (keyId: string) => (open: () => Promise<number>) => Promise<boolean>;
   lock: (keyId: string) => void;
   lockAll: () => void;
   getHandle: (keyId: string) => number | null;
@@ -229,8 +231,14 @@ export function createKeySessionStore(
     unlock: (keyId, kind, open) => unlock(keyId, kind, open),
     adopter: (keyId) => {
       const startedAt = generation;
-      return (handle) =>
-        unlock(keyId, "pgp", () => Promise.resolve(handle), startedAt);
+      return async (open) => {
+        try {
+          return await unlock(keyId, "pgp", open, startedAt);
+        } catch {
+          lock(keyId);
+          return false;
+        }
+      };
     },
     unlockMany,
     lock,
@@ -470,10 +478,10 @@ export function useKeySession(opts: KeySessionOptions) {
 
   // Call when the edit starts, not when it ends: see `adopter`.
   const adoptAfterEdit = useCallback(
-    (keyId: string): ((handle: number) => Promise<void>) => {
+    (keyId: string): ((open: () => Promise<number>) => Promise<void>) => {
       const adopt = store.adopter(keyId);
-      return async (handle) => {
-        await adopt(handle);
+      return async (open) => {
+        await adopt(open);
       };
     },
     [store],

@@ -220,6 +220,26 @@ test("extend the whole key, then share the update", async ({ panel }) => {
   });
 });
 
+test("set the whole key to never expire", async ({ panel }) => {
+  await onboardWithPassword(panel, PASSWORD);
+  await openOnlyKeyDetails(panel);
+  const details = panel.getByRole("region", { name: /^Key details for/ });
+
+  await details.getByRole("button", { name: "Change", exact: true }).click();
+  const page = panel.getByRole("region", { name: "Change key expiry" });
+  await page.getByRole("radio", { name: "Never" }).click();
+  await expect(page.getByRole("radio", { name: "Never" })).toBeChecked();
+  await confirmWithPassword(panel, "Change key expiry", "Save expiry");
+  await expect(panel.getByText("Key expiry changed").first()).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page).toBeHidden();
+  // Beside the row's "Change" button, so not an exact match.
+  await expect(details.getByText(/^ChangeNever$/)).toBeVisible();
+  // Moved along: no subkey keeps a date.
+  await expect(details.getByText(/expires [A-Z][a-z]{2} /)).toHaveCount(0);
+});
+
 test("add a signing subkey, then replace it", async ({ panel }) => {
   await onboardWithPassword(panel, PASSWORD);
   await openOnlyKeyDetails(panel);

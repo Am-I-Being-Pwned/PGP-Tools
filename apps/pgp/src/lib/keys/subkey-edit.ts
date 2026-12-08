@@ -40,8 +40,9 @@ export type EditCredential =
 export interface SubkeyEditHooks {
   /** Writes the new material; must refuse if the stored blob moved on. */
   persist: (parts: KeyMaterialParts) => Promise<void>;
-  /** Present only when the key is unlocked now: takes the reopened handle. */
-  adoptHandle?: (handle: number) => Promise<void>;
+  /** Present only when the key is unlocked now: reopens it from the new
+   *  blob. Must not throw: by then the edit is saved. */
+  reopen?: (open: () => Promise<number>) => Promise<void>;
 }
 
 /** Refuse a result for a different key: storing it under this id would
@@ -154,7 +155,7 @@ export async function runSubkeyEdit(
       encryptedPrivateKey: toBase64(edited.ct),
       iv: toBase64(edited.iv),
     });
-    if (hooks.adoptHandle) await hooks.adoptHandle(await edited.reopen());
+    if (hooks.reopen) await hooks.reopen(edited.reopen);
   } finally {
     secret?.fill(0);
   }

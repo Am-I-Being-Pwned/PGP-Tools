@@ -113,7 +113,7 @@ export async function runChangeProtection(
     };
 
     const { blob: parts, handle } = await runProtect<Sealed, SealParts>(
-      { ...next, cache: !!hooks.adoptHandle },
+      { ...next, cache: !!hooks.reopen },
       {
         userIdHint: blob.userIds[0] ?? blob.keyId,
         runPassword: (password) => rekey({ password }),
@@ -163,8 +163,8 @@ export async function runChangeProtection(
       if (handle !== undefined) await dropKey(handle).catch(() => undefined);
       throw e;
     }
-    if (handle !== undefined && hooks.adoptHandle) {
-      await hooks.adoptHandle(handle);
+    if (handle !== undefined && hooks.reopen) {
+      await hooks.reopen(() => Promise.resolve(handle));
     }
   } finally {
     oldPassword?.fill(0);

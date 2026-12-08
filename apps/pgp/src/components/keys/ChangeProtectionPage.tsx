@@ -67,7 +67,7 @@ export function ChangeProtectionPage({
       {
         persist: (seal) =>
           replaceKeyProtection(blob.keyId, blob.encryptedPrivateKey, seal),
-        adoptHandle: vault.session.isUnlocked(blob.keyId)
+        reopen: vault.session.isUnlocked(blob.keyId)
           ? vault.session.adoptAfterEdit(blob.keyId)
           : undefined,
       },

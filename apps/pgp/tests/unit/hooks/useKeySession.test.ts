@@ -104,7 +104,7 @@ describe("createKeySessionStore: an unlock cannot survive a lock", () => {
     store.lockAll();
     vi.clearAllMocks();
     // ...and the handle opened from the new blob never goes live.
-    await expect(adopt(2)).resolves.toBe(false);
+    await expect(adopt(() => Promise.resolve(2))).resolves.toBe(false);
     expect(deps.dropHandle).toHaveBeenCalledExactlyOnceWith({
       handle: 2,
       kind: "pgp",
@@ -116,12 +116,28 @@ describe("createKeySessionStore: an unlock cannot survive a lock", () => {
     const { store, deps } = makeStore();
     await store.unlock("KEY1", "pgp", () => Promise.resolve(1));
     const adopt = store.adopter("KEY1");
-    await expect(adopt(2)).resolves.toBe(true);
+    await expect(adopt(() => Promise.resolve(2))).resolves.toBe(true);
     expect(deps.dropHandle).toHaveBeenCalledExactlyOnceWith({
       handle: 1,
       kind: "pgp",
     });
     expect(store.getHandle("KEY1")).toBe(2);
+  });
+
+  it("an edit whose reopen fails still resolves, and locks the stale key", async () => {
+    const { store, deps } = makeStore();
+    await store.unlock("KEY1", "pgp", () => Promise.resolve(1));
+    const adopt = store.adopter("KEY1");
+    vi.clearAllMocks();
+    await expect(
+      adopt(() => Promise.reject(new Error("out of memory"))),
+    ).resolves.toBe(false);
+    // The pre-edit handle holds the old cert: it must not stay live.
+    expect(deps.dropHandle).toHaveBeenCalledExactlyOnceWith({
+      handle: 1,
+      kind: "pgp",
+    });
+    expect(store.getHandle("KEY1")).toBeNull();
   });
 
   it("does not invalidate an unlock that started AFTER the lock", async () => {

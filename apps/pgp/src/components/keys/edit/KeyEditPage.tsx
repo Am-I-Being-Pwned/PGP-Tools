@@ -65,16 +65,21 @@ export function KeyEditPage({
     info: KeyInfo;
     allRows: SubkeyDetail[];
   } | null>(null);
+  const [parseFailed, setParseFailed] = useState(false);
   const [now] = useState(() => Date.now());
 
   useEffect(() => {
     if (!armored) return;
     let cancelled = false;
-    void Promise.all([parseKey(armored), parseKeyDetails(armored)]).then(
-      ([info, details]) => {
-        if (!cancelled) setParsed({ info, allRows: details.keys });
-      },
-    );
+    Promise.all([parseKey(armored), parseKeyDetails(armored)])
+      .then(([info, details]) => {
+        if (cancelled) return;
+        setParsed({ info, allRows: details.keys });
+        setParseFailed(false);
+      })
+      .catch(() => {
+        if (!cancelled) setParseFailed(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -97,6 +102,7 @@ export function KeyEditPage({
         keyId,
         blob,
         key,
+        parseFailed,
         close: onClose,
         onDone,
         switched,

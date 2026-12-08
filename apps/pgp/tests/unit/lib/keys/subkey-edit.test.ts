@@ -83,10 +83,11 @@ describe("runSubkeyEdit (password)", () => {
       order.push("persist");
       return Promise.resolve();
     });
-    const adoptHandle = vi.fn((_handle: number) => {
-      order.push("adopt");
-      return Promise.resolve();
+    const reopen = vi.fn(async (open: () => Promise<number>) => {
+      order.push("reopen");
+      opened = await open();
     });
+    let opened: number | undefined;
 
     await runSubkeyEdit(
       passwordBlob(),
@@ -94,18 +95,35 @@ describe("runSubkeyEdit (password)", () => {
       EDIT,
       {
         persist,
-        adoptHandle,
+        reopen,
       },
     );
 
-    expect(order).toEqual(["persist", "adopt"]);
-    expect(adoptHandle).toHaveBeenCalledWith(9);
+    expect(order).toEqual(["persist", "reopen"]);
+    expect(opened).toBe(9);
     expect(persist.mock.calls[0][0]).toMatchObject({
       publicKeyArmored: "edited",
       protection: { method: "password" },
     });
     const passwordBytes = bytesArg(m.editKeyWithPassword, 4);
     expect(passwordBytes.every((b) => b === 0)).toBe(true);
+  });
+
+  it("reopens with the password before wiping it", async () => {
+    m.editKeyWithPassword.mockResolvedValue(passwordResult());
+    let seenDuringReopen: Uint8Array | undefined;
+    m.unlockWithPassword.mockImplementation((...args: unknown[]) => {
+      seenDuringReopen = new Uint8Array(args[4] as Uint8Array);
+      return Promise.resolve(3);
+    });
+    await runSubkeyEdit(
+      passwordBlob(),
+      { method: "password", password: "pw" },
+      EDIT,
+      { persist: vi.fn(), reopen: (open) => open().then(() => undefined) },
+    );
+    expect(new TextDecoder().decode(seenDuringReopen)).toBe("pw");
+    expect(bytesArg(m.editKeyWithPassword, 4).every((b) => b === 0)).toBe(true);
   });
 
   it("never persists a result sealed for another key", async () => {
@@ -141,7 +159,7 @@ describe("runSubkeyEdit (password)", () => {
 
   it("does not reopen when persisting failed", async () => {
     m.editKeyWithPassword.mockResolvedValue(passwordResult());
-    const adoptHandle = vi.fn();
+    const reopen = vi.fn();
     await expect(
       runSubkeyEdit(
         passwordBlob(),
@@ -149,12 +167,12 @@ describe("runSubkeyEdit (password)", () => {
         EDIT,
         {
           persist: () => Promise.reject(new Error("key changed")),
-          adoptHandle,
+          reopen,
         },
       ),
     ).rejects.toThrow("key changed");
     expect(m.unlockWithPassword).not.toHaveBeenCalled();
-    expect(adoptHandle).not.toHaveBeenCalled();
+    expect(reopen).not.toHaveBeenCalled();
   });
 });
 
@@ -168,7 +186,7 @@ describe("runSubkeyEdit (passkey)", () => {
 
     await runSubkeyEdit(passkeyBlob(), { method: "passkey" }, EDIT, {
       persist,
-      adoptHandle: vi.fn(),
+      reopen: (open) => open().then(() => undefined),
     });
 
     const stored = persist.mock.calls[0]?.[0]?.protection;

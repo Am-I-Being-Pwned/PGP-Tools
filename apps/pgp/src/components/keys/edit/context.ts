@@ -2,6 +2,7 @@ import { createContext, use } from "react";
 
 import type { KeyInfo, SubkeyDetail } from "~/lib/pgp/types";
 import type { ProtectedKeyBlob } from "~/lib/storage/keyring";
+import type { ComponentKeyRow } from "../key-facts";
 
 export type KeyEditMode =
   | { kind: "add" }
@@ -37,8 +38,9 @@ interface KeyEdit {
   keyId: string;
   /** The stored entry, there from the start. */
   blob: ProtectedKeyBlob | undefined;
-  /** Null while the key parses. */
+  /** Null while the key parses, or if it didn't. */
   key: LoadedKey | null;
+  parseFailed: boolean;
   close: () => void;
   /** After the edit is stored: the fingerprints it changed. */
   onDone?: (changed: string[]) => void;
@@ -62,3 +64,29 @@ export function subkeyOf(key: LoadedKey, fingerprint: string): SubkeyDetail {
   if (!row) throw new Error("No such subkey on this key");
   return row;
 }
+
+/** Your own key's details page, for the controls placed through it. Null
+ *  outside it (the import preview, a contact) and while the key parses. */
+export interface OwnKey {
+  keyId: string;
+  armored: string;
+  /** Download name for the public key: whose key it is. */
+  fileName: string;
+  rows: readonly ComponentKeyRow[];
+  primary: ComponentKeyRow | undefined;
+  /** An expired or revoked primary takes every subkey with it: nothing to
+   *  manage until the key itself is usable again... */
+  editable: boolean;
+  /** ...but an expired key can be brought back, which is the point. */
+  expiryEditable: boolean;
+  /** Names and addresses listed, editable, in place of "also known as". */
+  listsIdentities: boolean;
+  /** Fingerprints the last edit changed, for a moment. */
+  highlight: ReadonlySet<string> | undefined;
+  edit: (mode: KeyEditMode) => void;
+  changeProtection: () => void;
+}
+
+export const OwnKeyContext = createContext<OwnKey | null>(null);
+
+export const useOwnKey = () => use(OwnKeyContext);

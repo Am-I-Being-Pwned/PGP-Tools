@@ -39,7 +39,8 @@ function initialKeyExpiry(key: LoadedKey): SubkeyExpiry {
 export function KeyExpiryPage() {
   const [expiry, setExpiry] = useState<SubkeyExpiry | undefined>();
   const [withSubkeys, setWithSubkeys] = useState(true);
-  const value = (key: LoadedKey) => expiry ?? initialKeyExpiry(key);
+  const value = (key: LoadedKey) =>
+    expiry !== undefined ? expiry : initialKeyExpiry(key);
   // Subkeys with their own date, which "Move subkeys too" would carry.
   const dated = (key: LoadedKey) =>
     key.rows.filter((r) => r.status !== "revoked" && r.expiresAt !== null);

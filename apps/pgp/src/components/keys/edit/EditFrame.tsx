@@ -111,7 +111,7 @@ export function EditFrame({
   edit: (key: LoadedKey) => SubkeyEdit;
   children: (key: LoadedKey) => React.ReactNode;
 }) {
-  const { key, close, onDone, switched } = useKeyEdit();
+  const { key, parseFailed, close, onDone, switched } = useKeyEdit();
   const { session } = useVault();
   const [password, setPassword] = useState("");
   const copy = COPY[kind];
@@ -137,7 +137,7 @@ export function EditFrame({
           updated = parts.publicKeyArmored;
           await replaceKeyMaterial(blob.keyId, blob.encryptedPrivateKey, parts);
         },
-        adoptHandle: session.isUnlocked(blob.keyId)
+        reopen: session.isUnlocked(blob.keyId)
           ? session.adoptAfterEdit(blob.keyId)
           : undefined,
       },
@@ -176,9 +176,15 @@ export function EditFrame({
     >
       {(api) =>
         !loaded ? (
-          <div className="flex flex-1 items-center justify-center py-10">
-            <LoaderIcon className="text-muted-foreground h-5 w-5 animate-spin" />
-          </div>
+          parseFailed ? (
+            <p className="text-destructive px-1 text-xs">
+              {t("keys_parse_failed")}
+            </p>
+          ) : (
+            <div className="flex flex-1 items-center justify-center py-10">
+              <LoaderIcon className="text-muted-foreground h-5 w-5 animate-spin" />
+            </div>
+          )
         ) : (
           <div className="space-y-4">
             {children(loaded)}
