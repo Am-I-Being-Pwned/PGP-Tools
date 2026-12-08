@@ -228,6 +228,7 @@ export interface MessageArgs {
   "extName": undefined;
   "import_action_import_contact": undefined;
   "import_action_replace_stored": undefined;
+  "import_action_revoke_own": undefined;
   "import_action_update_contact": undefined;
   "import_as_one_contact": undefined;
   "import_browse": undefined;
@@ -235,6 +236,7 @@ export interface MessageArgs {
   "import_change_no_expiry": undefined;
   "import_change_reissued": undefined;
   "import_change_revoked": undefined;
+  "import_change_revokes_own": undefined;
   "import_chip_crx": undefined;
   "import_chip_crx_title": undefined;
   "import_chip_pgp_private_title": undefined;

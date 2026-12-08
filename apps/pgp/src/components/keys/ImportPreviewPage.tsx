@@ -85,6 +85,7 @@ function ImportStatusStrip({ incoming }: { incoming: IncomingKey }) {
 }
 
 function actionLabel(incoming: IncomingKey): string {
+  if (incoming.revokesOwnKey) return t("import_action_revoke_own");
   if (!isPublicKind(incoming.kind)) {
     // Replacing a stored private key also discards its protection and passkey
     // binding, so the label says so.
@@ -331,15 +332,18 @@ export function ImportPreview({
         {canConfirm ? (
           <Button
             className="w-full"
+            // Revoking your key can't be undone: red, and never on a
+            // reflexive Return after pasting.
+            variant={incoming.revokesOwnKey ? "destructive" : undefined}
             onClick={onConfirm}
             disabled={busy}
-            autoFocus
+            autoFocus={!incoming.revokesOwnKey}
             // The button is autofocused, so Return already activates it
             // -- but nothing said so, and a keyboard user only found out
             // by trying. The chip is the affordance for a behaviour that
             // already existed. `aria-keyshortcuts` carries it for screen
             // readers; `Kbd` itself is aria-hidden and decorative.
-            aria-keyshortcuts="Enter"
+            aria-keyshortcuts={incoming.revokesOwnKey ? undefined : "Enter"}
           >
             <span className="flex w-full items-center justify-center gap-2">
               {busy
@@ -349,7 +353,7 @@ export function ImportPreview({
                     ? t("import_as_one_contact")
                     : tn("import_n_contacts", grouping.separateCount)
                   : actionLabel(incoming)}
-              {!busy && (
+              {!busy && !incoming.revokesOwnKey && (
                 <Kbd shortcut={{ key: "Enter" }} className="opacity-70" />
               )}
             </span>

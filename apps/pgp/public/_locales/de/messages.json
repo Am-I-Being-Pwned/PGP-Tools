@@ -891,6 +891,9 @@
   "import_action_replace_stored": {
     "message": "Gespeicherten Schlüssel ersetzen"
   },
+  "import_action_revoke_own": {
+    "message": "Schlüssel widerrufen"
+  },
   "import_action_update_contact": {
     "message": "Kontakt aktualisieren"
   },
@@ -996,6 +999,9 @@
   },
   "import_change_revoked": {
     "message": "Vom Inhaber widerrufen"
+  },
+  "import_change_revokes_own": {
+    "message": "Damit widerrufen Sie Ihren Schlüssel, und das lässt sich nicht rückgängig machen. Teilen Sie danach Ihren aktualisierten öffentlichen Schlüssel, damit andere ihn nicht mehr verwenden; bereits erhaltene Nachrichten können Sie weiterhin lesen."
   },
   "import_chip_crx": {
     "message": "Erweiterungsschlüssel"

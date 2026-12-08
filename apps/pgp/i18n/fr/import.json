@@ -251,6 +251,12 @@
   "import_change_reissued": {
     "message": "La clé a été réémise"
   },
+  "import_change_revokes_own": {
+    "message": "Ceci révoque votre clé, sans retour possible. Partagez ensuite votre clé publique mise à jour pour qu'on cesse de l'utiliser ; vous pourrez toujours lire les messages déjà reçus."
+  },
+  "import_action_revoke_own": {
+    "message": "Révoquer votre clé"
+  },
   "import_own_older_copy": {
     "message": "Ceci est une copie plus ancienne de votre clé : il lui manque des changements faits depuis (nouvelles sous-clés ou révocations). L'importer les annulerait, et les messages envoyés aux nouvelles sous-clés ne pourraient plus être lus. Supprimez d'abord votre clé si vous voulez vraiment récupérer cette copie."
   },

@@ -97,4 +97,7 @@ export interface IncomingKey {
    * HAND-SUPPLIED: a pasted cert must never acquire a provenance it lacks.
    */
   source?: ContactSource;
+  /** A bare revocation certificate for one of YOUR keys: saving it marks
+   *  that key revoked; it never becomes a contact. */
+  revokesOwnKey?: true;
 }

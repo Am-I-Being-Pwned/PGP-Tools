@@ -891,6 +891,9 @@
   "import_action_replace_stored": {
     "message": "Sostituisci la chiave salvata"
   },
+  "import_action_revoke_own": {
+    "message": "Revoca la tua chiave"
+  },
   "import_action_update_contact": {
     "message": "Aggiorna contatto"
   },
@@ -996,6 +999,9 @@
   },
   "import_change_revoked": {
     "message": "Revocata dal proprietario"
+  },
+  "import_change_revokes_own": {
+    "message": "Questo revoca la tua chiave e non si può annullare. Poi condividi la tua chiave pubblica aggiornata perché smettano di usarla; potrai ancora leggere i messaggi già ricevuti."
   },
   "import_chip_crx": {
     "message": "Chiave estensione"

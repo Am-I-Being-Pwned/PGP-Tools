@@ -891,6 +891,9 @@
   "import_action_replace_stored": {
     "message": "Remplacer la clé stockée"
   },
+  "import_action_revoke_own": {
+    "message": "Révoquer votre clé"
+  },
   "import_action_update_contact": {
     "message": "Mettre à jour le contact"
   },
@@ -996,6 +999,9 @@
   },
   "import_change_revoked": {
     "message": "Révoquée par son propriétaire"
+  },
+  "import_change_revokes_own": {
+    "message": "Ceci révoque votre clé, sans retour possible. Partagez ensuite votre clé publique mise à jour pour qu'on cesse de l'utiliser ; vous pourrez toujours lire les messages déjà reçus."
   },
   "import_chip_crx": {
     "message": "Clé d'extension"

@@ -219,6 +219,17 @@ The engine refuses too: `signing_keypair` checks the cert's own
 revocation, because Sequoia's per-key `.revoked(false)` lets the keys
 of a revoked cert through.
 
+A revocation CERTIFICATE imported for your own key (`saveOwnRevocation`)
+changes only the public half and sets `revoked`: the certificate exists
+for when the secret half can't be opened, so it asks for no credential
+and leaves the seal as it was. The engine check above therefore doesn't
+see it; `pgpSignerId` and `buildEncryptRecipients` (which read
+`revoked`) are what keep it from signing or being encrypted to. Edits
+stay closed (the public primary reads revoked), an older private copy
+is refused on import, and the merge is compare-and-swapped against the
+public key the preview read. A private backup exported afterwards still
+lacks the revocation: keep the certificate with it.
+
 CRX signing keys (§10) and imported SSH identities (§13) live in
 **separate** stores — `CRX_KEY_STORE` and `SSH_KEY_STORE` — and never
 touch `KEY_STORE`, so this invariant is unaffected: `insert_key` still

@@ -18,6 +18,7 @@ import {
   removeKey,
   replaceKeyMaterial,
   replaceKeyProtection,
+  revokeOwnPublicKey,
   updateAlias,
   type ProtectedKeyBlob,
 } from "~/lib/storage/keyring";
@@ -272,6 +273,32 @@ describe("replaceKeyMaterial", () => {
     await expect(replaceKeyMaterial("NOPE", "Y3Q=", edited)).rejects.toThrow(
       /not in the keyring/,
     );
+  });
+});
+
+describe("revokeOwnPublicKey", () => {
+  it("marks the key revoked and swaps only its public half", async () => {
+    await addKey(blob({ alias: "work" }));
+    const [before] = await getKeyring();
+    await revokeOwnPublicKey("FPR1", before.publicKeyArmored, "REVOKED-PUB");
+    const [stored] = await getKeyring();
+    expect(stored).toMatchObject({
+      publicKeyArmored: "REVOKED-PUB",
+      revoked: true,
+      alias: "work",
+      encryptedPrivateKey: before.encryptedPrivateKey,
+      iv: before.iv,
+      protection: before.protection,
+    });
+  });
+
+  it("refuses when the public key changed since the preview", async () => {
+    await addKey(blob());
+    await expect(
+      revokeOwnPublicKey("FPR1", "AN-OLDER-COPY", "REVOKED-PUB"),
+    ).rejects.toThrow(/changed while it was being revoked/);
+    const [stored] = await getKeyring();
+    expect(stored.revoked).toBeUndefined();
   });
 });
 

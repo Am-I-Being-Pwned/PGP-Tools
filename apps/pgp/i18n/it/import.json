@@ -251,6 +251,12 @@
   "import_change_reissued": {
     "message": "La chiave è stata riemessa"
   },
+  "import_change_revokes_own": {
+    "message": "Questo revoca la tua chiave e non si può annullare. Poi condividi la tua chiave pubblica aggiornata perché smettano di usarla; potrai ancora leggere i messaggi già ricevuti."
+  },
+  "import_action_revoke_own": {
+    "message": "Revoca la tua chiave"
+  },
   "import_own_older_copy": {
     "message": "Questa è una copia più vecchia della tua chiave: le mancano modifiche successive (nuove sottochiavi o revoche). Importarla le annullerebbe, e i messaggi inviati alle sottochiavi più recenti non sarebbero più leggibili. Elimina prima la tua chiave se vuoi davvero riavere questa copia."
   },

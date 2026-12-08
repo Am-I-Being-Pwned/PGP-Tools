@@ -1130,6 +1130,10 @@
     "message": "Replace stored key",
     "description": "Preview primary button for a private key that replaces one already stored. Button width."
   },
+  "import_action_revoke_own": {
+    "message": "Revoke your key",
+    "description": "Import preview button that applies a revocation certificate to one of the user's own keys."
+  },
   "import_action_update_contact": {
     "message": "Update contact",
     "description": "Preview primary button for a public key that updates an existing contact. Button width."
@@ -1252,6 +1256,10 @@
   "import_change_revoked": {
     "message": "Revoked by its owner",
     "description": "One line in the 'what changed' list of the update preview: the incoming copy revokes the stored key."
+  },
+  "import_change_revokes_own": {
+    "message": "This revokes your key, and can't be undone. Share your updated public key afterwards so people stop using it; you can still read messages already sent to it.",
+    "description": "The 'what changed' line when an imported revocation certificate is for one of the user's own keys."
   },
   "import_chip_crx": {
     "message": "Extension key",

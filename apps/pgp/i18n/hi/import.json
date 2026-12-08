@@ -251,6 +251,12 @@
   "import_change_reissued": {
     "message": "कुंजी फिर से जारी की गई है"
   },
+  "import_change_revokes_own": {
+    "message": "इससे आपकी कुंजी रद्द हो जाएगी, और इसे वापस नहीं लिया जा सकता। इसके बाद अपनी अपडेट की गई सार्वजनिक कुंजी साझा करें ताकि लोग इसका उपयोग बंद कर दें; पहले से भेजे गए संदेश आप फिर भी पढ़ सकेंगे।"
+  },
+  "import_action_revoke_own": {
+    "message": "अपनी कुंजी रद्द करें"
+  },
   "import_own_older_copy": {
     "message": "यह आपकी कुंजी की पुरानी प्रति है: इसमें बाद के बदलाव (नई सबकुंजियाँ या रद्दीकरण) नहीं हैं। इसे आयात करने से वे बदलाव मिट जाएँगे, और नई सबकुंजियों को भेजे गए संदेश पढ़े नहीं जा सकेंगे। अगर आपको सच में यही प्रति वापस चाहिए, तो पहले अपनी कुंजी हटाएँ।"
   },
@@ -343,5 +349,122 @@
   },
   "import_keyserver_server_error": {
     "message": "$host$ अभी जवाब नहीं दे सका। थोड़ी देर में फिर से कोशिश करें।"
+  },
+  "import_change_revoked": {
+    "message": "इसके मालिक ने निरस्त किया"
+  },
+  "import_reject_revocation_unknown": {
+    "message": "यह निरस्तीकरण प्रमाणपत्र ऐसी कुंजी के लिए है जो आपके पास नहीं है, इसलिए निरस्त करने के लिए कुछ नहीं है।"
+  },
+  "import_revocation_headline": {
+    "message": "निरस्तीकरण प्रमाणपत्र"
+  },
+  "import_keyserver_wrong_key": {
+    "message": "$host$ ने ऐसी कुंजी लौटाई जो $subject$ से मेल नहीं खाती, इसलिए उसे आयात नहीं किया गया।"
+  },
+  "import_status_replaces": {
+    "message": "$name$ के लिए आपकी मौजूदा कुंजी की जगह लेती है"
+  },
+  "import_review_title": {
+    "message": "कुंजियों की समीक्षा करें"
+  },
+  "import_review_intro_one": {
+    "message": "$count$ कुंजी मिली। जब तक आप नहीं चुनते, कुछ भी सहेजा नहीं जाता।"
+  },
+  "import_review_intro_other": {
+    "message": "$count$ कुंजियां मिलीं। जब तक आप नहीं चुनते, कुछ भी सहेजा नहीं जाता।"
+  },
+  "import_review_status_new": {
+    "message": "नई"
+  },
+  "import_review_status_update": {
+    "message": "अपडेट"
+  },
+  "import_review_status_revoked": {
+    "message": "निरस्त"
+  },
+  "import_review_status_duplicate": {
+    "message": "पहले से सहेजी गई"
+  },
+  "import_review_status_rejected": {
+    "message": "आयात नहीं हो सकती"
+  },
+  "import_review_conflict_address": {
+    "message": "$email$ पहले से $name$ ($keyid$) का है। यह एक अलग कुंजी है - इस पर भरोसा करने से पहले उनसे पुष्टि करें।"
+  },
+  "import_review_conflict_name": {
+    "message": "$name$ ($keyid$) के नाम जैसा दिखता है, लेकिन इसमें अलग अक्षर हैं। इस पर भरोसा करने से पहले उनसे पुष्टि करें।"
+  },
+  "import_review_choice_aria": {
+    "message": "$name$ के साथ क्या करें"
+  },
+  "import_review_choice_skip": {
+    "message": "छोड़ें"
+  },
+  "import_review_choice_keep_both": {
+    "message": "दोनों रखें"
+  },
+  "import_review_choice_import": {
+    "message": "आयात करें"
+  },
+  "import_review_choice_replace": {
+    "message": "बदलें"
+  },
+  "import_review_import_none": {
+    "message": "कुछ भी नहीं चुना गया"
+  },
+  "import_review_import_n_one": {
+    "message": "$count$ कुंजी आयात करें"
+  },
+  "import_review_import_n_other": {
+    "message": "$count$ कुंजियां आयात करें"
+  },
+  "import_review_import_all": {
+    "message": "सभी आयात करें"
+  },
+  "import_review_import_all_risky": {
+    "message": "फिर भी सभी आयात करें"
+  },
+  "import_review_import_all_note_one": {
+    "message": "इसमें $count$ ऐसी कुंजी है जो आपके किसी मौजूदा संपर्क की होने का दावा करती है।"
+  },
+  "import_review_import_all_note_other": {
+    "message": "इसमें $count$ ऐसी कुंजियां हैं जो आपके किसी मौजूदा संपर्क की होने का दावा करती हैं।"
+  },
+  "import_replaced_contacts_one": {
+    "message": "$count$ संपर्क की कुंजी बदली गई"
+  },
+  "import_replaced_contacts_other": {
+    "message": "$count$ संपर्कों की कुंजियां बदली गईं"
+  },
+  "import_review_conflict_address_revoked": {
+    "message": "$email$ पहले $name$ ($keyid$) का था, जिसकी कुंजी अब निरस्त है। उनसे पुष्टि करें कि यह नई कुंजी उन्हीं की है।"
+  },
+  "import_review_conflict_key_update": {
+    "message": "इससे $name$ ($keyid$) में कुंजियां जुड़ती हैं, इसलिए उन्हें भेजे गए संदेश नई कुंजियों तक भी पहुंचेंगे। सहेजने से पहले उनसे पुष्टि करें।"
+  },
+  "import_review_conflict_key_contact": {
+    "message": "इसमें $name$ ($keyid$) के लिए आपकी मौजूदा कुंजी, दूसरी कुंजियों के साथ समूह में शामिल है। सहेजने से पहले उनसे पुष्टि करें।"
+  },
+  "import_review_conflict_key_own": {
+    "message": "इसमें आपकी अपनी कुंजी ($keyid$), दूसरी कुंजियों के साथ समूह में शामिल है। सहेजने से पहले पक्का करें कि वे सभी आपकी हैं।"
+  },
+  "import_review_conflict_address_lookalike": {
+    "message": "$email$, $name$ ($keyid$) के पते $theirs$ जैसा दिखता है, लेकिन यह एक अलग पता है। इस पर भरोसा करने से पहले उनसे पुष्टि करें।"
+  },
+  "import_review_all_keys_off": {
+    "message": "यह खाता अब भी जिन कुंजियों को सूचीबद्ध करता है, वे सभी आपने बंद की हैं। सहेजने पर, जब तक आप किसी एक को फिर से चालू नहीं करते, इस संपर्क के पास एन्क्रिप्ट करने के लिए कोई कुंजी नहीं होगी।"
+  },
+  "import_github_refresh_all_held": {
+    "message": "$username$ अब इस संपर्क के लिए सहेजी गई कुछ कुंजियां सूचीबद्ध नहीं करता, और जो कुंजियां यह अब भी सूचीबद्ध करता है वे सभी आपके किसी दूसरे संपर्क की या आपकी हैं, इसलिए इसे अपडेट नहीं किया जा सकता। अगर आप अब इसकी पुरानी कुंजियों के लिए एन्क्रिप्ट नहीं करना चाहते, तो यह संपर्क हटा दें।"
+  },
+  "import_review_status_your_key": {
+    "message": "आपकी कुंजी"
+  },
+  "import_review_conflict_same_name": {
+    "message": "$name$ ($keyid$) का भी यही नाम है, और कोई ईमेल पता दोनों को अलग नहीं करता। इस पर भरोसा करने से पहले उनसे पुष्टि करें।"
+  },
+  "import_review_replace_many": {
+    "message": "बदलने का विकल्प नहीं है: एक से ज़्यादा संपर्कों का यह पता है।"
   }
 }

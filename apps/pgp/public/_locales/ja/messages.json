@@ -891,6 +891,9 @@
   "import_action_replace_stored": {
     "message": "保存済みの鍵を置き換え"
   },
+  "import_action_revoke_own": {
+    "message": "鍵を失効させる"
+  },
   "import_action_update_contact": {
     "message": "連絡先を更新"
   },
@@ -996,6 +999,9 @@
   },
   "import_change_revoked": {
     "message": "所有者により失効"
+  },
+  "import_change_revokes_own": {
+    "message": "これにより鍵が失効します。元に戻すことはできません。その後、更新した公開鍵を共有して使用をやめてもらいましょう。既に届いたメッセージは引き続き読めます。"
   },
   "import_chip_crx": {
     "message": "拡張機能の鍵"

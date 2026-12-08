@@ -891,6 +891,9 @@
   "import_action_replace_stored": {
     "message": "Reemplazar clave guardada"
   },
+  "import_action_revoke_own": {
+    "message": "Revocar tu clave"
+  },
   "import_action_update_contact": {
     "message": "Actualizar contacto"
   },
@@ -996,6 +999,9 @@
   },
   "import_change_revoked": {
     "message": "Revocada por su propietario"
+  },
+  "import_change_revokes_own": {
+    "message": "Esto revoca tu clave y no se puede deshacer. Después, comparte tu clave pública actualizada para que dejen de usarla; podrás seguir leyendo los mensajes que ya te enviaron."
   },
   "import_chip_crx": {
     "message": "Clave de extensión"

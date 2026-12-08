@@ -891,6 +891,9 @@
   "import_action_replace_stored": {
     "message": "Substituir chave armazenada"
   },
+  "import_action_revoke_own": {
+    "message": "Revogar sua chave"
+  },
   "import_action_update_contact": {
     "message": "Atualizar contato"
   },
@@ -996,6 +999,9 @@
   },
   "import_change_revoked": {
     "message": "Revogada pelo proprietário"
+  },
+  "import_change_revokes_own": {
+    "message": "Isso revoga sua chave e não pode ser desfeito. Depois, compartilhe sua chave pública atualizada para que parem de usá-la; você ainda poderá ler as mensagens já enviadas a ela."
   },
   "import_chip_crx": {
     "message": "Chave de extensão"

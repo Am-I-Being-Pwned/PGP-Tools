@@ -152,7 +152,13 @@ export function ImportAllKeysPage({
     const keys: IncomingKey[] = [];
     for (const block of blocks) {
       const prepared = await prepareImport(block, stored);
-      keys.push(...prepared.keys.filter((k) => isPublicKind(k.kind)));
+      // A revocation of your own key is only applied from Import Key, where
+      // it's shown and confirmed on its own: never filed as a contact.
+      keys.push(
+        ...prepared.keys.filter(
+          (k) => isPublicKind(k.kind) && !k.revokesOwnKey,
+        ),
+      );
     }
     // Merged so every User ID is checked; conflicts are recomputed across
     // the whole backup in `withConflicts`.

@@ -284,6 +284,58 @@ describe("prepareImport: a bare revocation certificate", () => {
     expect(prepared.keys[0].changes).toContain("Revoked by its owner");
   });
 
+  /** The bare revocation fails to parse as a key; merges come back revoked. */
+  function revocationParses() {
+    vi.mocked(revocationIssuers).mockResolvedValue([FP.slice(-16)]);
+    parsesAs(info(), revokedInfo());
+    vi.mocked(parseKeys).mockImplementation((armored) =>
+      armored === "REVOCATION"
+        ? Promise.reject(new Error("Unrecognized token Signature Packet"))
+        : Promise.resolve([
+            armored === "MERGED"
+              ? { keyInfo: revokedInfo(), armored: "MERGED" }
+              : { keyInfo: info(), armored },
+          ]),
+    );
+  }
+
+  it("revokes your own key, flagged so it never becomes a contact", async () => {
+    revocationParses();
+    const prepared = await prepareImport("REVOCATION", {
+      own: [storedKey()],
+      contacts: [],
+    });
+    expect(prepared.keys[0]).toMatchObject({
+      status: "update",
+      revokesOwnKey: true,
+      publicArmored: "MERGED",
+    });
+    expect(prepared.keys[0].changes[0]).toMatch(/revokes your key/);
+  });
+
+  it("picks your key over a contact holding the same id", async () => {
+    revocationParses();
+    const prepared = await prepareImport("REVOCATION", {
+      own: [storedKey({ armored: "ARMOR-OWN" })],
+      contacts: [storedKey({ armored: "ARMOR-CONTACT" })],
+    });
+    expect(prepared.keys[0].revokesOwnKey).toBe(true);
+    expect(mergePublicKey).toHaveBeenCalledWith("ARMOR-OWN", "REVOCATION");
+    expect(mergePublicKey).not.toHaveBeenCalledWith(
+      "ARMOR-CONTACT",
+      "REVOCATION",
+    );
+  });
+
+  it("leaves a contact's revocation a contact update", async () => {
+    revocationParses();
+    const prepared = await prepareImport("REVOCATION", {
+      own: [],
+      contacts: [storedKey()],
+    });
+    expect(prepared.keys[0].revokesOwnKey).toBeUndefined();
+  });
+
   it("says it names a key you don't have, rather than 'not a key'", async () => {
     vi.mocked(parseKeys).mockRejectedValue(new Error("Signature Packet"));
     vi.mocked(revocationIssuers).mockResolvedValue(["0123456789ABCDEF"]);

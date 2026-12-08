@@ -999,6 +999,9 @@
   "import_action_replace_stored": {
     "message": "Заменить сохранённый ключ"
   },
+  "import_action_revoke_own": {
+    "message": "Отозвать ключ"
+  },
   "import_action_update_contact": {
     "message": "Обновить контакт"
   },
@@ -1184,6 +1187,9 @@
   },
   "import_change_revoked": {
     "message": "Отозван владельцем"
+  },
+  "import_change_revokes_own": {
+    "message": "Это отзывает ваш ключ, и отменить это нельзя. Затем поделитесь обновлённым открытым ключом, чтобы им перестали пользоваться; уже полученные сообщения вы по-прежнему сможете прочитать."
   },
   "import_chip_crx": {
     "message": "Ключ расширения"

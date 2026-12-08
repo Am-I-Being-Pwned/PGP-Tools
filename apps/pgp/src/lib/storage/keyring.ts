@@ -255,6 +255,37 @@ export async function replaceKeyMaterial(
   );
 }
 
+/**
+ * Save a revocation certificate applied to your key's PUBLIC half. The
+ * sealed secret is left as is: such a certificate is for when it can't be
+ * opened (lost password). `expectedPublic` is the copy it was merged into:
+ * if an edit replaced it meanwhile, this refuses rather than drop the edit.
+ */
+export async function revokeOwnPublicKey(
+  keyId: string,
+  expectedPublic: string,
+  revokedPublic: string,
+): Promise<void> {
+  await keyringStore.update(
+    keyId,
+    (key) => {
+      if (key.publicKeyArmored !== expectedPublic) {
+        throw new AppError(
+          "key-changed",
+          "This key changed while it was being revoked. Try again.",
+        );
+      }
+      key.publicKeyArmored = revokedPublic;
+      key.revoked = true;
+    },
+    {
+      onMissing: (id) => {
+        throw new AppError("key-not-found", `Key ${id} is not in the keyring`);
+      },
+    },
+  );
+}
+
 /** Backfill an imported key's revocation certificate. Overwriting is
  *  harmless: every minted revocation cert stays valid. */
 export async function updateRevocationCertificate(

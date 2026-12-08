@@ -89,6 +89,7 @@ describe("IncomingKey", () => {
       // Provenance only; no key material.
       source: true,
       allKeysOff: true,
+      revokesOwnKey: true,
     };
     const names = Object.keys(FIELDS);
 

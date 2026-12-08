@@ -197,7 +197,28 @@ async function classifyImport(
   try {
     certs = await parseKeys(text);
   } catch {
-    // Not a key -- but maybe a bare revocation certificate.
+    // Not a key -- but maybe a bare revocation certificate. Your own keys
+    // first, as everywhere: a contact holding the same id never wins.
+    const own = await applyRevocation(
+      text,
+      stored.own.map((k) => ({ keyId: k.keyId, armored: k.armored })),
+    );
+    if (own && own !== "unknown") {
+      const key = await classifyCert(own.keyInfo, own.armored, stored.own);
+      return {
+        keys: [
+          key.status === "update"
+            ? {
+                ...key,
+                revokesOwnKey: true,
+                changes: [t("import_change_revokes_own")],
+              }
+            : key,
+        ],
+        secrets: new Map(),
+        unparseable: false,
+      };
+    }
     const revoked = await applyRevocation(
       text,
       stored.contacts.map((c) => ({ keyId: c.keyId, armored: c.armored })),

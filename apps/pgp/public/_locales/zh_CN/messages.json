@@ -891,6 +891,9 @@
   "import_action_replace_stored": {
     "message": "替换已存储的密钥"
   },
+  "import_action_revoke_own": {
+    "message": "吊销你的密钥"
+  },
   "import_action_update_contact": {
     "message": "更新联系人"
   },
@@ -996,6 +999,9 @@
   },
   "import_change_revoked": {
     "message": "已被所有者吊销"
+  },
+  "import_change_revokes_own": {
+    "message": "这会吊销你的密钥，且无法撤销。之后请分享更新后的公钥，让别人停止使用它；已发给你的消息仍可阅读。"
   },
   "import_chip_crx": {
     "message": "扩展程序密钥"

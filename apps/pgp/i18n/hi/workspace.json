@@ -443,10 +443,117 @@
   "workspace_error_unlock_failed": {
     "message": "अनलॉक विफल रहा। फिर से कोशिश करें।"
   },
+  "workspace_reply": { "message": "जवाब दें" },
+  "workspace_reply_failed": { "message": "जवाब वाला टैब नहीं खुल सका" },
+  "workspace_reader_title": { "message": "संदेश - PGP Tools" },
+  "workspace_reader_locked": { "message": "डिक्रिप्ट करने के लिए अनलॉक करें" },
+  "workspace_reader_unavailable": { "message": "यह संदेश अब उपलब्ध नहीं है।" },
   "workspace_char_count_one": {
     "message": "$count$ अक्षर"
   },
   "workspace_char_count_other": {
     "message": "$count$ अक्षर"
-  }
+  },
+  "workspace_signed_on": { "message": "$date$ को हस्ताक्षरित" },
+  "workspace_signer_key_retired": {
+    "message": "जिस कुंजी से यह बना, उसकी अवधि तब से समाप्त हो गई है या उसे निरस्त कर दिया गया है"
+  },
+  "workspace_also_signed_by": { "message": "$names$ के भी हस्ताक्षर" },
+  "workspace_unverified_cosigners_one": {
+    "message": "ऐसी कुंजी से $count$ और हस्ताक्षर जो आपके पास नहीं है"
+  },
+  "workspace_unverified_cosigners_other": {
+    "message": "ऐसी कुंजियों से $count$ और हस्ताक्षर जो आपके पास नहीं हैं"
+  },
+  "workspace_files_mixed_signers": { "message": "अलग-अलग हस्ताक्षरकर्ता" },
+  "workspace_file_signature": { "message": "$name$: $outcome$" },
+  "workspace_file_not_signed": { "message": "हस्ताक्षरित नहीं" },
+  "workspace_signature_covers_original": {
+    "message": "हस्ताक्षर मूल संदेश को कवर करता है, इस अनुवाद को नहीं"
+  },
+  "workspace_signature_verified_retired": { "message": "कुंजी अब मान्य नहीं" },
+  "workspace_signed_for_others": {
+    "message": "$names$ के लिए हस्ताक्षरित, आपके लिए नहीं"
+  },
+  "workspace_signature_verified_not_for_you": { "message": "आपके लिए नहीं" },
+  "workspace_error_verify_file_too_large": {
+    "message": "$name$ यहां सत्यापित करने के लिए बहुत बड़ी है (सीमा $limit$)।"
+  },
+  "workspace_error_verify_not_utf8": {
+    "message": "$name$ UTF-8 टेक्स्ट नहीं है, इसलिए इसे हस्ताक्षरित संदेश के रूप में सत्यापित नहीं किया जा सकता। अगर इसका अलग हस्ताक्षर (.asc या .sig) है, तो उसे भी जोड़ें।"
+  },
+  "workspace_signed_text_hidden_chars": {
+    "message": "हस्ताक्षरित टेक्स्ट में अदृश्य या टेक्स्ट-दिशा वाले वर्ण हैं, इसलिए हो सकता है यह स्क्रीन पर वैसा न दिखे जैसा लिखा गया था"
+  },
+  "workspace_signer_not_verified": {
+    "message": "कुंजी आपने सत्यापित चिह्नित नहीं की"
+  },
+  "workspace_not_encrypted": { "message": "एन्क्रिप्टेड नहीं" },
+  "workspace_signed_not_encrypted": {
+    "message": "हस्ताक्षरित, लेकिन एन्क्रिप्टेड नहीं: यह प्रति आपको कोई भी भेज सकता था"
+  },
+  "workspace_status_not_encrypted": {
+    "message": "यह संदेश एन्क्रिप्ट नहीं किया गया था, इसलिए यह प्रति आपको कोई भी भेज सकता था और रास्ते में पढ़ सकता था।"
+  },
+  "workspace_not_encrypted_not_signed": {
+    "message": "न एन्क्रिप्टेड, न हस्ताक्षरित"
+  },
+  "workspace_error_batch_not_encrypted": {
+    "message": "$name$ एन्क्रिप्टेड नहीं है। इसमें क्या है, यह देखने के लिए इसे अलग से डिक्रिप्ट करें।"
+  },
+  "workspace_signature_verified_line_breaks": { "message": "लाइन ब्रेक जांचें" },
+  "workspace_signed_text_lone_cr": {
+    "message": "हस्ताक्षरित टेक्स्ट में बिना लाइन फ़ीड वाला कैरिज रिटर्न है (␍ के रूप में दिखाया गया), इसलिए हो सकता है इसके लाइन ब्रेक वैसे न दिखें जैसे हस्ताक्षरकर्ता ने लिखे थे"
+  },
+  "workspace_signature_not_addressed": {
+    "message": "हस्ताक्षर में यह नहीं लिखा कि यह आपके लिए था, इसलिए हो सकता है इसे आगे भेजा गया हो"
+  },
+  "workspace_detected_keys_known": {
+    "message": "$names$ की कुंजियां आपके पास पहले से हैं।"
+  },
+  "workspace_detected_keys_in_message": {
+    "message": "इस संदेश में $names$ की सार्वजनिक कुंजियां हैं।"
+  },
+  "workspace_detected_keys_pasted": {
+    "message": "ये $names$ की सार्वजनिक कुंजियां हैं।"
+  },
+  "workspace_sign_hidden_chars": {
+    "message": "इस टेक्स्ट में ऐसे वर्ण हैं जो दिखते नहीं ($chars$)। वे इसके अर्थ का क्रम बदल सकते हैं या कुछ छिपा सकते हैं, और उन पर जैसे हैं वैसे ही हस्ताक्षर होंगे।"
+  },
+  "workspace_sign_hidden_chars_anyway": { "message": "फिर भी हस्ताक्षर करें" },
+  "workspace_sign_hidden_chars_remove": { "message": "उन्हें हटाएं" },
+  "workspace_auto_run_too_large": {
+    "message": "यह संदेश अपने आप खुलने के लिए बहुत बड़ा है। इसे नीचे दिए बटन से खोलें।"
+  },
+  "workspace_status_signed_detached": {
+    "message": "हस्ताक्षर किया गया। $signature$ एक अलग हस्ताक्षर है: इसे $name$ के साथ साझा करें, जो अपरिवर्तित रहती है।"
+  },
+  "workspace_error_sign_file_too_large": {
+    "message": "$name$ यहां हस्ताक्षर करने के लिए बहुत बड़ी है (सीमा $limit$)।"
+  },
+  "workspace_files_signed_detached": {
+    "message": "हस्ताक्षरित फ़ाइलें: $count$। अलग हस्ताक्षर, जिन्हें उनकी फ़ाइलों के साथ साझा करना है: $names$"
+  },
+  "workspace_error_detached_ambiguous": {
+    "message": "$name$ इनमें से किसी भी फ़ाइल के साथ सत्यापित नहीं होता, इसलिए पता नहीं चल सकता कि यह किस पर हस्ताक्षर है। सिर्फ़ वह फ़ाइल जिस पर यह हस्ताक्षर है और हस्ताक्षर जोड़ें।"
+  },
+  "workspace_error_detached_no_signature": {
+    "message": "यहां कोई हस्ताक्षर $name$ को कवर नहीं करता। इसकी हस्ताक्षर फ़ाइल (.asc या .sig) भी जोड़ें।"
+  },
+  "workspace_detached_checked_with": {
+    "message": "$name$ को $signature$ से जांचा गया"
+  },
+  "workspace_error_detached_misnamed": {
+    "message": "$name$ में एक हस्ताक्षर है, लेकिन इसका नाम हस्ताक्षर फ़ाइल (.asc या .sig) जैसा नहीं है, इसलिए इसे हस्ताक्षर नहीं माना जाएगा। अगर यह हस्ताक्षर है, तो इसका नाम बदलें।"
+  },
+  "workspace_error_detached_mismatch": {
+    "message": "$name$ इस हस्ताक्षर से मेल नहीं खाती: हस्ताक्षर के बाद यह बदल गई है, या हस्ताक्षर किसी दूसरी फ़ाइल का है।"
+  },
+  "workspace_detached_verified": { "message": "$name$ हस्ताक्षरित है" },
+  "workspace_verify_one_pair": {
+    "message": "एक बार में एक ही जांच: $name$ की जगह नई फ़ाइल ली गई।"
+  },
+  "workspace_verify_slot_signature": { "message": "हस्ताक्षर" },
+  "workspace_verify_slot_file": { "message": "वह फ़ाइल जिस पर हस्ताक्षर है" },
+  "workspace_verify_add_file": { "message": "वह फ़ाइल जोड़ें जिसका यह हस्ताक्षर है" }
 }
