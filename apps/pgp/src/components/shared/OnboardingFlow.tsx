@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LoaderIcon } from "lucide-react";
 
-import { Button } from "@amibeingpwned/ui";
+import { Button, cn, SwitchRow } from "@amibeingpwned/ui";
 
 import {
   EMPTY_IDENTITY,
@@ -131,6 +131,7 @@ export function OnboardingFlow({
   const [presetChoice, setPresetChoice] = useState<PresetId>("careful");
   // Passkey path only: a password master has no PRF to reuse.
   const [unlockKeysOnOpen, setUnlockKeysOnOpen] = useState(false);
+  const showUnlockOnOpen = !presetPinsNeverCache(presetChoice);
 
   const finishOnboarding = async (preset?: PresetId) => {
     if (preset) {
@@ -446,24 +447,35 @@ export function OnboardingFlow({
               </p>
             </div>
 
-            <PresetPicker selected={presetChoice} onSelect={setPresetChoice} />
+            <div>
+              <PresetPicker
+                selected={presetChoice}
+                onSelect={setPresetChoice}
+              />
 
-            {masterCredentialId && !presetPinsNeverCache(presetChoice) && (
-              <label className="bg-card flex cursor-pointer items-start gap-3 rounded-xl p-3 text-sm">
-                <input
-                  type="checkbox"
-                  className="mt-0.5"
-                  checked={unlockKeysOnOpen}
-                  onChange={(e) => setUnlockKeysOnOpen(e.target.checked)}
-                />
-                <span>
-                  {t("app_onboarding_unlock_with_vault")}
-                  <span className="text-muted-foreground block text-xs">
-                    {t("app_onboarding_unlock_with_vault_hint")}
-                  </span>
-                </span>
-              </label>
-            )}
+              {masterCredentialId && (
+                <div
+                  inert={!showUnlockOnOpen}
+                  aria-hidden={!showUnlockOnOpen}
+                  className={cn(
+                    "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
+                    showUnlockOnOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0",
+                  )}
+                >
+                  <div className="min-h-0 overflow-hidden">
+                    <SwitchRow
+                      className="mt-3"
+                      title={t("app_onboarding_unlock_with_vault")}
+                      description={t("app_onboarding_unlock_with_vault_hint")}
+                      checked={unlockKeysOnOpen}
+                      onCheckedChange={setUnlockKeysOnOpen}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2 pt-4">
