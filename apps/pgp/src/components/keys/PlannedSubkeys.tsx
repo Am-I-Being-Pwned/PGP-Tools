@@ -15,6 +15,7 @@ import { t } from "~/lib/i18n";
 import type { ComponentKeyRow } from "./key-facts";
 import { SubkeyRow } from "./KeyPreviewBody";
 import {
+  effectiveExpiry,
   MAX_PLANNED_SUBKEYS,
   missingPurpose,
   plannedSubkey,
@@ -44,14 +45,9 @@ function previewRow(
     canAuthenticate: false,
     status: "active",
     // Unknown (a custom date still to pick): say nothing rather than guess.
-    expiresAt:
-      p.expiry === "key"
-        ? keyExpiresAt === undefined
-          ? undefined
-          : keyExpiresAt
-        : p.expiry === null
-          ? (keyExpiresAt ?? null)
-          : p.expiry.getTime(),
+    expiresAt: ((e) => (e === "key" ? keyExpiresAt : (e?.getTime() ?? null)))(
+      effectiveExpiry(p, keyExpiresAt),
+    ),
   };
 }
 
@@ -64,6 +60,7 @@ export function PlannedSubkeys({
   onChange,
   v6,
   keyExpiresAt,
+  notice,
 }: {
   plan: readonly PlannedSubkey[];
   onChange: (plan: PlannedSubkey[]) => void;
@@ -71,6 +68,8 @@ export function PlannedSubkeys({
   v6: boolean;
   /** The key's own end: null never, undefined not known yet. */
   keyExpiresAt: number | null | undefined;
+  /** Shown above the list, e.g. that a type switch replaced it. */
+  notice?: string;
 }) {
   // The subkey being edited, as a draft: nothing changes until Done. A
   // new one isn't in the plan until then either.
@@ -98,6 +97,11 @@ export function PlannedSubkeys({
   return (
     <div className="space-y-1.5">
       <BlockLabel>{t("keygen_subkeys_label")}</BlockLabel>
+      {notice && (
+        <p className="text-muted-foreground px-1 text-[11px]" role="status">
+          {notice}
+        </p>
+      )}
       <BlockStack>
         {plan.map((p) => (
           <SubkeyRow
@@ -108,7 +112,14 @@ export function PlannedSubkeys({
                 type="button"
                 aria-label={t("keygen_subkey_edit_aria")}
                 title={t("keygen_subkey_edit_aria")}
-                onClick={() => setEditing({ draft: p, isNew: false })}
+                onClick={() =>
+                  setEditing({
+                    // Opens on what it will really be: a date the key's
+                    // expiry has since overtaken shows as "with the key".
+                    draft: { ...p, expiry: effectiveExpiry(p, keyExpiresAt) },
+                    isNew: false,
+                  })
+                }
                 className="text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-ring/50 -my-1 -mr-1.5 flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
               >
                 <PencilIcon className="h-3.5 w-3.5" />
@@ -225,29 +236,40 @@ function PlannedSubkeyPage({
             value={draft.algorithm}
             onChange={(algorithm) => setDraft({ ...draft, algorithm })}
           />
-          <SubkeyExpiryField
-            value={
-              draft.expiry === "key"
-                ? keyExpiresAt
-                  ? new Date(keyExpiresAt)
-                  : null
-                : draft.expiry
-            }
-            // The key's own end is "as long as the key", so it follows if
-            // the key's expiry changes.
-            onChange={(d) =>
-              setDraft({
-                ...draft,
-                expiry:
-                  d &&
-                  keyExpiresAt &&
-                  d.toDateString() === new Date(keyExpiresAt).toDateString()
-                    ? "key"
-                    : d,
-              })
-            }
-            keyExpiresAt={keyExpiresAt ?? null}
-          />
+          {keyExpiresAt === undefined ? (
+            // The key's own date is picked on the next step, so there's
+            // nothing to set a subkey's against yet.
+            <div className="space-y-1.5">
+              <BlockLabel>{t("subkeys_expires_label")}</BlockLabel>
+              <p className="text-muted-foreground px-1 text-[11px]">
+                {t("keygen_subkey_expiry_pending")}
+              </p>
+            </div>
+          ) : (
+            <SubkeyExpiryField
+              value={
+                draft.expiry === "key"
+                  ? keyExpiresAt
+                    ? new Date(keyExpiresAt)
+                    : null
+                  : draft.expiry
+              }
+              // The key's own end is "as long as the key", so it follows if
+              // the key's expiry changes.
+              onChange={(d) =>
+                setDraft({
+                  ...draft,
+                  expiry:
+                    d &&
+                    keyExpiresAt &&
+                    d.toDateString() === new Date(keyExpiresAt).toDateString()
+                      ? "key"
+                      : d,
+                })
+              }
+              keyExpiresAt={keyExpiresAt}
+            />
+          )}
           {!isNew && (
             <button
               type="button"

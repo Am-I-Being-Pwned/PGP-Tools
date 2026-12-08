@@ -1080,7 +1080,10 @@ certify-only primary and adds exactly that list through the same
 `add_subkey` as a later edit, so the same algorithm rules hold (ML-DSA
 only in a v6 key, ML-KEM never signs). `build_planned_cert` refuses a
 plan with no signing or no encryption subkey, or more than 8 (each RSA
-subkey is seconds of keygen).
+subkey is seconds of keygen). A subkey date on or past the key's own end,
+or "never" on a key that expires, is sent as "as long as the key"
+(`effectiveExpiry` in `subkey-plan.ts`), so a subkey never claims a
+lifetime its key doesn't have.
 
 **Post-quantum (opt-in, `type: "pqc"`).** For users whose correspondents
 can read v6, the generator also makes a v6 (RFC 9580) key: an

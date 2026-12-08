@@ -385,5 +385,11 @@
   },
   "keygen_subkeys_need_encrypt": {
     "message": "Fügen Sie einen Verschlüsselungs-Unterschlüssel hinzu, sonst kann niemand an diesen Schlüssel verschlüsseln."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Unterschlüssel auf die Vorgaben dieses Schlüsseltyps zurückgesetzt, deine Änderungen daran wurden verworfen."
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "Gilt so lange wie der Schlüssel. Wähle zuerst das Ablaufdatum des Schlüssels, um diesem Unterschlüssel ein eigenes zu geben."
   }
 }

@@ -385,5 +385,11 @@
   },
   "keygen_subkeys_need_encrypt": {
     "message": "Ajoutez une sous-clé de chiffrement, sinon personne ne pourra chiffrer pour cette clé."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Sous-clés rétablies aux réglages de ce type de clé : vos modifications ont été effacées."
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "Dure aussi longtemps que la clé. Choisissez d'abord la date d'expiration de la clé pour donner sa propre date à cette sous-clé."
   }
 }

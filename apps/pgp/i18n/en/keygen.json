@@ -514,5 +514,13 @@
   "keygen_subkeys_need_encrypt": {
     "message": "Add an encryption subkey, or nobody can encrypt to this key.",
     "description": "Shown when the planned subkeys include no encryption subkey; creation is blocked."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Subkeys reset to this key type's defaults, so your changes to them were cleared.",
+    "description": "Shown above the planned subkeys after switching key type replaced subkeys the user had changed."
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "Lasts as long as the key. Pick the key's expiry date first to give this subkey its own.",
+    "description": "In a planned subkey's editor when the key's custom expiry date is picked on a later step."
   }
 }

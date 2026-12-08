@@ -385,5 +385,11 @@
   },
   "keygen_subkeys_need_encrypt": {
     "message": "Añade una subclave de cifrado, o nadie podrá cifrar para esta clave."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Las subclaves volvieron a los valores de este tipo de clave, así que se borraron tus cambios."
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "Dura lo mismo que la clave. Elige primero la fecha de caducidad de la clave para darle una propia a esta subclave."
   }
 }

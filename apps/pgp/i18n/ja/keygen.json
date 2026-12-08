@@ -385,5 +385,11 @@
   },
   "keygen_subkeys_need_encrypt": {
     "message": "暗号化用サブ鍵を追加してください。ないと誰もこの鍵宛てに暗号化できません。"
+  },
+  "keygen_subkeys_reset": {
+    "message": "サブキーをこの鍵の種類の既定に戻したため、サブキーへの変更は消去されました。"
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "鍵と同じ期間有効です。このサブキーに独自の期限を設定するには、先に鍵の有効期限を選んでください。"
   }
 }

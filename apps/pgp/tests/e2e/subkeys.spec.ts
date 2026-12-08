@@ -445,3 +445,65 @@ test("choose the subkeys when creating the key", async ({ panel }) => {
     .click();
   await signInWorkspace(panel, "signed with the subkey I picked");
 });
+
+test("a custom key date is picked first, then subkeys can end before it", async ({
+  panel,
+}) => {
+  await onboardWithPassword(panel, PASSWORD);
+  await goToKeys(panel);
+  await panel.getByRole("button", { name: "Generate key" }).click();
+  const gen = panel.getByRole("region", { name: "Generate key" });
+  await gen.getByPlaceholder("Your full name").fill("Custom Date");
+  await gen.getByRole("button", { name: "Advanced options" }).click();
+  await gen.getByRole("combobox").last().click();
+  await panel.getByRole("option", { name: "Custom date" }).click();
+
+  // The key's date isn't picked yet: the editor says so, not "Never".
+  const edit = gen.getByRole("button", { name: "Edit subkey" });
+  const editPage = panel.getByRole("region", { name: "Edit subkey" });
+  await edit.first().click();
+  await expect(
+    editPage.getByText(/Pick the key's expiry date first/),
+  ).toBeVisible();
+  await expect(editPage.getByRole("radio", { name: "Never" })).toHaveCount(0);
+  await editPage.getByRole("button", { name: "Cancel" }).click();
+  await expect(editPage).toBeHidden();
+
+  // Pick the key's date, then come back: now the subkey can be set.
+  await gen.getByRole("button", { name: "Next" }).click();
+  await gen.getByRole("button", { name: /next month/i }).click();
+  await gen.getByRole("button", { name: /15/ }).first().click();
+  await expect(gen.getByText(/^Expires /)).toBeVisible();
+  await gen.getByRole("button", { name: "Back" }).click();
+  await edit.first().click();
+  await expect(
+    editPage.getByRole("button", { name: "Same as the key" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await editPage.getByRole("button", { name: "Cancel" }).click();
+});
+
+test("switching key type says it replaced the subkeys you changed", async ({
+  panel,
+}) => {
+  await panel.getByRole("button", { name: "Next" }).click();
+  await panel.locator('input[name="protection"]').nth(1).check();
+  await panel.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await panel.getByLabel("Confirm password").fill(PASSWORD);
+  await panel.getByRole("button", { name: "Set password" }).click();
+
+  const notice = panel.getByText(/Subkeys reset to this key type's defaults/);
+  await panel.getByRole("button", { name: "Advanced options" }).click();
+  // Untouched defaults: switching just swaps them, nothing to report.
+  await panel.getByRole("radio", { name: "RSA" }).click();
+  await expect(notice).toHaveCount(0);
+
+  const editPage = panel.getByRole("region", { name: "Edit subkey" });
+  await panel.getByRole("button", { name: "Edit subkey" }).first().click();
+  await editPage.getByRole("button", { name: "Remove" }).click();
+  await expect(editPage).toBeHidden();
+  await panel.getByRole("radio", { name: /ECC/ }).click();
+  await expect(notice).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Edit subkey" })).toHaveCount(
+    3,
+  );
+});

@@ -74,8 +74,11 @@ test("add an email as the main one, then remove the old one", async ({
   ]);
   await panel.getByRole("menuitem", { name: "Remove…" }).click();
   await confirm(panel, "Remove name or email", "Remove");
-  await expect(panel.getByText("Name and email removed").first()).toBeVisible();
-  await expect(details.getByText(ORIGINAL_UID)).toHaveCount(0);
+  // The result, not the 4s toast: under a full parallel run the toast can
+  // come and go before this looks.
+  await expect(details.getByText(ORIGINAL_UID)).toHaveCount(0, {
+    timeout: 30_000,
+  });
   await expect(newUid).toBeVisible();
 
   // The key list follows: the card shows the new address.

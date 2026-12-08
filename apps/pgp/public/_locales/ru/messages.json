@@ -2868,6 +2868,9 @@
   "keygen_subkey_edit_aria": {
     "message": "Изменить подключ"
   },
+  "keygen_subkey_expiry_pending": {
+    "message": "Действует столько же, сколько ключ. Сначала выберите дату окончания ключа, чтобы задать этому подключу свою."
+  },
   "keygen_subkey_remove": {
     "message": "Удалить"
   },
@@ -2882,6 +2885,9 @@
   },
   "keygen_subkeys_need_sign": {
     "message": "Добавьте подключ для подписи, иначе этот ключ не сможет подписывать."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Подключи сброшены к значениям этого типа ключа, ваши изменения в них удалены."
   },
   "keygen_submit_create_passkey": {
     "message": "Создать ключ доступа"

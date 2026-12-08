@@ -2344,6 +2344,9 @@
   "keygen_subkey_edit_aria": {
     "message": "Editar subclave"
   },
+  "keygen_subkey_expiry_pending": {
+    "message": "Dura lo mismo que la clave. Elige primero la fecha de caducidad de la clave para darle una propia a esta subclave."
+  },
   "keygen_subkey_remove": {
     "message": "Quitar"
   },
@@ -2358,6 +2361,9 @@
   },
   "keygen_subkeys_need_sign": {
     "message": "Añade una subclave de firma, o esta clave no podrá firmar."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Las subclaves volvieron a los valores de este tipo de clave, así que se borraron tus cambios."
   },
   "keygen_submit_create_passkey": {
     "message": "Crear llave de acceso"

@@ -6,6 +6,7 @@ import { Button } from "@amibeingpwned/ui";
 import {
   EMPTY_IDENTITY,
   identityUserId,
+  keyEndFor,
   KeyIdentityFields,
   type KeyAlgorithm,
 } from "~/components/keys/KeyIdentityFields";
@@ -281,7 +282,9 @@ export function OnboardingFlow({
             ...identityUserId(identity),
             type: keyAlgorithm,
             expiresIn: expiresIn || undefined,
-            subkeys: planToOptions(subkeys),
+            subkeys: planToOptions(subkeys, {
+              keyEnd: keyEndFor(expiryOption),
+            }),
           },
           masterCredentialId
             ? {

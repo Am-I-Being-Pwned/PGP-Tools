@@ -2344,6 +2344,9 @@
   "keygen_subkey_edit_aria": {
     "message": "Modifica sottochiave"
   },
+  "keygen_subkey_expiry_pending": {
+    "message": "Dura quanto la chiave. Scegli prima la data di scadenza della chiave per darne una propria a questa sottochiave."
+  },
   "keygen_subkey_remove": {
     "message": "Rimuovi"
   },
@@ -2358,6 +2361,9 @@
   },
   "keygen_subkeys_need_sign": {
     "message": "Aggiungi una sottochiave di firma, o questa chiave non potrà firmare."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Sottochiavi riportate ai valori predefiniti di questo tipo di chiave, quindi le tue modifiche sono state annullate."
   },
   "keygen_submit_create_passkey": {
     "message": "Crea passkey"

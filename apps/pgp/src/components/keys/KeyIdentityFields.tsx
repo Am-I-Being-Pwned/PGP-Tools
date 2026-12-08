@@ -23,7 +23,7 @@ import { FitSegmented } from "~/components/shared/FitSegmented";
 import { t } from "~/lib/i18n";
 import { EXPIRY_SECONDS, type ExpiryOption } from "~/lib/keys/expiry";
 import { PlannedSubkeys } from "./PlannedSubkeys";
-import { defaultPlan, type PlannedSubkey } from "./subkey-plan";
+import { defaultPlan, isDefaultPlan, type PlannedSubkey } from "./subkey-plan";
 
 export type KeyAlgorithm = "ecc" | "rsa" | "pqc";
 
@@ -75,6 +75,8 @@ interface KeyIdentityFieldsProps {
   expiry: ExpiryOption;
   onExpiryChange: (expiry: ExpiryOption) => void;
   allowCustomExpiry?: boolean;
+  /** The date picked for a "custom" expiry, once there is one. */
+  customExpiry?: Date;
   /** The subkeys it will be made with; omit to hide the list. A new key
    *  type starts over from that type's defaults. */
   subkeys?: readonly PlannedSubkey[];
@@ -95,12 +97,17 @@ export function KeyIdentityFields({
   expiry,
   onExpiryChange,
   allowCustomExpiry,
+  customExpiry,
   subkeys,
   onSubkeysChange,
 }: KeyIdentityFieldsProps) {
+  // Subkeys the user had changed, replaced by a type switch: say so.
+  const [subkeysReset, setSubkeysReset] = useState(false);
   const pickAlgorithm = (next: KeyAlgorithm) => {
     onAlgorithmChange(next);
-    if (next !== algorithm) onSubkeysChange?.(defaultPlan(next));
+    if (next === algorithm || !subkeys || !onSubkeysChange) return;
+    setSubkeysReset(!isDefaultPlan(subkeys, algorithm));
+    onSubkeysChange(defaultPlan(next));
   };
   const [showAdvanced, setShowAdvanced] = useState(false);
   const field = (key: keyof KeyIdentity) => ({
@@ -225,19 +232,27 @@ export function KeyIdentityFields({
       {subkeys && onSubkeysChange && (
         <PlannedSubkeys
           plan={subkeys}
-          onChange={onSubkeysChange}
+          onChange={(plan) => {
+            setSubkeysReset(false);
+            onSubkeysChange(plan);
+          }}
           v6={algorithm === "pqc"}
-          keyExpiresAt={keyEndFor(expiry)}
+          keyExpiresAt={keyEndFor(expiry, customExpiry)}
+          notice={subkeysReset ? t("keygen_subkeys_reset") : undefined}
         />
       )}
     </>
   );
 }
 
-/** When a key with this expiry choice would end: null never, undefined
- *  not known yet (a custom date picked on a later step). */
-function keyEndFor(expiry: ExpiryOption): number | null | undefined {
-  if (expiry === "custom") return undefined;
+/** When a key with this expiry choice would end, ms: null never, undefined
+ *  not known yet (a custom date is picked on a later step). */
+export function keyEndFor(
+  expiry: ExpiryOption,
+  customDate?: Date,
+  now = Date.now(),
+): number | null | undefined {
+  if (expiry === "custom") return customDate?.getTime();
   const seconds = EXPIRY_SECONDS[expiry];
-  return seconds === 0 ? null : Date.now() + seconds * 1000;
+  return seconds === 0 ? null : now + seconds * 1000;
 }

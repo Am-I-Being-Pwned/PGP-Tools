@@ -2344,6 +2344,9 @@
   "keygen_subkey_edit_aria": {
     "message": "Unterschlüssel bearbeiten"
   },
+  "keygen_subkey_expiry_pending": {
+    "message": "Gilt so lange wie der Schlüssel. Wähle zuerst das Ablaufdatum des Schlüssels, um diesem Unterschlüssel ein eigenes zu geben."
+  },
   "keygen_subkey_remove": {
     "message": "Entfernen"
   },
@@ -2358,6 +2361,9 @@
   },
   "keygen_subkeys_need_sign": {
     "message": "Fügen Sie einen Signatur-Unterschlüssel hinzu, sonst kann dieser Schlüssel nicht signieren."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Unterschlüssel auf die Vorgaben dieses Schlüsseltyps zurückgesetzt, deine Änderungen daran wurden verworfen."
   },
   "keygen_submit_create_passkey": {
     "message": "Passkey erstellen"

@@ -25,6 +25,7 @@ import {
   EMPTY_IDENTITY,
   FieldBlock,
   identityUserId,
+  keyEndFor,
   KeyIdentityFields,
   type KeyAlgorithm,
 } from "./KeyIdentityFields";
@@ -177,7 +178,9 @@ export function GenerateKeyPage({
           ...identityUserId(identity),
           type: keyAlgorithm,
           expiresIn: expiresIn || undefined,
-          subkeys: planToOptions(subkeys),
+          subkeys: planToOptions(subkeys, {
+            keyEnd: keyEndFor(expiryOption, customExpiry),
+          }),
         },
         choice.toInput({ cache: cacheKey }),
       );
@@ -258,6 +261,7 @@ export function GenerateKeyPage({
                   expiry={expiryOption}
                   onExpiryChange={setExpiryOption}
                   allowCustomExpiry
+                  customExpiry={customExpiry}
                   subkeys={subkeys}
                   onSubkeysChange={setSubkeys}
                 />

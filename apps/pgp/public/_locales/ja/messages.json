@@ -2344,6 +2344,9 @@
   "keygen_subkey_edit_aria": {
     "message": "サブ鍵を編集"
   },
+  "keygen_subkey_expiry_pending": {
+    "message": "鍵と同じ期間有効です。このサブキーに独自の期限を設定するには、先に鍵の有効期限を選んでください。"
+  },
   "keygen_subkey_remove": {
     "message": "削除"
   },
@@ -2358,6 +2361,9 @@
   },
   "keygen_subkeys_need_sign": {
     "message": "署名用サブ鍵を追加してください。ないとこの鍵で署名できません。"
+  },
+  "keygen_subkeys_reset": {
+    "message": "サブキーをこの鍵の種類の既定に戻したため、サブキーへの変更は消去されました。"
   },
   "keygen_submit_create_passkey": {
     "message": "パスキーを作成"

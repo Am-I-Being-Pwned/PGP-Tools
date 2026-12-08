@@ -61,14 +61,37 @@ export function missingPurpose(
   return null;
 }
 
-/** For the engine. A date that is the key's own end, or "never" (which a
- *  key's expiry caps anyway), both mean "as long as the key". */
+/**
+ * What a planned subkey's expiry comes to once the key's own end is known
+ * (ms; null never, undefined not picked yet). A subkey can't outlive its
+ * key, so a date on or past the key's last day, or "never" on a key that
+ * expires, is "as long as the key". Applied on read, so shortening the
+ * key's expiry after picking a subkey date never leaves a stale date.
+ */
+export function effectiveExpiry(
+  p: PlannedSubkey,
+  keyEnd: number | null | undefined,
+): PlannedSubkey["expiry"] {
+  if (p.expiry === "key" || keyEnd === undefined) return p.expiry;
+  if (keyEnd === null) return p.expiry;
+  if (p.expiry === null) return "key";
+  const day = (d: Date) =>
+    new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  return day(p.expiry) >= day(new Date(keyEnd)) ? "key" : p.expiry;
+}
+
+/** For the engine: "as long as the key" is left out, and the engine binds
+ *  it to the key's exact end. */
 export function planToOptions(
   plan: readonly PlannedSubkey[],
-  now = Date.now(),
+  {
+    keyEnd,
+    now = Date.now(),
+  }: { keyEnd: number | null | undefined; now?: number },
 ): PlannedSubkeyOption[] {
   return plan.map((p) => {
-    const end = p.expiry === "key" ? null : expiryToUnix(p.expiry);
+    const expiry = effectiveExpiry(p, keyEnd);
+    const end = expiry === "key" ? null : expiryToUnix(expiry);
     const expiresIn =
       end === null ? undefined : Math.max(1, end - Math.floor(now / 1000));
     return {
@@ -77,4 +100,15 @@ export function planToOptions(
       ...(expiresIn === undefined ? {} : { expiresIn }),
     };
   });
+}
+
+/** Whether a plan is still each key type's default, so switching type can
+ *  replace it without losing anything the user chose. */
+export function isDefaultPlan(
+  plan: readonly PlannedSubkey[],
+  algorithm: KeyAlgorithm,
+): boolean {
+  const shape = (ps: readonly PlannedSubkey[]) =>
+    ps.map((p) => `${p.purpose}:${p.algorithm}:${String(p.expiry)}`).join();
+  return shape(plan) === shape(defaultPlan(algorithm));
 }

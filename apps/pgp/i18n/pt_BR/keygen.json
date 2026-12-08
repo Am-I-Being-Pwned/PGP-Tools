@@ -385,5 +385,11 @@
   },
   "keygen_subkeys_need_encrypt": {
     "message": "Adicione uma subchave de criptografia, ou ninguém poderá criptografar para esta chave."
+  },
+  "keygen_subkeys_reset": {
+    "message": "As subchaves voltaram ao padrão deste tipo de chave, então suas alterações nelas foram descartadas."
+  },
+  "keygen_subkey_expiry_pending": {
+    "message": "Dura o mesmo que a chave. Escolha primeiro a data de expiração da chave para dar uma própria a esta subchave."
   }
 }

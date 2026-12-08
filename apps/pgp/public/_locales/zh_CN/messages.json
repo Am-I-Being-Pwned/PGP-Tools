@@ -2344,6 +2344,9 @@
   "keygen_subkey_edit_aria": {
     "message": "编辑子密钥"
   },
+  "keygen_subkey_expiry_pending": {
+    "message": "与密钥同时到期。要为此子密钥单独设置日期，请先选择密钥的到期日期。"
+  },
   "keygen_subkey_remove": {
     "message": "移除"
   },
@@ -2358,6 +2361,9 @@
   },
   "keygen_subkeys_need_sign": {
     "message": "请添加签名子密钥，否则此密钥无法签名。"
+  },
+  "keygen_subkeys_reset": {
+    "message": "子密钥已重置为此密钥类型的默认设置，你对它们的更改已清除。"
   },
   "keygen_submit_create_passkey": {
     "message": "创建通行密钥"

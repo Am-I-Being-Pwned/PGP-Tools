@@ -1986,6 +1986,9 @@
   "keygen_subkey_edit_aria": {
     "message": "उपकुंजी संपादित करें"
   },
+  "keygen_subkey_expiry_pending": {
+    "message": "कुंजी जितनी देर चलेगी। इस सबकी की अपनी तारीख़ देने के लिए पहले कुंजी की समाप्ति तारीख़ चुनें।"
+  },
   "keygen_subkey_remove": {
     "message": "हटाएँ"
   },
@@ -2000,6 +2003,9 @@
   },
   "keygen_subkeys_need_sign": {
     "message": "हस्ताक्षर उपकुंजी जोड़ें, नहीं तो यह कुंजी हस्ताक्षर नहीं कर सकेगी।"
+  },
+  "keygen_subkeys_reset": {
+    "message": "सबकीज़ इस कुंजी प्रकार के डिफ़ॉल्ट पर रीसेट हो गईं, इसलिए उनमें आपके बदलाव हट गए।"
   },
   "keygen_submit_create_passkey": {
     "message": "पासकी बनाएं"

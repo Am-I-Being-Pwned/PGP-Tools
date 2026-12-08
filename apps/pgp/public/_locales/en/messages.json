@@ -2847,6 +2847,10 @@
     "message": "Edit subkey",
     "description": "Accessible name and tooltip of the pencil button on a planned subkey."
   },
+  "keygen_subkey_expiry_pending": {
+    "message": "Lasts as long as the key. Pick the key's expiry date first to give this subkey its own.",
+    "description": "In a planned subkey's editor when the key's custom expiry date is picked on a later step."
+  },
   "keygen_subkey_remove": {
     "message": "Remove",
     "description": "Button in a planned subkey's editor: drop it from the new key."
@@ -2866,6 +2870,10 @@
   "keygen_subkeys_need_sign": {
     "message": "Add a signing subkey, or this key can't sign.",
     "description": "Shown when the planned subkeys include no signing subkey; creation is blocked."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Subkeys reset to this key type's defaults, so your changes to them were cleared.",
+    "description": "Shown above the planned subkeys after switching key type replaced subkeys the user had changed."
   },
   "keygen_submit_create_passkey": {
     "message": "Create passkey",

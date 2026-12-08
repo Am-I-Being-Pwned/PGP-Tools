@@ -2344,6 +2344,9 @@
   "keygen_subkey_edit_aria": {
     "message": "Modifier la sous-clé"
   },
+  "keygen_subkey_expiry_pending": {
+    "message": "Dure aussi longtemps que la clé. Choisissez d'abord la date d'expiration de la clé pour donner sa propre date à cette sous-clé."
+  },
   "keygen_subkey_remove": {
     "message": "Retirer"
   },
@@ -2358,6 +2361,9 @@
   },
   "keygen_subkeys_need_sign": {
     "message": "Ajoutez une sous-clé de signature, sinon cette clé ne pourra pas signer."
+  },
+  "keygen_subkeys_reset": {
+    "message": "Sous-clés rétablies aux réglages de ce type de clé : vos modifications ont été effacées."
   },
   "keygen_submit_create_passkey": {
     "message": "Créer une clé d'accès"
