@@ -112,9 +112,10 @@ export function nameApart(results: FileResult[]): string[] {
   return names;
 }
 
-/** The key in effect when it is OpenPGP, else the first PGP key. */
+/** The key in effect when it can sign, else the first that can: the same
+ *  choice as the workspace's "Sign with" header. A revoked key never signs. */
 export function pgpSignerId(c: RunContext): string | null {
-  const pgpKeys = c.myKeys.filter(isPgpRecord);
+  const pgpKeys = c.myKeys.filter((k) => isPgpRecord(k) && !k.revoked);
   if (c.keyId && pgpKeys.some((k) => k.keyId === c.keyId)) return c.keyId;
   return pgpKeys[0]?.keyId ?? null;
 }

@@ -160,7 +160,11 @@ export function RecipientPicker({
     [contacts, myKeys],
   );
 
-  const allKeys: StoredKey[] = [...contacts, ...myKeys];
+  // A revoked key of yours can't be encrypted to: never offered.
+  const allKeys: StoredKey[] = [
+    ...contacts,
+    ...myKeys.filter((k) => !k.revoked),
+  ];
 
   if (allKeys.length === 0) {
     return (

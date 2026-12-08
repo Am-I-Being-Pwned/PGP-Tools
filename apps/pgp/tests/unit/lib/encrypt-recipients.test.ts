@@ -706,6 +706,14 @@ describe("resolveSelectedRecipients", () => {
     expect(resolved).toBe(own);
   });
 
+  it("drops a revoked own key, and doesn't hand its id to a contact", () => {
+    const revoked = { ...ownKeyWithSameFingerprint, revoked: true };
+    // `contact` claims the same id: it must not stand in for your key.
+    expect(
+      resolveSelectedRecipients([head.keyId], [contact], [revoked]),
+    ).toEqual([]);
+  });
+
   it("drops an id that matches nothing", () => {
     expect(resolveSelectedRecipients(["nope"], [contact], [])).toEqual([]);
   });

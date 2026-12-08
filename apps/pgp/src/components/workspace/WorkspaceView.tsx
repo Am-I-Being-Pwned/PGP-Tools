@@ -402,8 +402,7 @@ export function WorkspaceView({
                   contacts={contacts.filter(
                     (c) => c.usableForEncryption !== false,
                   )}
-                  // A revoked key of yours can't be encrypted to either.
-                  myKeys={myKeys.filter((k) => !k.revoked)}
+                  myKeys={myKeys}
                   selectedKeyIds={s.recipientIds}
                   recentKeyIds={recentRecipients}
                   onChange={(ids) => dispatch({ type: "recipients", ids })}
