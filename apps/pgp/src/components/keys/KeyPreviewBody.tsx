@@ -410,9 +410,13 @@ export interface KeyPreviewBodyProps {
   /** Blocks stacked under the fingerprint: the contact's "Mark as
    *  verified", which is about exactly that fingerprint. */
   fingerprintFooter?: React.ReactNode;
-  /** Per-row control rendered in each component-key row's header. The
-   *  import preview doesn't pass it; the details page uses it to hang an
-   *  include/exclude toggle off each of a contact's keys. */
+  /** Controls placed through the body. The import preview passes none. */
+  controls?: KeyBodyControls;
+}
+
+export interface KeyBodyControls {
+  /** In each component-key row's header: your own key's edit menu, or a
+   *  contact's include/exclude toggle per key. */
   rowAction?: (row: ComponentKeyRow) => React.ReactNode;
   /** First and last blocks of the active-subkey stack: your own key's
    *  post-quantum offer and its "Add subkey" row. */
@@ -447,14 +451,17 @@ export function KeyPreviewBody({
   statusStrip,
   children,
   fingerprintFooter,
-  rowAction,
-  subkeysHeader,
-  subkeysFooter,
-  expiryAction,
-  expiryBannerAction,
-  highlight,
-  identities,
+  controls = {},
 }: KeyPreviewBodyProps) {
+  const {
+    rowAction,
+    subkeysHeader,
+    subkeysFooter,
+    expiryAction,
+    expiryBannerAction,
+    highlight,
+    identities,
+  } = controls;
   const [showInactive, setShowInactive] = useState(false);
   const [copiedFp, setCopiedFp] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -591,7 +598,8 @@ export function KeyPreviewBody({
             )}
           </div>
         </Block>
-        {akaEmails.length > 0 && (
+        {/* Your own key lists every identity, editable, instead. */}
+        {!identities && akaEmails.length > 0 && (
           <Block className="px-3.5 py-2.5">
             <p className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
               {t("keys_also_known_as")}

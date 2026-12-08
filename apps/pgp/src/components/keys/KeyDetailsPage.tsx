@@ -35,6 +35,7 @@ import { isSshRecord } from "~/lib/storage/key-kind";
 import type { ProtectedKeyBlob } from "~/lib/storage/keyring";
 import { toast } from "~/lib/toast";
 import { parseUserId, realIdentity } from "~/lib/utils/key-naming";
+import { useOwnKeyControls } from "./edit/useOwnKeyControls";
 import { pgpKeyFacts, sshGroupKeyFacts, sshKeyFacts } from "./key-facts";
 import {
   ClashBand,
@@ -44,7 +45,6 @@ import {
 } from "./KeyDetailsSections";
 import { KeyPreviewBody, type KeyPreviewChip } from "./KeyPreviewBody";
 import { holderDetailsTarget } from "./keys-routes";
-import { useSubkeyManagement } from "./SubkeyManagement";
 import { useRecipientToggles } from "./useRecipientToggles";
 
 export type KeyDetailsTarget =
@@ -254,7 +254,7 @@ export function KeyDetailsPage({
 
   // Only your own OpenPGP keys, and only once they're in the keyring.
   const manageSubkeys = isOwn && !isSsh && !!liveOwn;
-  const subkeyControls = useSubkeyManagement({
+  const own = useOwnKeyControls({
     keyId: record.keyId,
     rows: manageSubkeys ? (facts?.components?.rows ?? null) : null,
     armored,
@@ -364,9 +364,7 @@ export function KeyDetailsPage({
             avatarFingerprint={record.keyId}
             subtitle={alias ? realName : undefined}
             email={email}
-            // Your own key lists every identity, editable, below the card.
-            akaEmails={subkeyControls.identities ? [] : akaEmails}
-            identities={subkeyControls.identities}
+            akaEmails={akaEmails}
             chips={chips}
             facts={facts}
             // The armor is parsed in an effect, so there genuinely is a
@@ -382,19 +380,16 @@ export function KeyDetailsPage({
                 {clash && (
                   <ClashBand clash={clash} onShowHolder={onShowHolder} />
                 )}
-                {subkeyControls.shareReminder}
+                {own.shareReminder}
               </>
             }
             addedAt={addedAt}
             lastUsedAt={isOwn ? lastUsedAt : undefined}
-            rowAction={
-              multiRecipient ? renderRecipientAction : subkeyControls.rowAction
+            controls={
+              multiRecipient
+                ? { rowAction: renderRecipientAction }
+                : own.controls
             }
-            subkeysHeader={subkeyControls.header}
-            subkeysFooter={subkeyControls.footer}
-            expiryAction={subkeyControls.expiryAction}
-            expiryBannerAction={subkeyControls.expiryBannerAction}
-            highlight={subkeyControls.highlight}
             fingerprintFooter={
               onSetVerified && (
                 <VerifySection
@@ -410,7 +405,7 @@ export function KeyDetailsPage({
               certificate to publish and nobody to publish it to -- so
               the section is absent for an SSH key rather than offering
               a button that cannot work. */}
-            {subkeyControls.keyActions}
+            {own.keyActions}
             {isOwn && !isSsh && (
               <RevocationSection
                 keyId={target.keyBlob.keyId}
@@ -421,7 +416,7 @@ export function KeyDetailsPage({
           </KeyPreviewBody>
         </div>
       </SlideOverPanel>
-      {subkeyControls.page}
+      {own.page}
       {holderTarget && (
         <KeyDetailsPage
           target={holderTarget}

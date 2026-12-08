@@ -507,3 +507,29 @@ test("switching key type says it replaced the subkeys you changed", async ({
     3,
   );
 });
+
+test("revoking the only signer offers to replace it instead, in place", async ({
+  panel,
+}) => {
+  await onboardWithPassword(panel, PASSWORD);
+  await openOnlyKeyDetails(panel);
+  await subkeyRow(panel, /ECDSA/)
+    .getByRole("button", { name: "Subkey actions" })
+    .click();
+  await panel.getByRole("menuitem", { name: "Revoke…" }).click();
+  const revoke = panel.getByRole("region", { name: "Revoke subkey" });
+  await expect(
+    revoke.getByText("This is your only signing subkey"),
+  ).toBeVisible();
+
+  await revoke.getByRole("button", { name: "Replace instead" }).click();
+  const replace = panel.getByRole("region", { name: "Replace subkey" });
+  // Already where the revoke page was: it swapped, it didn't slide in.
+  const box = await replace.boundingBox();
+  const width = panel.viewportSize()?.width ?? 0;
+  expect(Math.round(box?.x ?? 0)).toBe(Math.round(width / 4));
+  await expect(revoke).toHaveCount(0);
+  await expect(replace.getByRole("radio", { name: /P-384/ })).toBeChecked();
+  await replace.getByRole("button", { name: "Cancel" }).click();
+  await expect(replace).toBeHidden();
+});

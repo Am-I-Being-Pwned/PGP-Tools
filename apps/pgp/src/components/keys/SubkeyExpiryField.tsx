@@ -49,6 +49,13 @@ export function expiryToUnix(expiry: SubkeyExpiry): number | null {
 export const sameDay = (a: Date, b: Date) =>
   a.toDateString() === b.toDateString();
 
+/** Whether `value` is the expiry `current` (ms, null never) already has. */
+export function sameExpiry(value: SubkeyExpiry, current: number | null) {
+  return value === null
+    ? current === null
+    : current !== null && sameDay(value, new Date(current));
+}
+
 /** The span `value` is, counted from today, if it is one. */
 function spanOf(value: Date): Span | undefined {
   return SPANS.find((n) => sameDay(value, yearsFromNow(n)));

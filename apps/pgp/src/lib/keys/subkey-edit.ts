@@ -55,6 +55,16 @@ function checkedMeta(blob: ProtectedKeyBlob, result: SubkeyEditResult) {
   return result.meta;
 }
 
+/** What either credential's edit call came back with. */
+interface Edited {
+  result: SubkeyEditResult;
+  protection: ProtectedKeyBlob["protection"];
+  ct: Uint8Array;
+  iv: Uint8Array;
+  /** Open the new blob with the same credential. */
+  reopen: () => Promise<number>;
+}
+
 export async function runSubkeyEdit(
   blob: ProtectedKeyBlob,
   credential: EditCredential,
@@ -64,11 +74,15 @@ export async function runSubkeyEdit(
   const ciphertext = fromBase64(blob.encryptedPrivateKey);
   const iv = fromBase64(blob.iv);
   const protection = blob.protection;
-
-  if (protection.method === "password") {
-    if (credential.method !== "password") throw new Error("Password required");
-    const password = new TextEncoder().encode(credential.password);
-    try {
+  // The password bytes or PRF output: wiped once the reopen is done too.
+  let secret: Uint8Array | undefined;
+  try {
+    let edited: Edited;
+    if (protection.method === "password") {
+      if (credential.method !== "password") {
+        throw new Error("Password required");
+      }
+      const password = (secret = new TextEncoder().encode(credential.password));
       const result = await editKeyWithPassword(
         ciphertext,
         iv,
@@ -80,19 +94,13 @@ export async function runSubkeyEdit(
         ARGON2_PARALLELISM,
         edit,
       );
-      const meta = checkedMeta(blob, result);
       const sealed = unpackPasswordBlob(result.blob);
-      await hooks.persist({
-        publicKeyArmored: meta.publicKeyArmored,
-        userIds: meta.keyInfo.userIds,
-        revoked: meta.keyInfo.revoked,
+      edited = {
+        result,
         protection: { method: "password", kdfSalt: toBase64(sealed.salt) },
-        encryptedPrivateKey: toBase64(sealed.ct),
-        iv: toBase64(sealed.iv),
-      });
-      if (hooks.adoptHandle) {
-        await hooks.adoptHandle(
-          await unlockWithPassword(
+        ...sealed,
+        reopen: () =>
+          unlockWithPassword(
             sealed.ct,
             sealed.iv,
             sealed.salt,
@@ -102,54 +110,52 @@ export async function runSubkeyEdit(
             ARGON2_ITERATIONS,
             ARGON2_PARALLELISM,
           ),
-        );
-      }
-    } finally {
-      password.fill(0);
+      };
+    } else {
+      if (credential.method !== "passkey") throw new Error("Passkey required");
+      const { prfOutput } = await authenticateAndGetPrf(
+        protection.credentialId,
+        fromBase64(protection.prfSalt),
+        credential.signal,
+      );
+      secret = prfOutput;
+      const newStoredSecret = new Uint8Array(generateStoredSecret());
+      const result = await editKeyWithPrf(
+        ciphertext,
+        iv,
+        prfOutput,
+        fromBase64(protection.storedSecret),
+        blob.keyId,
+        newStoredSecret,
+        edit,
+      );
+      const sealed = unpackPrfBlob(result.blob);
+      edited = {
+        result,
+        protection: { ...protection, storedSecret: toBase64(newStoredSecret) },
+        ...sealed,
+        reopen: () =>
+          unlockWithPrf(
+            sealed.ct,
+            sealed.iv,
+            prfOutput,
+            newStoredSecret,
+            blob.keyId,
+          ),
+      };
     }
-    return;
-  }
 
-  if (credential.method !== "passkey") throw new Error("Passkey required");
-  let prfOutput: Uint8Array | undefined;
-  try {
-    ({ prfOutput } = await authenticateAndGetPrf(
-      protection.credentialId,
-      fromBase64(protection.prfSalt),
-      credential.signal,
-    ));
-    const newStoredSecret = new Uint8Array(generateStoredSecret());
-    const result = await editKeyWithPrf(
-      ciphertext,
-      iv,
-      prfOutput,
-      fromBase64(protection.storedSecret),
-      blob.keyId,
-      newStoredSecret,
-      edit,
-    );
-    const meta = checkedMeta(blob, result);
-    const sealed = unpackPrfBlob(result.blob);
+    const meta = checkedMeta(blob, edited.result);
     await hooks.persist({
       publicKeyArmored: meta.publicKeyArmored,
       userIds: meta.keyInfo.userIds,
       revoked: meta.keyInfo.revoked,
-      protection: { ...protection, storedSecret: toBase64(newStoredSecret) },
-      encryptedPrivateKey: toBase64(sealed.ct),
-      iv: toBase64(sealed.iv),
+      protection: edited.protection,
+      encryptedPrivateKey: toBase64(edited.ct),
+      iv: toBase64(edited.iv),
     });
-    if (hooks.adoptHandle) {
-      await hooks.adoptHandle(
-        await unlockWithPrf(
-          sealed.ct,
-          sealed.iv,
-          prfOutput,
-          newStoredSecret,
-          blob.keyId,
-        ),
-      );
-    }
+    if (hooks.adoptHandle) await hooks.adoptHandle(await edited.reopen());
   } finally {
-    prfOutput?.fill(0);
+    secret?.fill(0);
   }
 }

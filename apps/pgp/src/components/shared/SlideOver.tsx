@@ -17,8 +17,9 @@ export function hasOpenSlideOver(): boolean {
 }
 
 /** `close` slides out, then calls `onClosed` (where the parent unmounts). */
-export function useSlideOver(onClosed: () => void) {
-  const [entered, setEntered] = useState(false);
+/** `alreadyOpen`: appear in place, for a page that replaces another. */
+export function useSlideOver(onClosed: () => void, alreadyOpen = false) {
+  const [entered, setEntered] = useState(alreadyOpen);
   const id = useRef(Symbol("slide-over"));
 
   useEffect(() => {
