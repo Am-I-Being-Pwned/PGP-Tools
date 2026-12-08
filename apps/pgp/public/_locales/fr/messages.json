@@ -655,7 +655,7 @@
     "message": "Suivez l'invite de clé d'accès de votre navigateur..."
   },
   "app_onboarding_preset_body": {
-    "message": "Quel niveau de prudence PGP Tools doit-il appliquer à vos clés ? Chaque option indique exactement ce qu'elle règle, et vous pourrez tout modifier plus tard dans les Paramètres."
+    "message": "Quel niveau de prudence PGP Tools doit-il avoir avec vos clés ? Choisissez-en un pour voir exactement ce qu'il règle. Vous pourrez tout modifier plus tard dans les Paramètres."
   },
   "app_onboarding_preset_title": {
     "message": "Choisissez un profil de sécurité"
@@ -2337,6 +2337,27 @@
   },
   "keygen_protection_reuse_passkey": {
     "message": "Utiliser la clé d'accès que j'ai déjà configurée"
+  },
+  "keygen_subkey_done": {
+    "message": "Terminé"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Modifier la sous-clé"
+  },
+  "keygen_subkey_remove": {
+    "message": "Retirer"
+  },
+  "keygen_subkeys_hint": {
+    "message": "Créées avec votre clé, chacune pour une tâche. Vous pourrez aussi les modifier plus tard."
+  },
+  "keygen_subkeys_label": {
+    "message": "Sous-clés"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Ajoutez une sous-clé de chiffrement, sinon personne ne pourra chiffrer pour cette clé."
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Ajoutez une sous-clé de signature, sinon cette clé ne pourra pas signer."
   },
   "keygen_submit_create_passkey": {
     "message": "Créer une clé d'accès"

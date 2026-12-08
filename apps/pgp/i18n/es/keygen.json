@@ -364,5 +364,26 @@
   },
   "keygen_algorithm_pqc_warning": {
     "message": "Un formato de clave más nuevo: GnuPG y la mayoría de apps aún no pueden importarlo, así que sus usuarios no podrán cifrarte mensajes ni comprobar tus firmas. Cifrarles a ellos sigue funcionando."
+  },
+  "keygen_subkeys_label": {
+    "message": "Subclaves"
+  },
+  "keygen_subkeys_hint": {
+    "message": "Se crean con tu clave, cada una para una tarea. También puedes cambiarlas después."
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Editar subclave"
+  },
+  "keygen_subkey_remove": {
+    "message": "Quitar"
+  },
+  "keygen_subkey_done": {
+    "message": "Listo"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Añade una subclave de firma, o esta clave no podrá firmar."
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Añade una subclave de cifrado, o nadie podrá cifrar para esta clave."
   }
 }

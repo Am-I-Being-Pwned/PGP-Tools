@@ -486,5 +486,33 @@
   "keygen_algorithm_pqc_warning": {
     "message": "A newer key format: GnuPG and most apps can't import it yet, so their users can't encrypt to you or check your signatures. Encrypting to them still works.",
     "description": "Warning under the algorithm switch when Post-quantum is selected. GnuPG and Sequoia are names; keep them as is."
+  },
+  "keygen_subkeys_label": {
+    "message": "Subkeys",
+    "description": "Label above the list of subkeys a new key will be made with."
+  },
+  "keygen_subkeys_hint": {
+    "message": "Made with your key, each for one job. You can change them later too.",
+    "description": "Hint under the planned subkeys list at key creation."
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Edit subkey",
+    "description": "Accessible name and tooltip of the pencil button on a planned subkey."
+  },
+  "keygen_subkey_remove": {
+    "message": "Remove",
+    "description": "Button in a planned subkey's editor: drop it from the new key."
+  },
+  "keygen_subkey_done": {
+    "message": "Done",
+    "description": "Button that closes a planned subkey's editor."
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Add a signing subkey, or this key can't sign.",
+    "description": "Shown when the planned subkeys include no signing subkey; creation is blocked."
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Add an encryption subkey, or nobody can encrypt to this key.",
+    "description": "Shown when the planned subkeys include no encryption subkey; creation is blocked."
   }
 }

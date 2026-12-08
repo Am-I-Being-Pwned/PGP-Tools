@@ -1056,7 +1056,7 @@ standards are unaffected. Chrome and Edge stop trusting P-256 CA keys in
 March 2027. So the generator's default (`protect.rs`
 `build_cert_from_options`) no longer uses Ed25519/X25519:
 
-- **P-384** (ECDSA primary and signing subkey, two ECDH subkeys): the
+- **P-384** (ECDSA primary and signing subkey, one ECDH subkey): the
   classical curve the guidance keeps, and the part every other OpenPGP
   app uses. GnuPG 2.4/2.5 and OpenPGP.js 6 import the key and encrypt
   to P-384.
@@ -1072,6 +1072,15 @@ neither GnuPG nor OpenPGP.js 6.3 can import a v6 key at all
 (tested: GnuPG rejects the packet, OpenPGP.js finds "No key packet").
 Revisit when they can. Keys made before this change keep their
 algorithms; RSA stays as an option for old systems.
+
+**Subkeys chosen at creation.** Key creation shows the subkeys it will
+make and lets the user change them (`PlannedSubkeys.tsx`, the same
+controls as adding a subkey later). The engine then makes a
+certify-only primary and adds exactly that list through the same
+`add_subkey` as a later edit, so the same algorithm rules hold (ML-DSA
+only in a v6 key, ML-KEM never signs). `build_planned_cert` refuses a
+plan with no signing or no encryption subkey, or more than 8 (each RSA
+subkey is seconds of keygen).
 
 **Post-quantum (opt-in, `type: "pqc"`).** For users whose correspondents
 can read v6, the generator also makes a v6 (RFC 9580) key: an

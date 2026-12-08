@@ -1,7 +1,7 @@
 //! Protect flows (generate/import -> sealed blob), Argon2id, and the per-key
 //! AAD / HKDF constants.
 
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use argon2::{Algorithm, Argon2, Params, Version};
 use openpgp::cert::{CertBuilder, CipherSuite};
@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 use zeroize::Zeroizing;
 
+use crate::subkeys::{add_subkey, NewSubkeyAlgorithm, SubkeyPurpose};
 use crate::{armor_cert, decrypt_cert_secrets, extract_key_info, protected, KeyInfo, StrErr};
 
 /// Protect-flow metadata; the blob itself is appended as a binary tail
@@ -42,7 +43,26 @@ pub struct GenerateKeyOptions {
     pub key_type: Option<String>,
     #[serde(rename = "expiresIn")]
     pub expires_in: Option<u64>,
+    /// The subkeys to create, as the user reviewed them. Absent: the
+    /// built-in layout for `type`.
+    #[serde(default)]
+    pub(crate) subkeys: Option<Vec<PlannedSubkey>>,
 }
+
+/// One subkey of a new key.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PlannedSubkey {
+    pub(crate) purpose: SubkeyPurpose,
+    pub(crate) algorithm: NewSubkeyAlgorithm,
+    /// Seconds from now. Absent or 0: it lasts as long as the key.
+    #[serde(default)]
+    pub(crate) expires_in: Option<u64>,
+}
+
+/// Past any sensible key; keeps a crafted request from burning minutes of
+/// RSA keygen.
+const MAX_PLANNED_SUBKEYS: usize = 8;
 
 /// `Name (comment) <email>`, as GnuPG writes a user ID. An empty or
 /// whitespace-only email is absent.
@@ -66,7 +86,10 @@ pub(crate) fn build_cert_from_options(
     let userid = format_userid(&opts.name, opts.email.as_deref(), opts.comment.as_deref());
 
     let validity = opts.expires_in.filter(|&s| s > 0).map(Duration::from_secs);
-    let (cert, revocation) = match opts.key_type.as_deref() {
+    let (cert, revocation) = if let Some(plan) = &opts.subkeys {
+        build_planned_cert(opts.key_type.as_deref(), userid, validity, plan)?
+    } else {
+        match opts.key_type.as_deref() {
         // Post-quantum: a v6 key, ML-DSA-65+Ed25519 for certifying and
         // signing, one ML-KEM-768+X25519 subkey for encryption. GnuPG
         // can't import v6, so it's opt-in.
@@ -109,6 +132,7 @@ pub(crate) fn build_cert_from_options(
             let cert = if rsa { cert } else { add_post_quantum_subkey(cert, validity)? };
             (cert, revocation)
         }
+        }
     };
 
     let rev_packet: openpgp::Packet = revocation.into();
@@ -119,6 +143,62 @@ pub(crate) fn build_cert_from_options(
     rev_writer.finalize().str_err()?;
 
     Ok((cert, String::from_utf8(rev_buf).str_err()?))
+}
+
+/// A primary key that only certifies, plus exactly the subkeys the user
+/// reviewed, each made by the same `add_subkey` the edit page uses (so the
+/// same algorithm rules hold: ML-DSA only in a v6 key, and so on). It must
+/// be able to sign and be encrypted to.
+fn build_planned_cert(
+    key_type: Option<&str>,
+    userid: String,
+    validity: Option<Duration>,
+    plan: &[PlannedSubkey],
+) -> Result<(openpgp::Cert, openpgp::packet::Signature), String> {
+    if plan.is_empty() || plan.len() > MAX_PLANNED_SUBKEYS {
+        return Err(format!("A key needs between 1 and {MAX_PLANNED_SUBKEYS} subkeys"));
+    }
+    if !plan.iter().any(|p| p.purpose == SubkeyPurpose::Sign) {
+        return Err("A key needs a signing subkey".to_string());
+    }
+    if !plan.iter().any(|p| p.purpose == SubkeyPurpose::Encrypt) {
+        return Err("A key needs an encryption subkey".to_string());
+    }
+    let mut builder = CertBuilder::new().add_userid(userid);
+    builder = match key_type {
+        Some("pqc") => builder
+            .set_profile(openpgp::Profile::RFC9580)
+            .str_err()?
+            .set_cipher_suite(CipherSuite::MLDSA65_Ed25519),
+        Some("rsa") => builder.set_cipher_suite(CipherSuite::RSA4k),
+        _ => builder.set_cipher_suite(CipherSuite::P384),
+    };
+    if let Some(validity) = validity {
+        builder = builder.set_validity_period(validity);
+    }
+    let (mut cert, revocation) = builder.generate().str_err()?;
+    let mut signer = cert
+        .primary_key()
+        .key()
+        .clone()
+        .parts_into_secret()
+        .str_err()?
+        .into_keypair()
+        .str_err()?;
+    // Sequoia's clock: `SystemTime::now()` panics on wasm32. Whole seconds,
+    // as Sequoia signs.
+    let now: SystemTime = openpgp::types::Timestamp::now().into();
+    // "As long as the key" is the key's exact end, as CertBuilder gives its
+    // own subkeys (the primary is backdated, so `now + validity` isn't it).
+    let key_end = validity.map(|v| cert.primary_key().key().creation_time() + v);
+    for p in plan {
+        let expires = match p.expires_in.filter(|&s| s > 0) {
+            Some(s) => Some(now + Duration::from_secs(s)),
+            None => key_end,
+        };
+        cert = add_subkey(cert, &mut signer, p.algorithm, p.purpose, expires, now)?;
+    }
+    Ok((cert, revocation))
 }
 
 /// Bind an ML-KEM-768+X25519 transport and storage subkey to a freshly

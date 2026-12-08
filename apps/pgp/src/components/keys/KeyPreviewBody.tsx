@@ -338,13 +338,16 @@ export function SubkeyRow({
         </div>
         {action && <span className="shrink-0">{action}</span>}
       </div>
-      <p className="text-muted-foreground mt-1.5 font-mono text-[10px] leading-relaxed">
-        {fingerprintLines(row.fingerprint).map((line) => (
-          <span key={line} className="block">
-            {line}
-          </span>
-        ))}
-      </p>
+      {/* A subkey not made yet (key creation) has no fingerprint. */}
+      {row.fingerprint && (
+        <p className="text-muted-foreground mt-1.5 font-mono text-[10px] leading-relaxed">
+          {fingerprintLines(row.fingerprint).map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </p>
+      )}
       <p className="text-muted-foreground mt-0.5 text-[11px]">
         {formatAlgorithm(row.algorithm)}
         {row.bits ? ` (${t("keys_bits", { bits: row.bits })})` : ""}

@@ -655,7 +655,7 @@
     "message": "Folgen Sie der Passkey-Abfrage Ihres Browsers..."
   },
   "app_onboarding_preset_body": {
-    "message": "Wie vorsichtig soll PGP Tools mit Ihren Schlüsseln umgehen? Jede Option zeigt genau, was sie festlegt, und Sie können alles später in den Einstellungen ändern."
+    "message": "Wie vorsichtig soll PGP Tools mit Ihren Schlüsseln umgehen? Wählen Sie eine Option, um genau zu sehen, was sie festlegt. Sie können alles später in den Einstellungen ändern."
   },
   "app_onboarding_preset_title": {
     "message": "Wählen Sie eine Sicherheitsvoreinstellung"
@@ -2337,6 +2337,27 @@
   },
   "keygen_protection_reuse_passkey": {
     "message": "Denselben Passkey verwenden, den ich bereits eingerichtet habe"
+  },
+  "keygen_subkey_done": {
+    "message": "Fertig"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Unterschlüssel bearbeiten"
+  },
+  "keygen_subkey_remove": {
+    "message": "Entfernen"
+  },
+  "keygen_subkeys_hint": {
+    "message": "Werden mit Ihrem Schlüssel erstellt, jeder für eine Aufgabe. Sie können sie auch später ändern."
+  },
+  "keygen_subkeys_label": {
+    "message": "Unterschlüssel"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Fügen Sie einen Verschlüsselungs-Unterschlüssel hinzu, sonst kann niemand an diesen Schlüssel verschlüsseln."
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Fügen Sie einen Signatur-Unterschlüssel hinzu, sonst kann dieser Schlüssel nicht signieren."
   },
   "keygen_submit_create_passkey": {
     "message": "Passkey erstellen"

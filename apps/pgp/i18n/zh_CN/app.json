@@ -61,7 +61,7 @@
   "app_onboarding_rsa_slow": { "message": "RSA 密钥生成需要稍等片刻" },
   "app_onboarding_preset_title": { "message": "选择一个安全预设" },
   "app_onboarding_preset_body": {
-    "message": "PGP Tools 应以多谨慎的方式对待你的密钥？每个选项都会明确列出它所设置的内容，之后你随时可以在“设置”中更改其中任何一项。"
+    "message": "PGP Tools 应该多谨慎地对待你的密钥？选择一项即可查看它具体会设置什么。之后可以随时在设置中更改。"
   },
   "app_onboarding_unlock_with_vault": { "message": "随保险库一起解锁密钥" },
   "app_onboarding_unlock_with_vault_hint": {

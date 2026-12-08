@@ -218,3 +218,6 @@ mod subkeys_tests;
 
 #[cfg(test)]
 mod pqc_tests;
+
+#[cfg(test)]
+mod keygen_plan_tests;

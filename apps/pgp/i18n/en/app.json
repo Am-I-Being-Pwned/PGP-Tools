@@ -172,7 +172,7 @@
     "description": "Onboarding, final step heading: choose a bundle of security settings."
   },
   "app_onboarding_preset_body": {
-    "message": "How careful should PGP Tools be with your keys? Each option shows exactly what it sets, and you can change any of it later in Settings.",
+    "message": "How careful should PGP Tools be with your keys? Pick one to see exactly what it sets. You can change any of it later in Settings.",
     "description": "Onboarding, final step: paragraph under the heading. 'PGP Tools' is the brand name; 'Settings' is the settings tab."
   },
   "app_onboarding_unlock_with_vault": {

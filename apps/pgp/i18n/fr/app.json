@@ -129,7 +129,7 @@
     "message": "Choisissez un profil de sécurité"
   },
   "app_onboarding_preset_body": {
-    "message": "Quel niveau de prudence PGP Tools doit-il appliquer à vos clés ? Chaque option indique exactement ce qu'elle règle, et vous pourrez tout modifier plus tard dans les Paramètres."
+    "message": "Quel niveau de prudence PGP Tools doit-il avoir avec vos clés ? Choisissez-en un pour voir exactement ce qu'il règle. Vous pourrez tout modifier plus tard dans les Paramètres."
   },
   "app_onboarding_unlock_with_vault": {
     "message": "Déverrouiller les clés avec le coffre"

@@ -655,7 +655,7 @@
     "message": "ブラウザのパスキーの案内に従ってください..."
   },
   "app_onboarding_preset_body": {
-    "message": "PGP Tools に鍵をどの程度慎重に扱わせますか？各オプションには設定内容が正確に表示され、後から設定でいつでも変更できます。"
+    "message": "PGP Tools で鍵をどれだけ慎重に扱うか選んでください。選ぶと、何が設定されるかが表示されます。あとから設定でいつでも変更できます。"
   },
   "app_onboarding_preset_title": {
     "message": "セキュリティ プリセットを選択"
@@ -2337,6 +2337,27 @@
   },
   "keygen_protection_reuse_passkey": {
     "message": "設定済みの同じパスキーを使用する"
+  },
+  "keygen_subkey_done": {
+    "message": "完了"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "サブ鍵を編集"
+  },
+  "keygen_subkey_remove": {
+    "message": "削除"
+  },
+  "keygen_subkeys_hint": {
+    "message": "鍵と一緒に作成され、それぞれが1つの役割を担います。あとから変更することもできます。"
+  },
+  "keygen_subkeys_label": {
+    "message": "サブ鍵"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "暗号化用サブ鍵を追加してください。ないと誰もこの鍵宛てに暗号化できません。"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "署名用サブ鍵を追加してください。ないとこの鍵で署名できません。"
   },
   "keygen_submit_create_passkey": {
     "message": "パスキーを作成"

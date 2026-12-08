@@ -124,11 +124,12 @@ const ALGORITHMS_V4: Record<SubkeyPurpose, readonly AlgorithmChoice[]> = {
     // i18n-ignore
     { value: "rsa4096", name: "RSA 4096", hint: "subkeys_algo_hint_rsa" },
   ],
+  // P-384 first: what a new key signs with, so the default matches it.
   sign: [
     // i18n-ignore
-    { value: "ed25519", name: "Ed25519", hint: "subkeys_algo_hint_ed25519" },
-    // i18n-ignore
     { value: "p384", name: "ECC P-384", hint: "subkeys_algo_hint_p384" },
+    // i18n-ignore
+    { value: "ed25519", name: "Ed25519", hint: "subkeys_algo_hint_ed25519" },
     // i18n-ignore
     { value: "rsa4096", name: "RSA 4096", hint: "subkeys_algo_hint_rsa" },
   ],

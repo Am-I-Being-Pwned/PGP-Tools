@@ -81,7 +81,7 @@
     "message": "Wählen Sie eine Sicherheitsvoreinstellung"
   },
   "app_onboarding_preset_body": {
-    "message": "Wie vorsichtig soll PGP Tools mit Ihren Schlüsseln umgehen? Jede Option zeigt genau, was sie festlegt, und Sie können alles später in den Einstellungen ändern."
+    "message": "Wie vorsichtig soll PGP Tools mit Ihren Schlüsseln umgehen? Wählen Sie eine Option, um genau zu sehen, was sie festlegt. Sie können alles später in den Einstellungen ändern."
   },
   "app_onboarding_unlock_with_vault": {
     "message": "Schlüssel mit dem Tresor entsperren"

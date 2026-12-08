@@ -364,5 +364,26 @@
   },
   "keygen_algorithm_pqc_warning": {
     "message": "Un format de clé plus récent : GnuPG et la plupart des applications ne peuvent pas encore l'importer, leurs utilisateurs ne pourront donc ni vous chiffrer de messages ni vérifier vos signatures. Leur chiffrer des messages fonctionne toujours."
+  },
+  "keygen_subkeys_label": {
+    "message": "Sous-clés"
+  },
+  "keygen_subkeys_hint": {
+    "message": "Créées avec votre clé, chacune pour une tâche. Vous pourrez aussi les modifier plus tard."
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Modifier la sous-clé"
+  },
+  "keygen_subkey_remove": {
+    "message": "Retirer"
+  },
+  "keygen_subkey_done": {
+    "message": "Terminé"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Ajoutez une sous-clé de signature, sinon cette clé ne pourra pas signer."
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Ajoutez une sous-clé de chiffrement, sinon personne ne pourra chiffrer pour cette clé."
   }
 }

@@ -655,7 +655,7 @@
     "message": "Segui la richiesta della passkey nel browser..."
   },
   "app_onboarding_preset_body": {
-    "message": "Quanto deve essere prudente PGP Tools con le tue chiavi? Ogni opzione mostra esattamente cosa imposta, e potrai cambiare tutto in seguito nelle Impostazioni."
+    "message": "Quanto deve essere prudente PGP Tools con le tue chiavi? Scegline una per vedere esattamente cosa imposta. Puoi cambiare tutto in seguito nelle Impostazioni."
   },
   "app_onboarding_preset_title": {
     "message": "Scegli un profilo di sicurezza"
@@ -2337,6 +2337,27 @@
   },
   "keygen_protection_reuse_passkey": {
     "message": "Usa la stessa passkey che ho già configurato"
+  },
+  "keygen_subkey_done": {
+    "message": "Fatto"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Modifica sottochiave"
+  },
+  "keygen_subkey_remove": {
+    "message": "Rimuovi"
+  },
+  "keygen_subkeys_hint": {
+    "message": "Create con la tua chiave, ognuna per un compito. Puoi cambiarle anche in seguito."
+  },
+  "keygen_subkeys_label": {
+    "message": "Sottochiavi"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Aggiungi una sottochiave di cifratura, o nessuno potrà cifrare per questa chiave."
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Aggiungi una sottochiave di firma, o questa chiave non potrà firmare."
   },
   "keygen_submit_create_passkey": {
     "message": "Crea passkey"

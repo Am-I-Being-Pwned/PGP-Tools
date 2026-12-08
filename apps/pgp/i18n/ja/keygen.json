@@ -364,5 +364,26 @@
   },
   "keygen_algorithm_pqc_warning": {
     "message": "新しい鍵形式です。GnuPG や多くのアプリはまだインポートできないため、それらの利用者はあなた宛てに暗号化したり署名を検証したりできません。あなたから相手への暗号化は従来どおり使えます。"
+  },
+  "keygen_subkeys_label": {
+    "message": "サブ鍵"
+  },
+  "keygen_subkeys_hint": {
+    "message": "鍵と一緒に作成され、それぞれが1つの役割を担います。あとから変更することもできます。"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "サブ鍵を編集"
+  },
+  "keygen_subkey_remove": {
+    "message": "削除"
+  },
+  "keygen_subkey_done": {
+    "message": "完了"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "署名用サブ鍵を追加してください。ないとこの鍵で署名できません。"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "暗号化用サブ鍵を追加してください。ないと誰もこの鍵宛てに暗号化できません。"
   }
 }

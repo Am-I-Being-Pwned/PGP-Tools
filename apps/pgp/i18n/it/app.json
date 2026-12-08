@@ -129,7 +129,7 @@
     "message": "Scegli un profilo di sicurezza"
   },
   "app_onboarding_preset_body": {
-    "message": "Quanto deve essere prudente PGP Tools con le tue chiavi? Ogni opzione mostra esattamente cosa imposta, e potrai cambiare tutto in seguito nelle Impostazioni."
+    "message": "Quanto deve essere prudente PGP Tools con le tue chiavi? Scegline una per vedere esattamente cosa imposta. Puoi cambiare tutto in seguito nelle Impostazioni."
   },
   "app_onboarding_unlock_with_vault": {
     "message": "Sblocca le chiavi insieme alla cassaforte"

@@ -10,6 +10,11 @@ import {
   type KeyAlgorithm,
 } from "~/components/keys/KeyIdentityFields";
 import { ProtectionMethodPicker } from "~/components/keys/ProtectionMethodPicker";
+import {
+  defaultPlan,
+  missingPurpose,
+  planToOptions,
+} from "~/components/keys/subkey-plan";
 import { useProtectionChoice } from "~/components/keys/useProtectionChoice";
 import { useAsyncAction } from "~/hooks";
 import { toBase64, unpackIvCiphertext } from "~/lib/encoding";
@@ -119,6 +124,7 @@ export function OnboardingFlow({
 
   const [identity, setIdentity] = useState(EMPTY_IDENTITY);
   const [keyAlgorithm, setKeyAlgorithm] = useState<KeyAlgorithm>("ecc");
+  const [subkeys, setSubkeys] = useState(() => defaultPlan("ecc"));
   const [expiryOption, setExpiryOption] =
     useState<ExpiryOption>(DEFAULT_EXPIRY);
   const [presetChoice, setPresetChoice] = useState<PresetId>("careful");
@@ -275,6 +281,7 @@ export function OnboardingFlow({
             ...identityUserId(identity),
             type: keyAlgorithm,
             expiresIn: expiresIn || undefined,
+            subkeys: planToOptions(subkeys),
           },
           masterCredentialId
             ? {
@@ -380,6 +387,8 @@ export function OnboardingFlow({
               onAlgorithmChange={setKeyAlgorithm}
               expiry={expiryOption}
               onExpiryChange={setExpiryOption}
+              subkeys={subkeys}
+              onSubkeysChange={setSubkeys}
             />
 
             {keygen.error && (
@@ -390,7 +399,11 @@ export function OnboardingFlow({
           </div>
 
           <div className="space-y-2 pt-4">
-            <Button className="w-full" onClick={() => void handleGenerateKey()}>
+            <Button
+              className="w-full"
+              disabled={missingPurpose(subkeys) !== null}
+              onClick={() => void handleGenerateKey()}
+            >
               {t("app_onboarding_create_key")}
             </Button>
             <Button variant="outline" className="w-full" onClick={handleSkip}>

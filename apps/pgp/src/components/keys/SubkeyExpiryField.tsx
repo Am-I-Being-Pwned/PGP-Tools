@@ -1,14 +1,9 @@
 import { useState } from "react";
+import { CalendarDaysIcon, HourglassIcon, InfinityIcon } from "lucide-react";
 
-import {
-  Block,
-  BlockLabel,
-  BlockStack,
-  Calendar,
-  cn,
-  Segmented,
-} from "@amibeingpwned/ui";
+import { Block, BlockLabel, BlockStack, Calendar, cn } from "@amibeingpwned/ui";
 
+import { FitSegmented } from "~/components/shared/FitSegmented";
 import { t } from "~/lib/i18n";
 import { formatDate } from "~/lib/i18n/format";
 
@@ -114,16 +109,27 @@ export function SubkeyExpiryField({
   return (
     <div className="space-y-1.5">
       <BlockLabel>{t("subkeys_expires_label")}</BlockLabel>
-      <Segmented
-        fill
+      <FitSegmented
         activation="manual"
         ariaLabel={t("subkeys_expires_label")}
         value={mode}
         onValueChange={pickMode}
         options={[
-          { value: "after", label: t("subkeys_expires_after") },
-          { value: "date", label: t("subkeys_expires_on_date") },
-          { value: "never", label: t("subkeys_expires_never") },
+          {
+            value: "after",
+            label: t("subkeys_expires_after"),
+            icon: HourglassIcon,
+          },
+          {
+            value: "date",
+            label: t("subkeys_expires_on_date"),
+            icon: CalendarDaysIcon,
+          },
+          {
+            value: "never",
+            label: t("subkeys_expires_never"),
+            icon: InfinityIcon,
+          },
         ]}
       />
       {mode === "after" && (

@@ -129,7 +129,7 @@
     "message": "Elija un perfil de seguridad"
   },
   "app_onboarding_preset_body": {
-    "message": "¿Cuánto cuidado debe tener PGP Tools con sus claves? Cada opción muestra exactamente qué ajustes aplica, y podrá cambiar cualquiera de ellos más tarde en Configuración."
+    "message": "¿Con cuánto cuidado debe tratar PGP Tools tus claves? Elige una para ver exactamente qué ajusta. Puedes cambiar cualquier cosa más tarde en Ajustes."
   },
   "app_onboarding_unlock_with_vault": {
     "message": "Desbloquear las claves con la bóveda"

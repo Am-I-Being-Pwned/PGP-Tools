@@ -1,12 +1,17 @@
 import { useState } from "react";
-import { ChevronRightIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  AtomIcon,
+  ChevronRightIcon,
+  KeyRoundIcon,
+  KeySquareIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 
 import {
   Block,
   BlockLabel,
   BlockStack,
   Input,
-  Segmented,
   Select,
   SelectContent,
   SelectItem,
@@ -14,8 +19,11 @@ import {
   SelectValue,
 } from "@amibeingpwned/ui";
 
+import { FitSegmented } from "~/components/shared/FitSegmented";
 import { t } from "~/lib/i18n";
-import type { ExpiryOption } from "~/lib/keys/expiry";
+import { EXPIRY_SECONDS, type ExpiryOption } from "~/lib/keys/expiry";
+import { PlannedSubkeys } from "./PlannedSubkeys";
+import { defaultPlan, type PlannedSubkey } from "./subkey-plan";
 
 export type KeyAlgorithm = "ecc" | "rsa" | "pqc";
 
@@ -67,6 +75,10 @@ interface KeyIdentityFieldsProps {
   expiry: ExpiryOption;
   onExpiryChange: (expiry: ExpiryOption) => void;
   allowCustomExpiry?: boolean;
+  /** The subkeys it will be made with; omit to hide the list. A new key
+   *  type starts over from that type's defaults. */
+  subkeys?: readonly PlannedSubkey[];
+  onSubkeysChange?: (plan: PlannedSubkey[]) => void;
 }
 
 const ALGORITHM_HINT = {
@@ -83,7 +95,13 @@ export function KeyIdentityFields({
   expiry,
   onExpiryChange,
   allowCustomExpiry,
+  subkeys,
+  onSubkeysChange,
 }: KeyIdentityFieldsProps) {
+  const pickAlgorithm = (next: KeyAlgorithm) => {
+    onAlgorithmChange(next);
+    if (next !== algorithm) onSubkeysChange?.(defaultPlan(next));
+  };
   const [showAdvanced, setShowAdvanced] = useState(false);
   const field = (key: keyof KeyIdentity) => ({
     value: identity[key],
@@ -132,17 +150,20 @@ export function KeyIdentityFields({
         <div className="space-y-3">
           <div className="space-y-1.5">
             <BlockLabel>{t("keygen_algorithm_label")}</BlockLabel>
-            <Segmented
-              fill
+            <FitSegmented
               ariaLabel={t("keygen_algorithm_label")}
               value={algorithm}
-              onValueChange={onAlgorithmChange}
+              onValueChange={pickAlgorithm}
               options={[
                 // i18n-ignore
-                { value: "ecc", label: "ECC (P-384)" },
+                { value: "ecc", label: "ECC (P-384)", icon: KeyRoundIcon },
                 // i18n-ignore
-                { value: "rsa", label: "RSA" },
-                { value: "pqc", label: t("keygen_algorithm_pqc") },
+                { value: "rsa", label: "RSA", icon: KeySquareIcon },
+                {
+                  value: "pqc",
+                  label: t("keygen_algorithm_pqc"),
+                  icon: AtomIcon,
+                },
               ]}
             />
             <p className="text-muted-foreground/60 px-1 text-[10px]">
@@ -200,6 +221,23 @@ export function KeyIdentityFields({
           </div>
         </div>
       )}
+
+      {subkeys && onSubkeysChange && (
+        <PlannedSubkeys
+          plan={subkeys}
+          onChange={onSubkeysChange}
+          v6={algorithm === "pqc"}
+          keyExpiresAt={keyEndFor(expiry)}
+        />
+      )}
     </>
   );
+}
+
+/** When a key with this expiry choice would end: null never, undefined
+ *  not known yet (a custom date picked on a later step). */
+function keyEndFor(expiry: ExpiryOption): number | null | undefined {
+  if (expiry === "custom") return undefined;
+  const seconds = EXPIRY_SECONDS[expiry];
+  return seconds === 0 ? null : Date.now() + seconds * 1000;
 }

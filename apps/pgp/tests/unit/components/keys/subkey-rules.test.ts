@@ -160,7 +160,8 @@ describe("algorithmChoices", () => {
   it("offers ML-DSA only on a v6 key, first", () => {
     expect(values(true, "sign")[0]).toBe("mldsa65");
     expect(values(false, "sign")).not.toContain("mldsa65");
-    expect(values(false, "sign")[0]).toBe("ed25519");
+    // Same curve a new key signs with.
+    expect(values(false, "sign")[0]).toBe("p384");
   });
 
   it("recommends ML-KEM for encryption on both", () => {

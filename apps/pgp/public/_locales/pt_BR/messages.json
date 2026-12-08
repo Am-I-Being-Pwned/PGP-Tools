@@ -655,7 +655,7 @@
     "message": "Siga a solicitação de chave de acesso do navegador..."
   },
   "app_onboarding_preset_body": {
-    "message": "Quanto cuidado o PGP Tools deve ter com suas chaves? Cada opção mostra exatamente o que ela define, e você pode mudar tudo isso depois em Configurações."
+    "message": "Com quanto cuidado o PGP Tools deve tratar suas chaves? Escolha uma opção para ver exatamente o que ela define. Você pode mudar qualquer coisa depois em Configurações."
   },
   "app_onboarding_preset_title": {
     "message": "Escolha um perfil de segurança"
@@ -2337,6 +2337,27 @@
   },
   "keygen_protection_reuse_passkey": {
     "message": "Usar a mesma chave de acesso que já configurei"
+  },
+  "keygen_subkey_done": {
+    "message": "Concluído"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Editar subchave"
+  },
+  "keygen_subkey_remove": {
+    "message": "Remover"
+  },
+  "keygen_subkeys_hint": {
+    "message": "Criadas com sua chave, cada uma para uma função. Você também pode mudá-las depois."
+  },
+  "keygen_subkeys_label": {
+    "message": "Subchaves"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Adicione uma subchave de criptografia, ou ninguém poderá criptografar para esta chave."
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Adicione uma subchave de assinatura, ou esta chave não poderá assinar."
   },
   "keygen_submit_create_passkey": {
     "message": "Criar chave de acesso"

@@ -482,6 +482,13 @@ export interface MessageArgs {
   "keygen_protection_password_desc": undefined;
   "keygen_protection_recommended": undefined;
   "keygen_protection_reuse_passkey": undefined;
+  "keygen_subkey_done": undefined;
+  "keygen_subkey_edit_aria": undefined;
+  "keygen_subkey_remove": undefined;
+  "keygen_subkeys_hint": undefined;
+  "keygen_subkeys_label": undefined;
+  "keygen_subkeys_need_encrypt": undefined;
+  "keygen_subkeys_need_sign": undefined;
   "keygen_submit_create_passkey": undefined;
   "keygen_submit_generate": undefined;
   "keygen_submit_use_passkey": undefined;

@@ -655,7 +655,7 @@
     "message": "Siga las indicaciones de llave de acceso de su navegador..."
   },
   "app_onboarding_preset_body": {
-    "message": "¿Cuánto cuidado debe tener PGP Tools con sus claves? Cada opción muestra exactamente qué ajustes aplica, y podrá cambiar cualquiera de ellos más tarde en Configuración."
+    "message": "¿Con cuánto cuidado debe tratar PGP Tools tus claves? Elige una para ver exactamente qué ajusta. Puedes cambiar cualquier cosa más tarde en Ajustes."
   },
   "app_onboarding_preset_title": {
     "message": "Elija un perfil de seguridad"
@@ -2337,6 +2337,27 @@
   },
   "keygen_protection_reuse_passkey": {
     "message": "Usar la misma llave de acceso que ya configuré"
+  },
+  "keygen_subkey_done": {
+    "message": "Listo"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Editar subclave"
+  },
+  "keygen_subkey_remove": {
+    "message": "Quitar"
+  },
+  "keygen_subkeys_hint": {
+    "message": "Se crean con tu clave, cada una para una tarea. También puedes cambiarlas después."
+  },
+  "keygen_subkeys_label": {
+    "message": "Subclaves"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Añade una subclave de cifrado, o nadie podrá cifrar para esta clave."
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Añade una subclave de firma, o esta clave no podrá firmar."
   },
   "keygen_submit_create_passkey": {
     "message": "Crear llave de acceso"

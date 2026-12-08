@@ -29,6 +29,7 @@ import {
   type KeyAlgorithm,
 } from "./KeyIdentityFields";
 import { ProtectionMethodPicker } from "./ProtectionMethodPicker";
+import { defaultPlan, missingPurpose, planToOptions } from "./subkey-plan";
 import { useProtectionChoice } from "./useProtectionChoice";
 
 type Step = "identity" | "expiry" | "protection" | "generating";
@@ -74,6 +75,7 @@ export function GenerateKeyPage({
   const setError = generation.setError;
 
   const [keyAlgorithm, setKeyAlgorithm] = useState<KeyAlgorithm>("ecc");
+  const [subkeys, setSubkeys] = useState(() => defaultPlan("ecc"));
   const [expiryOption, setExpiryOption] =
     useState<ExpiryOption>(DEFAULT_EXPIRY);
   const [customExpiry, setCustomExpiry] = useState<Date | undefined>();
@@ -175,6 +177,7 @@ export function GenerateKeyPage({
           ...identityUserId(identity),
           type: keyAlgorithm,
           expiresIn: expiresIn || undefined,
+          subkeys: planToOptions(subkeys),
         },
         choice.toInput({ cache: cacheKey }),
       );
@@ -255,6 +258,8 @@ export function GenerateKeyPage({
                   expiry={expiryOption}
                   onExpiryChange={setExpiryOption}
                   allowCustomExpiry
+                  subkeys={subkeys}
+                  onSubkeysChange={setSubkeys}
                 />
               )}
             </div>
@@ -265,7 +270,11 @@ export function GenerateKeyPage({
                   {error}
                 </p>
               )}
-              <Button className="w-full" onClick={handleNext}>
+              <Button
+                className="w-full"
+                disabled={keyType !== "crx" && missingPurpose(subkeys) !== null}
+                onClick={handleNext}
+              >
                 {t("keygen_next")}
               </Button>
             </div>

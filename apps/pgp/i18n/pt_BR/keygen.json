@@ -364,5 +364,26 @@
   },
   "keygen_algorithm_pqc_warning": {
     "message": "Um formato de chave mais novo: o GnuPG e a maioria dos apps ainda não conseguem importá-lo, então quem os usa não pode criptografar para você nem verificar suas assinaturas. Criptografar para essas pessoas continua funcionando."
+  },
+  "keygen_subkeys_label": {
+    "message": "Subchaves"
+  },
+  "keygen_subkeys_hint": {
+    "message": "Criadas com sua chave, cada uma para uma função. Você também pode mudá-las depois."
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Editar subchave"
+  },
+  "keygen_subkey_remove": {
+    "message": "Remover"
+  },
+  "keygen_subkey_done": {
+    "message": "Concluído"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Adicione uma subchave de assinatura, ou esta chave não poderá assinar."
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Adicione uma subchave de criptografia, ou ninguém poderá criptografar para esta chave."
   }
 }

@@ -65,10 +65,16 @@ export function Button({
       {...props}
     >
       {showShortcut ? (
-        <>
-          {children}
+        // One clipped 20px line: when the label and keycaps don't both fit
+        // (a long translation), the keycaps wrap onto a hidden second line
+        // and the label keeps the room. A label too long even alone clips
+        // rather than spilling past the button.
+        <span className="flex h-5 max-w-full min-w-0 flex-wrap items-center justify-center gap-x-2 overflow-hidden">
+          <span className="flex h-5 max-w-full min-w-0 items-center gap-2 overflow-hidden">
+            {children}
+          </span>
           <Kbd shortcut={shortcut} />
-        </>
+        </span>
       ) : (
         children
       )}

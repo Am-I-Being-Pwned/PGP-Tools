@@ -364,5 +364,26 @@
   },
   "keygen_algorithm_pqc_warning": {
     "message": "较新的密钥格式：GnuPG 和大多数应用暂时无法导入，因此它们的用户无法给你加密消息，也无法验证你的签名。你给他们加密仍然可以正常使用。"
+  },
+  "keygen_subkeys_label": {
+    "message": "子密钥"
+  },
+  "keygen_subkeys_hint": {
+    "message": "随密钥一起创建，各司其职。之后也可以更改。"
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "编辑子密钥"
+  },
+  "keygen_subkey_remove": {
+    "message": "移除"
+  },
+  "keygen_subkey_done": {
+    "message": "完成"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "请添加签名子密钥，否则此密钥无法签名。"
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "请添加加密子密钥，否则没人能加密给此密钥。"
   }
 }

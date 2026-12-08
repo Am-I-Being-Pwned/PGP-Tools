@@ -1,12 +1,13 @@
 import { useRef } from "react";
 import { ImportIcon, PlusIcon } from "lucide-react";
 
-import { BlockLabel, Button } from "@amibeingpwned/ui";
+import { BlockLabel, Button, cn } from "@amibeingpwned/ui";
 
 import { useNavStack } from "~/components/shared/useNavStack";
 import {
   useContacts,
   useCrxKeys,
+  useFitLevel,
   useKeyring,
   useNavIntent,
   usePreferences,
@@ -37,6 +38,8 @@ export function KeysView() {
   // CRX keys join the same list, gated on the feature being enabled.
   const shownCrxKeys = crxSigningEnabled ? crx.keys : [];
   const listRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const headerFit = useFitLevel(headerRef, 2, [], { self: true });
   const selection = useKeySelection(listRef, {
     myKeys: keyring.keys,
     crxKeys: shownCrxKeys,
@@ -85,27 +88,43 @@ export function KeysView() {
 
         <div className="space-y-4">
           <div>
-            <div className="mb-1.5 flex items-center gap-2">
-              <BlockLabel as="h2" className="flex-1">
+            {/* Long translations collapse the buttons to icons, Import
+                first: the heading must stay on one line. */}
+            <div ref={headerRef} className="mb-1.5 flex items-center gap-2">
+              <BlockLabel as="h2" className="flex-1 whitespace-nowrap">
                 {t("keys_my_keys_heading")}
               </BlockLabel>
               <Button
                 variant="outline"
                 size="sm"
-                className="h-7 px-2.5 text-xs"
+                className={cn(
+                  "h-7 text-xs",
+                  headerFit >= 2 ? "w-7 px-0" : "px-2.5",
+                )}
+                aria-label={
+                  headerFit >= 2 ? t("keys_generate_button") : undefined
+                }
+                title={headerFit >= 2 ? t("keys_generate_button") : undefined}
                 onClick={() => nav.push({ page: "generate" })}
               >
                 <PlusIcon className="h-3.5 w-3.5" />
-                {t("keys_generate_button")}
+                {headerFit < 2 && t("keys_generate_button")}
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                className="h-7 px-2.5 text-xs"
+                className={cn(
+                  "h-7 text-xs",
+                  headerFit >= 1 ? "w-7 px-0" : "px-2.5",
+                )}
+                aria-label={
+                  headerFit >= 1 ? t("keys_import_button") : undefined
+                }
+                title={headerFit >= 1 ? t("keys_import_button") : undefined}
                 onClick={() => nav.push({ page: "import" })}
               >
                 <ImportIcon className="h-3.5 w-3.5" />
-                {t("keys_import_button")}
+                {headerFit < 1 && t("keys_import_button")}
               </Button>
             </div>
             {keyModels.length === 0 ? (

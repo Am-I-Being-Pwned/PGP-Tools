@@ -364,5 +364,26 @@
   },
   "keygen_algorithm_pqc_warning": {
     "message": "Ein neueres Schlüsselformat: GnuPG und die meisten Apps können es noch nicht importieren, deren Nutzer können also nicht an Sie verschlüsseln oder Ihre Signaturen prüfen. An sie verschlüsseln funktioniert weiterhin."
+  },
+  "keygen_subkeys_label": {
+    "message": "Unterschlüssel"
+  },
+  "keygen_subkeys_hint": {
+    "message": "Werden mit Ihrem Schlüssel erstellt, jeder für eine Aufgabe. Sie können sie auch später ändern."
+  },
+  "keygen_subkey_edit_aria": {
+    "message": "Unterschlüssel bearbeiten"
+  },
+  "keygen_subkey_remove": {
+    "message": "Entfernen"
+  },
+  "keygen_subkey_done": {
+    "message": "Fertig"
+  },
+  "keygen_subkeys_need_sign": {
+    "message": "Fügen Sie einen Signatur-Unterschlüssel hinzu, sonst kann dieser Schlüssel nicht signieren."
+  },
+  "keygen_subkeys_need_encrypt": {
+    "message": "Fügen Sie einen Verschlüsselungs-Unterschlüssel hinzu, sonst kann niemand an diesen Schlüssel verschlüsseln."
   }
 }

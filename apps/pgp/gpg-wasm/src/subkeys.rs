@@ -192,7 +192,7 @@ fn revoke_subkey(
     Ok(cert.insert_packets(sig).str_err()?.0)
 }
 
-fn add_subkey(
+pub(crate) fn add_subkey(
     cert: Cert,
     signer: &mut KeyPair,
     algorithm: NewSubkeyAlgorithm,

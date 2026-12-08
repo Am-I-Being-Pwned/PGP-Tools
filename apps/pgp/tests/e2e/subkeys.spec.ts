@@ -6,6 +6,7 @@ import {
   encryptToSelfInWorkspace,
   goToKeys,
   onboardWithPassword,
+  signInWorkspace,
 } from "./helpers";
 
 const PASSWORD = "correct horse battery staple";
@@ -49,9 +50,9 @@ test("replacing the ML-KEM subkey while unlocked keeps the key working", async (
     panel.getByRole("button", { name: "Lock", exact: true }),
   ).toBeVisible();
   await openOnlyKeyDetails(panel);
-  // P-384 signing, two P-384 encryption (transport, storage), ML-KEM.
+  // P-384 signing; ML-KEM and P-384 encryption.
   await expect(
-    panel.getByRole("heading", { name: "Subkeys (4)" }),
+    panel.getByRole("heading", { name: "Subkeys (3)" }),
   ).toBeVisible();
   // The default key already has ML-KEM, so no post-quantum offer.
   await expect(panel.getByText("Add post-quantum encryption")).toHaveCount(0);
@@ -73,7 +74,7 @@ test("replacing the ML-KEM subkey while unlocked keeps the key working", async (
     timeout: 30_000,
   });
   await expect(
-    panel.getByRole("heading", { name: "Subkeys (5)" }),
+    panel.getByRole("heading", { name: "Subkeys (4)" }),
   ).toBeVisible();
   // The retired subkey's section opens on its own, to show where it went.
   await expect(
@@ -119,7 +120,7 @@ test("a wrong password changes nothing", async ({ panel }) => {
   });
   await panel.getByRole("button", { name: "Cancel" }).click();
   await expect(
-    panel.getByRole("heading", { name: "Subkeys (4)" }),
+    panel.getByRole("heading", { name: "Subkeys (3)" }),
   ).toBeVisible();
 });
 
@@ -198,7 +199,7 @@ test("extend the whole key, then share the update", async ({ panel }) => {
     day: "numeric",
     year: "numeric",
   });
-  await expect(details.getByText(`expires ${short}`)).toHaveCount(4);
+  await expect(details.getByText(`expires ${short}`)).toHaveCount(3);
 
   await test.step("the reminder stays until the key is shared", async () => {
     const reminder = panel.getByRole("status", {
@@ -228,7 +229,9 @@ test("add a signing subkey, then replace it", async ({ panel }) => {
   await page.getByRole("radio", { name: "Signing" }).click();
   // Signing has no post-quantum choice in a v4 key.
   await expect(page.getByRole("radio", { name: /ML-KEM/ })).toHaveCount(0);
-  await expect(page.getByRole("radio", { name: /Ed25519/ })).toBeChecked();
+  // Defaults to the curve a new key signs with.
+  await expect(page.getByRole("radio", { name: /P-384/ })).toBeChecked();
+  await page.getByRole("radio", { name: /Ed25519/ }).click();
   // The key's one signing subkey can be retired in the same step.
   await expect(
     page.getByRole("switch", { name: /Retire the current signing subkey/ }),
@@ -238,7 +241,7 @@ test("add a signing subkey, then replace it", async ({ panel }) => {
     timeout: 30_000,
   });
   await expect(
-    panel.getByRole("heading", { name: "Subkeys (5)" }),
+    panel.getByRole("heading", { name: "Subkeys (4)" }),
   ).toBeVisible();
 
   await subkeyRow(panel, /Ed ?DSA/)
@@ -289,9 +292,14 @@ test("a post-quantum key signs with ML-DSA and can replace its signer", async ({
     panel.getByRole("button", { name: "1 revoked subkey" }),
   ).toHaveAttribute("aria-expanded", "true");
 
-  // A v6 key's add page offers only v6-appropriate algorithms.
-  await panel.getByRole("button", { name: "Add subkey" }).click();
+  // A v6 key's add page offers only v6-appropriate algorithms. The page
+  // is still scrolling to the new row, so a click can land mid-move: retry
+  // until the add page is open.
   const add = panel.getByRole("region", { name: "Add subkey" });
+  await expect(async () => {
+    await panel.getByRole("button", { name: "Add subkey" }).click();
+    await expect(add).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   await add.getByRole("radio", { name: "Signing" }).click();
   await expect(add.getByRole("radio", { name: /ML-DSA-65/ })).toBeChecked();
   await expect(add.getByRole("radio", { name: /RSA/ })).toHaveCount(0);
@@ -325,7 +333,7 @@ test("delete a revoked subkey, once its revocation is shared", async ({
     timeout: 30_000,
   });
   await expect(
-    panel.getByRole("heading", { name: "Subkeys (5)" }),
+    panel.getByRole("heading", { name: "Subkeys (4)" }),
   ).toBeVisible();
 
   // The revoked row offers only Delete.
@@ -368,11 +376,61 @@ test("delete a revoked subkey, once its revocation is shared", async ({
     timeout: 30_000,
   });
   await expect(
-    panel.getByRole("heading", { name: "Subkeys (4)" }),
+    panel.getByRole("heading", { name: "Subkeys (3)" }),
   ).toBeVisible();
   await expect(
     panel.getByRole("button", { name: /revoked subkey/ }),
   ).toHaveCount(0);
   // Deleting isn't a change anyone needs: no new share reminder.
   await expect(panel.getByText("Share update")).toHaveCount(0);
+});
+
+test("choose the subkeys when creating the key", async ({ panel }) => {
+  await panel.getByRole("button", { name: "Next" }).click();
+  await panel.locator('input[name="protection"]').nth(1).check();
+  await panel.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await panel.getByLabel("Confirm password").fill(PASSWORD);
+  await panel.getByRole("button", { name: "Set password" }).click();
+  await panel.getByPlaceholder("Your full name").fill("E2E Test");
+
+  // The default layout is on show before anything is made.
+  const edit = panel.getByRole("button", { name: "Edit subkey" });
+  await expect(edit).toHaveCount(3);
+  await expect(panel.getByText(/ML-KEM-768 \+ X25519/)).toBeVisible();
+
+  // Drop both P-384 subkeys: no signer left, so it can't be created.
+  await edit.nth(2).click();
+  await panel.getByRole("button", { name: "Remove" }).click();
+  await edit.nth(0).click();
+  await panel.getByRole("button", { name: "Remove" }).click();
+  await expect(
+    panel.getByText("Add a signing subkey, or this key can't sign."),
+  ).toBeVisible();
+  const create = panel.getByRole("button", { name: "Create my PGP key" });
+  await expect(create).toBeDisabled();
+
+  // Adding one starts as the missing kind, with the same choices as on an
+  // existing key.
+  await panel.getByRole("button", { name: "Add subkey" }).click();
+  await expect(panel.getByRole("radio", { name: "Signing" })).toBeChecked();
+  await panel.getByRole("radio", { name: /Ed25519/ }).click();
+  await panel.getByRole("button", { name: "Done" }).click();
+  await expect(create).toBeEnabled();
+  await create.click();
+  await panel
+    .getByRole("button", { name: "Keep the defaults" })
+    .click({ timeout: 30_000 });
+
+  // Made exactly as shown.
+  await openOnlyKeyDetails(panel);
+  await expect(
+    panel.getByRole("heading", { name: "Subkeys (2)" }),
+  ).toBeVisible();
+  await expect(subkeyRow(panel, /Ed ?DSA/)).toBeVisible();
+  await expect(subkeyRow(panel, MLKEM)).toBeVisible();
+  await panel
+    .getByRole("region", { name: /^Key details for/ })
+    .getByRole("button", { name: "Back" })
+    .click();
+  await signInWorkspace(panel, "signed with the subkey I picked");
 });

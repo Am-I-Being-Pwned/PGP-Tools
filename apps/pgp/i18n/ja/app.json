@@ -129,7 +129,7 @@
     "message": "セキュリティ プリセットを選択"
   },
   "app_onboarding_preset_body": {
-    "message": "PGP Tools に鍵をどの程度慎重に扱わせますか？各オプションには設定内容が正確に表示され、後から設定でいつでも変更できます。"
+    "message": "PGP Tools で鍵をどれだけ慎重に扱うか選んでください。選ぶと、何が設定されるかが表示されます。あとから設定でいつでも変更できます。"
   },
   "app_onboarding_unlock_with_vault": {
     "message": "保管庫と一緒に鍵のロックを解除"
