@@ -76,10 +76,31 @@ function installLocale({ msgs, loc }: { msgs: Messages; loc: string }) {
 
 /** Buttons, tabs, radios and links whose label doesn't fit. */
 async function misfits(panel: Page, screen: string): Promise<Misfit[]> {
-  // Let slide-overs finish moving: mid-slide, a sheet is "off screen".
-  await panel.waitForTimeout(100);
-  await panel.evaluate(() =>
-    Promise.all(document.getAnimations().map((a) => a.finished)),
+  // Let slide-overs finish moving: mid-slide, a sheet is "off screen". A
+  // fixed delay or `getAnimations()` races a slow runner (the slide may not
+  // have started yet), so wait until every panel is fully in and nothing
+  // has moved across a few frames.
+  await panel.waitForFunction(
+    () => {
+      const w = window as unknown as { __fitLast?: string; __fitSame?: number };
+      const panels = [
+        ...document.querySelectorAll<HTMLElement>('[role="region"]'),
+      ].filter((el) => el.closest(".fixed"));
+      const inPlace = panels.every(
+        (el) => el.getBoundingClientRect().right <= window.innerWidth + 0.5,
+      );
+      const pos = [...document.querySelectorAll("button")]
+        .map((b) => {
+          const r = b.getBoundingClientRect();
+          return `${Math.round(r.x)},${Math.round(r.y)}`;
+        })
+        .join(";");
+      w.__fitSame = pos === w.__fitLast ? (w.__fitSame ?? 0) + 1 : 0;
+      w.__fitLast = pos;
+      return inPlace && w.__fitSame >= 3;
+    },
+    undefined,
+    { polling: 50, timeout: 10_000 },
   );
   return panel.evaluate((screen) => {
     const out: Misfit[] = [];
