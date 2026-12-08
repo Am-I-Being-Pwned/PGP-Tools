@@ -72,8 +72,7 @@ export function effectiveExpiry(
   p: PlannedSubkey,
   keyEnd: number | null | undefined,
 ): PlannedSubkey["expiry"] {
-  if (p.expiry === "key" || keyEnd === undefined) return p.expiry;
-  if (keyEnd === null) return p.expiry;
+  if (p.expiry === "key" || keyEnd == null) return p.expiry;
   if (p.expiry === null) return "key";
   const day = (d: Date) =>
     new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();

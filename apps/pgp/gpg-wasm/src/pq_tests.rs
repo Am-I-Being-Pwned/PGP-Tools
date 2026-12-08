@@ -20,7 +20,7 @@ const DAY: Duration = Duration::from_secs(86_400);
 const MLKEM768_EK_LEN: usize = 1184;
 
 fn pq_cert() -> openpgp::Cert {
-    build_cert_from_options(r#"{"name":"PQ User","email":"pq@example.com","type":"pq"}"#)
+    build_test_cert(r#"{"name":"PQ User","email":"pq@example.com","type":"pq"}"#)
         .unwrap()
         .0
 }
@@ -174,7 +174,7 @@ fn is_post_quantum_covers_exactly_the_composite_kems() {
 fn default_generation_is_v4_p384_with_one_mlkem_subkey() {
     // "pq" is the retired ML-KEM-only option; it now builds the default too.
     for opts in [r#"{"name":"D"}"#, r#"{"name":"E","type":"ecc"}"#, r#"{"name":"P","type":"pq"}"#] {
-        let (cert, _) = build_cert_from_options(opts).unwrap();
+        let (cert, _) = build_test_cert(opts).unwrap();
         let vc = cert.with_policy(policy(), None).expect("default cert passes policy()");
         vc.alive().unwrap();
         let primary = vc.primary_key().key();
@@ -205,9 +205,9 @@ fn default_generation_is_v4_p384_with_one_mlkem_subkey() {
                 other => panic!("{opts}: unexpected subkey {other}"),
             }
         }
-        // Separate P-384 transport and storage subkeys for GnuPG and
-        // OpenPGP.js senders; one ML-KEM subkey carrying both flags.
-        assert_eq!((sig, classical, pq), (1, 2, 1), "{opts}");
+        // One P-384 encryption subkey for GnuPG and OpenPGP.js senders;
+        // one ML-KEM subkey. Each carries transport and storage flags.
+        assert_eq!((sig, classical, pq), (1, 1, 1), "{opts}");
 
         let info = extract_key_info(&cert, true);
         assert!(info.usable_for_encryption);
@@ -220,7 +220,7 @@ fn default_generation_is_v4_p384_with_one_mlkem_subkey() {
 
 #[test]
 fn only_rsa_generation_has_no_pq_subkey() {
-    let (cert, _) = build_cert_from_options(r#"{"name":"R","type":"rsa"}"#).unwrap();
+    let (cert, _) = build_test_cert(r#"{"name":"R","type":"rsa"}"#).unwrap();
     assert!(cert.keys().all(|k| !is_post_quantum(k.key().pk_algo())));
     assert!(!encryption_subkeys(&cert).is_empty());
 }
@@ -228,7 +228,7 @@ fn only_rsa_generation_has_no_pq_subkey() {
 #[test]
 fn default_key_with_expiry_expires_its_mlkem_subkey_too() {
     let (cert, _) =
-        build_cert_from_options(r#"{"name":"X","expiresIn":86400}"#).unwrap();
+        build_test_cert(r#"{"name":"X","expiresIn":86400}"#).unwrap();
     let later = SystemTime::now() + 2 * DAY;
     let vc = cert.with_policy(policy(), None).unwrap();
     for ka in vc.keys().subkeys() {
@@ -330,7 +330,7 @@ fn pq_generate_key_encrypt_decrypt_round_trip() {
 fn pq_generate_protected_unlock_and_decrypt() {
     let pw = b"correct horse".to_vec();
     let packed = generate_protected_with_password(
-        r#"{"name":"PQ","email":"pq@example.com","type":"pq"}"#,
+        &with_test_plan(r#"{"name":"PQ","email":"pq@example.com","type":"pq"}"#),
         pw.clone(),
         4096,
         3,

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { keyEndFor } from "~/components/keys/KeyIdentityFields";
 import {
   defaultPlan,
   effectiveExpiry,
@@ -9,6 +8,7 @@ import {
   plannedSubkey,
   planToOptions,
 } from "~/components/keys/subkey-plan";
+import { keyEndFor } from "~/lib/keys/expiry";
 
 const shape = (algorithm: "ecc" | "rsa" | "pqc") =>
   defaultPlan(algorithm).map((p) => `${p.purpose}:${p.algorithm}`);

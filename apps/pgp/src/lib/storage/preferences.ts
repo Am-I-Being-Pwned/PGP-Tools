@@ -170,7 +170,12 @@ const AUTO_LOCK_MINUTES: readonly number[] = [
 /** Generous over `RECENT_RECIPIENTS_CAP`: only a bound, not the policy. */
 const MAX_RECENT_RECIPIENTS = 50;
 /** Bounds the per-key lists (dismissed offers, unshared changes). */
-export const MAX_DISMISSED_OFFERS = 200;
+export const MAX_PER_KEY_LIST = 200;
+
+const perKeyList = (v: unknown): string[] | undefined =>
+  Array.isArray(v) && v.length <= MAX_PER_KEY_LIST && v.every(isKeyIdLike)
+    ? [...v]
+    : undefined;
 
 /** An OpenPGP fingerprint/key id (hex) or OpenSSH `SHA256:` fingerprint. */
 function isKeyIdLike(v: unknown): v is string {
@@ -232,20 +237,10 @@ export function sanitizeSettings(
   ) {
     out.recentRecipients = [...o.recentRecipients];
   }
-  if (
-    Array.isArray(o.postQuantumOfferDismissed) &&
-    o.postQuantumOfferDismissed.length <= MAX_DISMISSED_OFFERS &&
-    o.postQuantumOfferDismissed.every(isKeyIdLike)
-  ) {
-    out.postQuantumOfferDismissed = [...o.postQuantumOfferDismissed];
-  }
-  if (
-    Array.isArray(o.unsharedKeyChanges) &&
-    o.unsharedKeyChanges.length <= MAX_DISMISSED_OFFERS &&
-    o.unsharedKeyChanges.every(isKeyIdLike)
-  ) {
-    out.unsharedKeyChanges = [...o.unsharedKeyChanges];
-  }
+  const dismissed = perKeyList(o.postQuantumOfferDismissed);
+  if (dismissed) out.postQuantumOfferDismissed = dismissed;
+  const unshared = perKeyList(o.unsharedKeyChanges);
+  if (unshared) out.unsharedKeyChanges = unshared;
   if (isLanguageTag(o.translationTargetLanguage)) {
     out.translationTargetLanguage = o.translationTargetLanguage;
   }

@@ -3,6 +3,7 @@
 export type ExpiryOption = "never" | "1y" | "2y" | "3y" | "custom";
 export type ExpiryPreset = Exclude<ExpiryOption, "custom">;
 
+export const DAY_MS = 86_400_000;
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
 
 /** 0 means "never expires". */
@@ -28,4 +29,16 @@ export function expiryToSeconds(
     return diff > 0 ? diff : 0;
   }
   return EXPIRY_SECONDS[option];
+}
+
+/** When a key with this expiry choice would end, ms: null never, undefined
+ *  not known yet (a custom date is picked on a later step). */
+export function keyEndFor(
+  expiry: ExpiryOption,
+  customDate?: Date,
+  now = Date.now(),
+): number | null | undefined {
+  if (expiry === "custom") return customDate?.getTime();
+  const seconds = EXPIRY_SECONDS[expiry];
+  return seconds === 0 ? null : now + seconds * 1000;
 }

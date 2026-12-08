@@ -102,6 +102,7 @@ const KEY_OPTS: GenerateKeyOptions = {
   name: "Alice",
   email: "alice@example.com",
   type: "ecc",
+  subkeys: [],
 };
 
 /** Every buffer encoded during a test; the encoder is the only place a

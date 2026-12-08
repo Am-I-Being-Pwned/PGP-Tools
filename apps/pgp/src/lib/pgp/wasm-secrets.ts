@@ -19,7 +19,13 @@
  */
 
 import { unpackMetaBlob, type MetaBlob } from "~/lib/protection/protected-blob";
-import type { GenerateKeyOptions, ProtectResultMeta } from "./types";
+import type {
+  GenerateKeyOptions,
+  NewSubkeyAlgorithm,
+  ProtectResultMeta,
+  RevocationReason,
+  SubkeyPurpose,
+} from "./types";
 import { loadWasm } from "./wasm-loader";
 import {
   unpackDecryptResult,
@@ -291,11 +297,9 @@ export async function reprotectKeyWithPrf(
 export type SubkeyEdit =
   | {
       op: "add";
-      /** ML-KEM encrypts only; Ed25519 and ML-DSA sign only (ML-DSA in a
-       *  v6 key only); the rest do either. */
-      algorithm: "mlkem768" | "mldsa65" | "p384" | "rsa4096" | "ed25519";
+      algorithm: NewSubkeyAlgorithm;
       /** Absent: "encrypt". */
-      purpose?: "encrypt" | "sign";
+      purpose?: SubkeyPurpose;
       /** Unix seconds; null never expires. */
       expiresAt: number | null;
       /** Fingerprint of a subkey to revoke as superseded. */
@@ -305,7 +309,7 @@ export type SubkeyEdit =
   | {
       op: "revoke";
       fingerprint: string;
-      reason: "superseded" | "retired" | "compromised";
+      reason: RevocationReason;
     }
   /** Remove revoked or expired subkeys, secret halves included. */
   | { op: "delete"; fingerprints: string[] }
@@ -322,7 +326,7 @@ export type SubkeyEdit =
   | { op: "revokeUserId"; userId: string }
   | {
       op: "revokeKey";
-      reason: "superseded" | "retired" | "compromised";
+      reason: RevocationReason;
     }
   | {
       /** The whole key's expiry. `withSubkeys` moves the subkeys that

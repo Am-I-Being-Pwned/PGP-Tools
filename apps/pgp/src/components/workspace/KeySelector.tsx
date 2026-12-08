@@ -20,7 +20,7 @@ import { KeyDetailsButton } from "~/components/keys/KeyDetailsButton";
 import { KeyAvatar } from "~/components/shared/KeyAvatar";
 import { MarkedText } from "~/components/shared/MarkedText";
 import { t } from "~/lib/i18n";
-import { shortKeyId } from "~/lib/keys/key-id";
+import { tinyKeyId } from "~/lib/keys/key-id";
 import type { PublicContactKey } from "~/lib/storage/contacts";
 import type { ProtectedKeyBlob } from "~/lib/storage/keyring";
 import type { StoredKey } from "~/lib/storage/stored-key";
@@ -42,8 +42,7 @@ interface KeySelectorProps {
 
 function getKeyDisplay(key: StoredKey): { name: string; detail: string } {
   const userId = displayUserId(key);
-  if (!userId)
-    return { name: shortKeyId(key.keyId).slice(-8).toUpperCase(), detail: "" };
+  if (!userId) return { name: tinyKeyId(key.keyId).toUpperCase(), detail: "" };
   return formatKeyDisplayName(userId);
 }
 

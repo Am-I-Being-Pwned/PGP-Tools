@@ -34,7 +34,7 @@ fn unix(t: SystemTime) -> u64 {
 /// Default generation: P-384 primary, signing, two P-384 encryption subkeys
 /// and one ML-KEM subkey.
 fn default_cert() -> Cert {
-    build_cert_from_options(r#"{"name":"Sub","email":"sub@example.com"}"#).unwrap().0
+    build_test_cert(r#"{"name":"Sub","email":"sub@example.com"}"#).unwrap().0
 }
 
 /// Backdated three days, so an edit's new signature is strictly newer than
@@ -755,12 +755,12 @@ fn add_refuses_an_algorithm_for_the_wrong_purpose() {
 // ── post-quantum (v6) keys ───────────────────────────────────────────
 
 fn pqc_cert() -> Cert {
-    build_cert_from_options(r#"{"name":"PQ","email":"pq@example.com","type":"pqc"}"#).unwrap().0
+    build_test_cert(r#"{"name":"PQ","email":"pq@example.com","type":"pqc"}"#).unwrap().0
 }
 
 #[test]
 fn pqc_generation_is_v6_mldsa_with_one_mlkem_subkey() {
-    let cert = build_cert_from_options(
+    let cert = build_test_cert(
         r#"{"name":"PQ","email":"pq@example.com","type":"pqc","expiresIn":31536000}"#,
     )
     .unwrap()

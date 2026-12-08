@@ -37,7 +37,7 @@ import {
 import { t } from "~/lib/i18n";
 import { downloadPublicKey } from "~/lib/keys/export-bundle";
 import { hasUnsharedChanges, markKeyShared } from "~/lib/keys/share-reminder";
-import { MAX_DISMISSED_OFFERS } from "~/lib/storage/preferences";
+import { MAX_PER_KEY_LIST } from "~/lib/storage/preferences";
 import { ChangeProtectionPage } from "./ChangeProtectionPage";
 import type { ComponentKeyRow } from "./key-facts";
 import {
@@ -98,17 +98,7 @@ export function useSubkeyManagement({
   const expiryEditable = editable || primary?.status === "expired";
 
   const keyExpiresAt = primary?.expiresAt ?? null;
-  const menuTrigger = (
-    <DropdownMenuTrigger asChild>
-      <button
-        type="button"
-        aria-label={t("subkeys_actions_aria")}
-        className="text-muted-foreground hover:text-foreground hover:bg-accent data-[state=open]:bg-accent data-[state=open]:text-foreground focus-visible:ring-ring/50 -my-1.5 -mr-1.5 flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
-      >
-        <EllipsisIcon className="h-4 w-4" />
-      </button>
-    </DropdownMenuTrigger>
-  );
+  const menuTrigger = <MenuTrigger label={t("subkeys_actions_aria")} />;
   const deleteItem = (row: ComponentKeyRow) => (
     <DropdownMenuItem
       variant="destructive"
@@ -188,7 +178,7 @@ export function useSubkeyManagement({
           postQuantumOfferDismissed: [
             keyId,
             ...postQuantumOfferDismissed,
-          ].slice(0, MAX_DISMISSED_OFFERS),
+          ].slice(0, MAX_PER_KEY_LIST),
         })
       }
     >
@@ -280,17 +270,9 @@ export function useSubkeyManagement({
               )}
               {editable && userIds.length > 1 && (
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      aria-label={t("keyedit_uid_actions_aria", {
-                        name: uid,
-                      })}
-                      className="text-muted-foreground hover:text-foreground hover:bg-accent data-[state=open]:bg-accent focus-visible:ring-ring/50 -my-1.5 -mr-1.5 flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                    >
-                      <EllipsisIcon className="h-4 w-4" />
-                    </button>
-                  </DropdownMenuTrigger>
+                  <MenuTrigger
+                    label={t("keyedit_uid_actions_aria", { name: uid })}
+                  />
                   <DropdownMenuContent align="end">
                     {i > 0 && (
                       <DropdownMenuItem
@@ -386,6 +368,21 @@ export function useSubkeyManagement({
     identities,
     keyActions,
   };
+}
+
+/** The "…" button that opens a row's menu. */
+function MenuTrigger({ label }: { label: string }) {
+  return (
+    <DropdownMenuTrigger asChild>
+      <button
+        type="button"
+        aria-label={label}
+        className="text-muted-foreground hover:text-foreground hover:bg-accent data-[state=open]:bg-accent data-[state=open]:text-foreground focus-visible:ring-ring/50 -my-1.5 -mr-1.5 flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
+      >
+        <EllipsisIcon className="h-4 w-4" />
+      </button>
+    </DropdownMenuTrigger>
+  );
 }
 
 function KeyActionRow({

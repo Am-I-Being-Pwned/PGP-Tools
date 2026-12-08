@@ -24,17 +24,17 @@ const PAR: u32 = 1;
 const PQC: &str = r#"{"name":"PQ","email":"pq@example.com","type":"pqc"}"#;
 
 fn pqc_cert() -> Cert {
-    build_cert_from_options(PQC).unwrap().0
+    build_test_cert(PQC).unwrap().0
 }
 
 /// The default v4 key: P-384 plus an ML-KEM-768 subkey.
 fn v4_cert() -> Cert {
-    build_cert_from_options(r#"{"name":"V4","email":"v4@example.com"}"#).unwrap().0
+    build_test_cert(r#"{"name":"V4","email":"v4@example.com"}"#).unwrap().0
 }
 
 /// A classical-only v4 key (RSA, no ML-KEM subkey), as GnuPG users have.
 fn rsa_cert() -> Cert {
-    build_cert_from_options(r#"{"name":"R","email":"r@example.com","type":"rsa"}"#).unwrap().0
+    build_test_cert(r#"{"name":"R","email":"r@example.com","type":"rsa"}"#).unwrap().0
 }
 
 fn now() -> SystemTime {
@@ -196,7 +196,7 @@ fn pqc_key_details_rows() {
 #[test]
 fn pqc_expires_in_sets_every_component_expiry() {
     let year = 365 * 86_400;
-    let (cert, _) = build_cert_from_options(&format!(
+    let (cert, _) = build_test_cert(&format!(
         r#"{{"name":"PQ","type":"pqc","expiresIn":{year}}}"#
     ))
     .unwrap();
@@ -216,7 +216,7 @@ fn pqc_expires_in_sets_every_component_expiry() {
     }
 
     // `expiresIn: 0` means never, as for v4.
-    let (cert, _) = build_cert_from_options(r#"{"name":"PQ","type":"pqc","expiresIn":0}"#).unwrap();
+    let (cert, _) = build_test_cert(r#"{"name":"PQ","type":"pqc","expiresIn":0}"#).unwrap();
     assert!(cert.keys().all(|ka| ka
         .with_policy(policy(), None)
         .unwrap()
@@ -226,7 +226,7 @@ fn pqc_expires_in_sets_every_component_expiry() {
 
 #[test]
 fn pqc_generation_revocation_certificate_revokes_it() {
-    let (cert, rev) = build_cert_from_options(PQC).unwrap();
+    let (cert, rev) = build_test_cert(PQC).unwrap();
     let issuers: Vec<String> = serde_json::from_str(&revocation_issuers(&rev).unwrap()).unwrap();
     // `applyRevocation` matches stored keyIds by `endsWith(issuer)`: a v6
     // revocation must name the full 64-hex fingerprint, never a bare key ID.
@@ -244,7 +244,7 @@ fn pqc_generation_revocation_certificate_revokes_it() {
 #[test]
 fn pqc_password_seal_unlock_and_every_operation() {
     let pw = b"pq password".to_vec();
-    let packed = generate_protected_with_password(PQC, pw.clone(), MEM, ITER, PAR).unwrap();
+    let packed = generate_protected_with_password(&with_test_plan(PQC), pw.clone(), MEM, ITER, PAR).unwrap();
     let (meta, blob) = unpack(&packed);
     let key_id = meta["keyInfo"]["keyId"].as_str().unwrap().to_string();
     assert!(is_hex(&key_id, 64), "{key_id}");
@@ -337,7 +337,7 @@ fn pqc_password_seal_unlock_and_every_operation() {
 fn pqc_prf_seal_unlock_edit_and_reprotect() {
     let prf = vec![0x5au8; 32];
     let (s0, s1, s2) = (vec![1u8; 32], vec![2u8; 32], vec![3u8; 32]);
-    let packed = generate_protected_with_prf(PQC, prf.clone(), s0.clone()).unwrap();
+    let packed = generate_protected_with_prf(&with_test_plan(PQC), prf.clone(), s0.clone()).unwrap();
     let (meta, blob) = unpack(&packed);
     let key_id = meta["keyInfo"]["keyId"].as_str().unwrap().to_string();
     assert!(is_hex(&key_id, 64));
@@ -592,9 +592,9 @@ fn mixed_v4_and_v6_recipients_each_decrypt() {
     let rsa = rsa_cert();
     let msg = encrypt(b"to everyone", &keys_json(&[&v6, &v4, &rsa]), None, None).unwrap();
     let pk = pkesks(&msg);
-    // One ML-KEM PKESK each for v6 and v4; RSA has no PQ subkey, so both
-    // its (transport, storage) subkeys get one.
-    assert_eq!(pk.len(), 4, "{pk:?}");
+    // One ML-KEM PKESK each for v6 and v4; RSA has no PQ subkey, so its
+    // one encryption subkey gets one.
+    assert_eq!(pk.len(), 3, "{pk:?}");
     let kem6 = subkey_with(&v6, PublicKeyAlgorithm::MLKEM768_X25519);
     let kem4 = subkey_with(&v4, PublicKeyAlgorithm::MLKEM768_X25519);
     assert!(pk.iter().any(|(h, a)| h.aliases(&KeyHandle::from(kem6.clone())) && *a == PublicKeyAlgorithm::MLKEM768_X25519));
@@ -660,7 +660,7 @@ fn a_v6_signature_does_not_verify_against_another_v6_key() {
 
 #[test]
 fn v6_whole_key_revocation_blocks_encryption() {
-    let (cert, rev) = build_cert_from_options(PQC).unwrap();
+    let (cert, rev) = build_test_cert(PQC).unwrap();
     let merged = merge_public_key(&armor_cert(&cert, false).unwrap(), &rev).unwrap();
     let revoked = Cert::from_bytes(merged.as_bytes()).unwrap();
     assert!(matches!(

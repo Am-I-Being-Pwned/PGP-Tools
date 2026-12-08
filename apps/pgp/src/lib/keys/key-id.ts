@@ -19,6 +19,11 @@ export function shortKeyId(fingerprint: string): string {
     : fingerprint.slice(-16);
 }
 
+/** The last 8 hex of the key ID: a name of last resort. */
+export function tinyKeyId(fingerprint: string): string {
+  return shortKeyId(fingerprint).slice(-8);
+}
+
 /**
  * Whether `id` (a full fingerprint, a 16-hex key ID, or GnuPG's 8-hex short
  * ID) names the key with this fingerprint. A v4 ID is the fingerprint's

@@ -6,13 +6,13 @@ import { Block, BlockLabel, BlockStack, Calendar, cn } from "@amibeingpwned/ui";
 import { FitSegmented } from "~/components/shared/FitSegmented";
 import { t } from "~/lib/i18n";
 import { formatDate } from "~/lib/i18n/format";
+import { DAY_MS } from "~/lib/keys/expiry";
 
 /** `null` never expires. */
 export type SubkeyExpiry = Date | null;
 
 type Mode = "after" | "date" | "never";
 
-const DAY_MS = 86_400_000;
 const FAR_YEARS = 50;
 /** The "After" choices, in years. */
 const SPANS = [1, 2, 3, 5] as const;
@@ -46,7 +46,8 @@ export function expiryToUnix(expiry: SubkeyExpiry): number | null {
   return Math.floor(end.getTime() / 1000);
 }
 
-const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+export const sameDay = (a: Date, b: Date) =>
+  a.toDateString() === b.toDateString();
 
 /** The span `value` is, counted from today, if it is one. */
 function spanOf(value: Date): Span | undefined {

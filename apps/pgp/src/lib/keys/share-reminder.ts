@@ -6,7 +6,7 @@
  */
 
 import { savePreference } from "~/hooks/usePreferences";
-import { MAX_DISMISSED_OFFERS } from "~/lib/storage/preferences";
+import { MAX_PER_KEY_LIST } from "~/lib/storage/preferences";
 import { preferencesStore } from "~/lib/storage/preferences-store";
 
 const same = (a: string, b: string) => a.toUpperCase() === b.toUpperCase();
@@ -22,7 +22,7 @@ export function markKeyChanged(keyId: string): void {
   const current = preferencesStore.get().unsharedKeyChanges;
   if (hasUnsharedChanges(current, keyId)) return;
   void savePreference({
-    unsharedKeyChanges: [keyId, ...current].slice(0, MAX_DISMISSED_OFFERS),
+    unsharedKeyChanges: [keyId, ...current].slice(0, MAX_PER_KEY_LIST),
   });
 }
 

@@ -125,7 +125,8 @@ enum RsaRefusal {
 
 /// Sequoia's RustCrypto backend builds every RSA public key through
 /// `rsa::RsaPublicKey::new`, whose checks this mirrors (`check_public` in
-/// rsa 0.9). One refused subkey used to abort the whole message.
+/// rsa 0.9). Filtering here keeps one refused subkey from aborting the
+/// whole message.
 const MAX_RSA_MODULUS_BITS: usize = 4096;
 
 fn rsa_refusal<P: KeyParts, R: KeyRole>(key: &Key<P, R>) -> Option<RsaRefusal> {

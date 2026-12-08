@@ -27,9 +27,10 @@ use wasm_bindgen::prelude::*;
 use zeroize::Zeroizing;
 
 use crate::key_edits;
+use crate::protect::{encrypt_cert_with_password, encrypt_cert_with_prf};
 use crate::{
-    armor_cert, extract_key_info, policy, protected, serialize_secret_cert, StrErr,
-    PASSKEY_AAD_PREFIX, PASSKEY_HKDF_INFO, PASSWORD_AAD_PREFIX,
+    armor_cert, extract_key_info, policy, protected, StrErr, PASSKEY_AAD_PREFIX, PASSKEY_HKDF_INFO,
+    PASSWORD_AAD_PREFIX,
 };
 
 #[derive(Deserialize, Debug)]
@@ -121,7 +122,7 @@ pub(crate) enum SubkeyPurpose {
 pub(crate) enum RevokeReason {
     /// Soft: signatures made before the revocation stay valid.
     Superseded,
-    /// Soft, as above.
+    /// Soft.
     Retired,
     /// Hard: every signature the subkey ever made stops being trusted.
     Compromised,
@@ -137,7 +138,22 @@ impl From<RevokeReason> for ReasonForRevocation {
     }
 }
 
-fn primary_signer(cert: &Cert) -> Result<KeyPair, String> {
+/// Sequoia's clock, in whole seconds as packets store them:
+/// `SystemTime::now()` panics on wasm32.
+pub(crate) fn sequoia_now() -> SystemTime {
+    openpgp::types::Timestamp::now().into()
+}
+
+/// Sequoia signs in whole seconds, so a second signature in the same second
+/// would tie with the last and either could win.
+pub(crate) fn refuse_same_second(latest: Option<SystemTime>, now: SystemTime) -> Result<(), String> {
+    if latest.is_some_and(|t| t >= now) {
+        return Err("This key was just changed. Wait a moment and try again".to_string());
+    }
+    Ok(())
+}
+
+pub(crate) fn primary_signer(cert: &Cert) -> Result<KeyPair, String> {
     cert.primary_key()
         .key()
         .clone()
@@ -167,6 +183,15 @@ fn find_subkey(cert: &Cert, fingerprint: &str) -> Result<Key<openpgp::packet::ke
         .ok_or_else(|| "No such subkey on this key".to_string())
 }
 
+/// A subkey that isn't revoked yet.
+fn live_subkey(cert: &Cert, fingerprint: &str) -> Result<Key<openpgp::packet::key::PublicParts, SubordinateRole>, String> {
+    let subkey = find_subkey(cert, fingerprint)?;
+    if is_revoked(cert, &subkey.fingerprint()) {
+        return Err("This subkey is already revoked".to_string());
+    }
+    Ok(subkey)
+}
+
 fn is_revoked(cert: &Cert, fpr: &Fingerprint) -> bool {
     cert.keys().subkeys().any(|ka| {
         ka.key().fingerprint() == *fpr
@@ -180,10 +205,7 @@ fn revoke_subkey(
     fingerprint: &str,
     reason: RevokeReason,
 ) -> Result<Cert, String> {
-    let subkey = find_subkey(&cert, fingerprint)?;
-    if is_revoked(&cert, &subkey.fingerprint()) {
-        return Err("This subkey is already revoked".to_string());
-    }
+    let subkey = live_subkey(&cert, fingerprint)?;
     let sig = SubkeyRevocationBuilder::new()
         .set_reason_for_revocation(reason.into(), b"")
         .str_err()?
@@ -279,12 +301,7 @@ fn set_subkey_expiry(
             .subkeys()
             .find(|ka| ka.key().fingerprint() == target)
             .ok_or("This subkey isn't valid under the current policy")?;
-        // Sequoia signs at its own clock, in whole seconds: a second edit in
-        // the same second would tie with the first and either could win.
-        let latest = ka.binding_signature().signature_creation_time();
-        if latest.is_some_and(|t| t >= openpgp::types::Timestamp::now().into()) {
-            return Err("This subkey was just changed. Wait a moment and try again".to_string());
-        }
+        refuse_same_second(ka.binding_signature().signature_creation_time(), sequoia_now())?;
         // A signing-capable subkey also signs its new back-signature.
         let mut sub_signer = if ka.for_signing() || ka.for_certification() || ka.for_authentication() {
             Some(
@@ -328,10 +345,7 @@ fn set_key_expiry(
         if matches!(vc.revocation_status(), RevocationStatus::Revoked(_)) {
             return Err("This key is revoked, so its expiry can't be changed".to_string());
         }
-        let latest = vc.primary_key().binding_signature().signature_creation_time();
-        if latest.is_some_and(|t| t >= openpgp::types::Timestamp::now().into()) {
-            return Err("This key was just changed. Wait a moment and try again".to_string());
-        }
+        refuse_same_second(vc.primary_key().binding_signature().signature_creation_time(), sequoia_now())?;
         let old = vc.primary_key().key_expiration_time();
         let subkeys: Vec<String> = if with_subkeys {
             vc.keys()
@@ -365,10 +379,7 @@ pub(crate) fn apply_subkey_edit(cert: Cert, edit: SubkeyEdit, now: SystemTime) -
             let expires = future_time(expires_at, now)?;
             // Check the retiree first, so a bad fingerprint costs no keygen.
             if let Some(fpr) = retire.as_deref() {
-                let sub = find_subkey(&cert, fpr)?;
-                if is_revoked(&cert, &sub.fingerprint()) {
-                    return Err("This subkey is already revoked".to_string());
-                }
+                live_subkey(&cert, fpr)?;
             }
             let cert = add_subkey(cert, &mut signer, algorithm, purpose, expires, now)?;
             match retire {
@@ -426,21 +437,23 @@ fn delete_subkeys(cert: Cert, fingerprints: &[String], now: SystemTime) -> Resul
     Ok(cert.retain_subkeys(|ska| !targets.contains(&ska.key().fingerprint())))
 }
 
-/// Parse the opened plaintext, apply the edit, and return the edited cert.
-/// The plaintext buffer is wiped as soon as it is parsed.
-fn open_and_edit(plaintext: Zeroizing<Vec<u8>>, key_id: &str, edit_json: &str) -> Result<Cert, String> {
-    let edit: SubkeyEdit = serde_json::from_str(edit_json).str_err()?;
+/// Parse opened plaintext, wiping it as soon as it's parsed. The AAD already
+/// bound the blob to `key_id`; the check keeps a future caller from
+/// re-sealing a different key under it.
+pub(crate) fn parse_opened(plaintext: Zeroizing<Vec<u8>>, key_id: &str) -> Result<Cert, String> {
     let parsed = Cert::from_bytes(&*plaintext).str_err();
     drop(plaintext);
     let cert = parsed?;
-    // The AAD already bound the blob to `key_id`; this keeps a future
-    // caller from re-sealing a different key under it.
     if cert.fingerprint().to_hex() != key_id.to_uppercase() {
         return Err("The sealed key does not match this keyring entry".to_string());
     }
-    // `SystemTime::now()` panics on wasm32; Sequoia's clock reads JS time,
-    // whole seconds as packets store them.
-    apply_subkey_edit(cert, edit, openpgp::types::Timestamp::now().into())
+    Ok(cert)
+}
+
+fn open_and_edit(plaintext: Zeroizing<Vec<u8>>, key_id: &str, edit_json: &str) -> Result<Cert, String> {
+    let edit: SubkeyEdit = serde_json::from_str(edit_json).str_err()?;
+    let cert = parse_opened(plaintext, key_id)?;
+    apply_subkey_edit(cert, edit, sequoia_now())
 }
 
 fn edit_result(cert: &Cert, blob: &[u8]) -> Result<Vec<u8>, String> {
@@ -486,16 +499,7 @@ pub fn edit_key_with_password(
         parallelism,
     )?;
     let cert = open_and_edit(plaintext, key_id, edit_json)?;
-    let sealed = serialize_secret_cert(&cert)?;
-    let blob = protected::seal_with_password(
-        &sealed,
-        &cert.fingerprint().to_hex(),
-        PASSWORD_AAD_PREFIX,
-        &password,
-        memory_kib,
-        iterations,
-        parallelism,
-    )?;
+    let blob = encrypt_cert_with_password(&cert, &password, memory_kib, iterations, parallelism)?;
     edit_result(&cert, &blob)
 }
 
@@ -518,7 +522,7 @@ pub fn edit_key_with_prf(
     edit_json: &str,
 ) -> Result<Vec<u8>, String> {
     let prf_output = Zeroizing::new(prf_output);
-    // HKDF salts, not secrets; wiped anyway, as unlock_with_prf does.
+    // HKDF salts; wiped for parity with unlock_with_prf.
     let stored_secret = Zeroizing::new(stored_secret);
     let new_stored_secret = Zeroizing::new(new_stored_secret);
     let plaintext = protected::open_with_prf(
@@ -531,14 +535,6 @@ pub fn edit_key_with_prf(
         &stored_secret,
     )?;
     let cert = open_and_edit(plaintext, key_id, edit_json)?;
-    let sealed = serialize_secret_cert(&cert)?;
-    let blob = protected::seal_with_prf(
-        &sealed,
-        &cert.fingerprint().to_hex(),
-        PASSKEY_AAD_PREFIX,
-        PASSKEY_HKDF_INFO,
-        &prf_output,
-        &new_stored_secret,
-    )?;
+    let blob = encrypt_cert_with_prf(&cert, &prf_output, &new_stored_secret)?;
     edit_result(&cert, &blob)
 }

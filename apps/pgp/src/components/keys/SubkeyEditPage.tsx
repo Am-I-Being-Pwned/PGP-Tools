@@ -1,11 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  CloudOffIcon,
-  LoaderIcon,
-  LockIcon,
-  PenLineIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
+import { CloudOffIcon, LoaderIcon } from "lucide-react";
 
 import {
   Block,
@@ -15,7 +9,6 @@ import {
   SwitchRow,
 } from "@amibeingpwned/ui";
 
-import { FitSegmented } from "~/components/shared/FitSegmented";
 import { SubPage } from "~/components/shared/SubPage";
 import { useContacts, useKeyring, usePreferences, useVault } from "~/hooks";
 import { t } from "~/lib/i18n";
@@ -44,12 +37,15 @@ import {
 } from "./subkey-rules";
 import {
   AlgorithmPicker,
+  Callout,
   DeleteSubkeys,
+  PurposePicker,
   RevokeReasonPicker,
   type RevokeReason,
 } from "./SubkeyEditParts";
 import {
   expiryToUnix,
+  sameDay,
   SubkeyExpiryField,
   yearsFromNow,
   type SubkeyExpiry,
@@ -158,8 +154,6 @@ const SHOWS_EXPIRY: ReadonlySet<SubkeyEditMode["kind"]> = new Set([
   "key-expiry",
 ]);
 
-const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
-
 /** Where "Change expiry" starts: the subkey's own date while it's still
  *  ahead, otherwise a year out (capped at the key's own expiry), since an
  *  expired subkey is opened to bring it back. */
@@ -203,9 +197,8 @@ function changedRows(
     .map((r) => r.fingerprint);
 }
 
-/** Add, replace, change expiry, revoke, or change the key's own expiry:
- *  one page, since all of them end in the same credential prompt and
- *  re-seal. */
+/** Every edit to your own key: one page, since all end in the same
+ *  credential prompt and re-seal. */
 export function SubkeyEditPage({
   keyId,
   mode: initialMode,
@@ -399,7 +392,7 @@ export function SubkeyEditPage({
         return {
           op: "addUserId",
           name: uid.name.trim(),
-          ...(uid.email.trim() ? { email: uid.email.trim() } : {}),
+          ...(newEmail ? { email: newEmail } : {}),
           ...(uid.comment.trim() ? { comment: uid.comment.trim() } : {}),
           primary: uidPrimary,
         };
@@ -443,10 +436,9 @@ export function SubkeyEditPage({
       },
     );
     setPassword("");
-    // Deleting changes nothing others need: a copy that still has those
-    // subkeys is no less correct.
+    // Deleting changes nothing others need; any other edit flags a
+    // "send your update" reminder.
     if (mode.kind !== "delete") markKeyChanged(blob.keyId);
-    // The details page now carries a lasting "send your update" reminder.
     toast.success(t(COPY[mode.kind].toast), { id: "subkey-edited" });
     if (onDone && allRows) {
       // Display only: a parse failure just means no highlight.
@@ -513,31 +505,14 @@ export function SubkeyEditPage({
             )}
 
             {mode.kind === "add" && (
-              <div className="space-y-1.5">
-                <BlockLabel>{t("subkeys_purpose_label")}</BlockLabel>
-                <FitSegmented
-                  activation="manual"
-                  ariaLabel={t("subkeys_purpose_label")}
-                  value={addPurpose}
-                  onValueChange={(next) => {
-                    setAddPurpose(next);
-                    setPicked(undefined);
-                    setRetireOnly(false);
-                  }}
-                  options={[
-                    {
-                      value: "encrypt",
-                      label: t("subkeys_purpose_encrypt"),
-                      icon: LockIcon,
-                    },
-                    {
-                      value: "sign",
-                      label: t("subkeys_purpose_sign"),
-                      icon: PenLineIcon,
-                    },
-                  ]}
-                />
-              </div>
+              <PurposePicker
+                value={addPurpose}
+                onChange={(next) => {
+                  setAddPurpose(next);
+                  setPicked(undefined);
+                  setRetireOnly(false);
+                }}
+              />
             )}
 
             {(mode.kind === "add" || mode.kind === "replace") && (
@@ -602,15 +577,7 @@ export function SubkeyEditPage({
                   {t("keyedit_add_uid_hint")}
                 </p>
                 {addressClash && (
-                  <div
-                    className="flex gap-2.5 rounded-xl bg-amber-500/10 px-3.5 py-3"
-                    role="note"
-                  >
-                    <TriangleAlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                    <p className="text-muted-foreground text-[11px]">
-                      {clashSentence(addressClash)}
-                    </p>
-                  </div>
+                  <Callout tone="warn" body={clashSentence(addressClash)} />
                 )}
               </>
             )}
@@ -633,34 +600,17 @@ export function SubkeyEditPage({
             {mode.kind === "revoke-key" && (
               <>
                 <RevokeReasonPicker value={reason} onChange={setReason} />
-                <div
-                  className="bg-secondary/60 flex gap-2.5 rounded-xl px-3.5 py-3"
-                  role="note"
-                >
-                  <CloudOffIcon className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium">
-                      {t("keyedit_revoke_key_local_title")}
-                    </p>
-                    <p className="text-muted-foreground text-[11px]">
-                      {t("keyedit_revoke_key_local_body")}
-                    </p>
-                  </div>
-                </div>
-                <div
-                  className="bg-destructive/10 flex gap-2.5 rounded-xl px-3.5 py-3"
-                  role="note"
-                >
-                  <TriangleAlertIcon className="text-destructive mt-0.5 h-4 w-4 shrink-0" />
-                  <div className="space-y-1">
-                    <p className="text-destructive text-xs font-medium">
-                      {t("keyedit_revoke_key_warning_title")}
-                    </p>
-                    <p className="text-muted-foreground text-[11px]">
-                      {t("keyedit_revoke_key_warning_body")}
-                    </p>
-                  </div>
-                </div>
+                <Callout
+                  tone="info"
+                  icon={CloudOffIcon}
+                  title={t("keyedit_revoke_key_local_title")}
+                  body={t("keyedit_revoke_key_local_body")}
+                />
+                <Callout
+                  tone="danger"
+                  title={t("keyedit_revoke_key_warning_title")}
+                  body={t("keyedit_revoke_key_warning_body")}
+                />
               </>
             )}
 
@@ -698,34 +648,26 @@ export function SubkeyEditPage({
               <>
                 <RevokeReasonPicker value={reason} onChange={setReason} />
                 {lastOfPurpose && (
-                  <div
-                    className="bg-warn/10 flex gap-2.5 rounded-xl px-3.5 py-3"
-                    role="note"
+                  <Callout
+                    tone="warn"
+                    title={t(copy.lastTitle)}
+                    body={t(copy.lastBody)}
                   >
-                    <TriangleAlertIcon className="text-warn mt-0.5 h-4 w-4 shrink-0" />
-                    <div className="space-y-1">
-                      <p className="text-warn text-xs font-medium">
-                        {t(copy.lastTitle)}
-                      </p>
-                      <p className="text-muted-foreground text-[11px]">
-                        {t(copy.lastBody)}
-                      </p>
-                      <button
-                        type="button"
-                        className="text-foreground text-xs font-medium underline underline-offset-2"
-                        onClick={() => {
-                          setPicked(undefined);
-                          setExpiry(undefined);
-                          setMode({
-                            kind: "replace",
-                            fingerprint: mode.fingerprint,
-                          });
-                        }}
-                      >
-                        {t("subkeys_replace_instead")}
-                      </button>
-                    </div>
-                  </div>
+                    <button
+                      type="button"
+                      className="text-foreground text-xs font-medium underline underline-offset-2"
+                      onClick={() => {
+                        setPicked(undefined);
+                        setExpiry(undefined);
+                        setMode({
+                          kind: "replace",
+                          fingerprint: mode.fingerprint,
+                        });
+                      }}
+                    >
+                      {t("subkeys_replace_instead")}
+                    </button>
+                  </Callout>
                 )}
                 <p className="text-muted-foreground px-1 text-[11px]">
                   {t("subkeys_revoke_permanent")}

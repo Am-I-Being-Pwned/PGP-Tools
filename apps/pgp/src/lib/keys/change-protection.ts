@@ -30,8 +30,15 @@ import {
   type ProtectionInput,
 } from "~/lib/protection/protect-runner";
 import { authenticateAndGetPrf } from "~/lib/protection/webauthn-prf";
-import type { KeyMaterialParts, ProtectedKeyBlob } from "~/lib/storage/keyring";
+import type { ProtectedKeyBlob, SealParts } from "~/lib/storage/keyring";
 import type { EditCredential, SubkeyEditHooks } from "./subkey-edit";
+
+/** As an edit's hooks, but only the seal changes: the public key is the
+ *  same, so there's nothing else to store. */
+export type ProtectionChangeHooks = Omit<SubkeyEditHooks, "persist"> & {
+  /** Writes the new seal; must refuse if the stored blob moved on. */
+  persist: (seal: SealParts) => Promise<void>;
+};
 
 type Sealed = ResealResult & { blob: Uint8Array };
 
@@ -48,7 +55,7 @@ export async function runChangeProtection(
   blob: ProtectedKeyBlob,
   current: EditCredential,
   next: ProtectionInput,
-  hooks: SubkeyEditHooks,
+  hooks: ProtectionChangeHooks,
 ): Promise<void> {
   const ciphertext = fromBase64(blob.encryptedPrivateKey);
   const iv = fromBase64(blob.iv);
@@ -69,51 +76,54 @@ export async function runChangeProtection(
       ));
     }
 
-    const rekey = async (target: RekeyTarget): Promise<Sealed> =>
-      checked(
-        blob,
-        protection.method === "password" && oldPassword
-          ? await rekeyFromPassword(
-              ciphertext,
-              iv,
-              fromBase64(protection.kdfSalt),
-              blob.keyId,
-              oldPassword,
-              target,
-              ARGON2_MEMORY_KIB,
-              ARGON2_ITERATIONS,
-              ARGON2_PARALLELISM,
-            )
-          : protection.method === "passkey" && oldPrf
-            ? await rekeyFromPrf(
-                ciphertext,
-                iv,
-                oldPrf,
-                fromBase64(protection.storedSecret),
-                blob.keyId,
-                target,
-                ARGON2_MEMORY_KIB,
-                ARGON2_ITERATIONS,
-                ARGON2_PARALLELISM,
-              )
-            : await Promise.reject(new Error("No current credential")),
-      );
+    const rekey = async (target: RekeyTarget): Promise<Sealed> => {
+      if (protection.method === "password" && oldPassword) {
+        return checked(
+          blob,
+          await rekeyFromPassword(
+            ciphertext,
+            iv,
+            fromBase64(protection.kdfSalt),
+            blob.keyId,
+            oldPassword,
+            target,
+            ARGON2_MEMORY_KIB,
+            ARGON2_ITERATIONS,
+            ARGON2_PARALLELISM,
+          ),
+        );
+      }
+      if (protection.method === "passkey" && oldPrf) {
+        return checked(
+          blob,
+          await rekeyFromPrf(
+            ciphertext,
+            iv,
+            oldPrf,
+            fromBase64(protection.storedSecret),
+            blob.keyId,
+            target,
+            ARGON2_MEMORY_KIB,
+            ARGON2_ITERATIONS,
+            ARGON2_PARALLELISM,
+          ),
+        );
+      }
+      throw new Error("No current credential");
+    };
 
-    const unchanged = { publicKeyArmored: blob.publicKeyArmored };
-    const { blob: parts, handle } = await runProtect<Sealed, KeyMaterialParts>(
+    const { blob: parts, handle } = await runProtect<Sealed, SealParts>(
       { ...next, cache: !!hooks.adoptHandle },
       {
         userIdHint: blob.userIds[0] ?? blob.keyId,
         runPassword: (password) => rekey({ password }),
         runPrf: (prfOutput, storedSecret) => rekey({ prfOutput, storedSecret }),
         fromPassword: (_result, { salt, iv: newIv, ct }) => ({
-          ...unchanged,
           protection: { method: "password", kdfSalt: toBase64(salt) },
           encryptedPrivateKey: toBase64(ct),
           iv: toBase64(newIv),
         }),
         fromPrf: (_result, { iv: newIv, ct }, prf) => ({
-          ...unchanged,
           protection: {
             method: "passkey",
             credentialId: prf.credentialId,

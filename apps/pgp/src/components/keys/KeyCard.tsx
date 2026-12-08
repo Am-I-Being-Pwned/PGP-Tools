@@ -77,11 +77,15 @@ export interface KeyCardModel {
   onShowDetails?: () => void;
 }
 
-/** The key's name is cut AND down to a few letters. */
+/** Below this, a clipped name is down to a few letters. */
+const SQUEEZED_NAME_PX = 96;
+
 function nameSqueezed(row: HTMLElement): boolean {
   const name = row.querySelector<HTMLElement>("[data-key-name]");
   return (
-    !!name && name.scrollWidth > name.clientWidth + 1 && name.clientWidth < 96
+    !!name &&
+    name.scrollWidth > name.clientWidth + 1 &&
+    name.clientWidth < SQUEEZED_NAME_PX
   );
 }
 
@@ -133,8 +137,7 @@ export function KeyCard({ model }: { model: KeyCardModel }) {
   // Only a hex fingerprint's tail is a real id.
   const longId = HEX_FINGERPRINT.test(model.id) ? longIdLines(model.id) : null;
   const error = unlock.error?.message;
-  // A long "Lock"/"Unlock" (de "Entsperren") squeezes the key's own name to
-  // a few letters: past that point the button gives up its word for a
+  // When "Lock"/"Unlock" squeezes the name to a few letters, it becomes a
   // padlock.
   const rowRef = useRef<HTMLDivElement>(null);
   const compactLock =
@@ -142,6 +145,8 @@ export function KeyCard({ model }: { model: KeyCardModel }) {
       self: true,
       overflows: nameSqueezed,
     }) > 0;
+  const lockLabel = isUnlocked ? t("common_lock") : t("common_unlock");
+  const LockToggleIcon = isUnlocked ? LockIcon : LockOpenIcon;
 
   return (
     <CardRow
@@ -231,20 +236,8 @@ export function KeyCard({ model }: { model: KeyCardModel }) {
               size="sm"
               variant="outline"
               className={cn("h-7 text-xs", compactLock ? "w-7 px-0" : "px-2.5")}
-              aria-label={
-                compactLock
-                  ? isUnlocked
-                    ? t("common_lock")
-                    : t("common_unlock")
-                  : undefined
-              }
-              title={
-                compactLock
-                  ? isUnlocked
-                    ? t("common_lock")
-                    : t("common_unlock")
-                  : undefined
-              }
+              aria-label={compactLock ? lockLabel : undefined}
+              title={compactLock ? lockLabel : undefined}
               onClick={(e) => {
                 e.stopPropagation();
                 if (isUnlocked) session.lock();
@@ -253,15 +246,9 @@ export function KeyCard({ model }: { model: KeyCardModel }) {
               }}
             >
               {compactLock ? (
-                isUnlocked ? (
-                  <LockIcon className="h-3.5 w-3.5" />
-                ) : (
-                  <LockOpenIcon className="h-3.5 w-3.5" />
-                )
-              ) : isUnlocked ? (
-                t("common_lock")
+                <LockToggleIcon className="h-3.5 w-3.5" />
               ) : (
-                t("common_unlock")
+                lockLabel
               )}
             </Button>
           </span>

@@ -16,7 +16,7 @@ use crate::{
     PASSKEY_AAD_PREFIX, PASSKEY_HKDF_INFO, PASSWORD_AAD_PREFIX,
 };
 #[cfg(test)]
-use crate::{build_cert_from_options, extract_key_info};
+use crate::extract_key_info;
 
 // KEY_STORE: unlocked certs, serialized in `Zeroizing<Vec<u8>>` so removal,
 // overwrite and teardown wipe them. A distinct `HandleStore` instance from
@@ -54,7 +54,7 @@ pub(crate) fn get_cert_from_handle(handle: u32) -> Result<openpgp::Cert, String>
 /// protect + unlock round trip (keys otherwise enter `KEY_STORE` only via unlock).
 #[cfg(test)]
 pub(crate) fn generate_key(options_json: &str) -> Result<String, String> {
-    let (cert, revocation) = build_cert_from_options(options_json)?;
+    let (cert, revocation) = crate::protect::build_test_cert(options_json)?;
     let json = serde_json::json!({
         "publicKeyArmored": armor_cert(&cert, false)?,
         "privateKeyArmored": armor_cert(&cert, true)?,

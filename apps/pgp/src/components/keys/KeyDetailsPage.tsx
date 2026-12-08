@@ -365,10 +365,8 @@ export function KeyDetailsPage({
             subtitle={alias ? realName : undefined}
             email={email}
             // Your own key lists every identity, editable, below the card.
-            akaEmails={
-              manageSubkeys && subkeyControls.identities ? [] : akaEmails
-            }
-            identities={manageSubkeys ? subkeyControls.identities : undefined}
+            akaEmails={subkeyControls.identities ? [] : akaEmails}
+            identities={subkeyControls.identities}
             chips={chips}
             facts={facts}
             // The armor is parsed in an effect, so there genuinely is a
@@ -390,14 +388,10 @@ export function KeyDetailsPage({
             addedAt={addedAt}
             lastUsedAt={isOwn ? lastUsedAt : undefined}
             rowAction={
-              multiRecipient
-                ? renderRecipientAction
-                : manageSubkeys
-                  ? subkeyControls.rowAction
-                  : undefined
+              multiRecipient ? renderRecipientAction : subkeyControls.rowAction
             }
-            subkeysHeader={manageSubkeys ? subkeyControls.header : undefined}
-            subkeysFooter={manageSubkeys ? subkeyControls.footer : undefined}
+            subkeysHeader={subkeyControls.header}
+            subkeysFooter={subkeyControls.footer}
             expiryAction={subkeyControls.expiryAction}
             expiryBannerAction={subkeyControls.expiryBannerAction}
             highlight={subkeyControls.highlight}
@@ -416,7 +410,7 @@ export function KeyDetailsPage({
               certificate to publish and nobody to publish it to -- so
               the section is absent for an SSH key rather than offering
               a button that cannot work. */}
-            {manageSubkeys && subkeyControls.keyActions}
+            {subkeyControls.keyActions}
             {isOwn && !isSsh && (
               <RevocationSection
                 keyId={target.keyBlob.keyId}
@@ -427,7 +421,7 @@ export function KeyDetailsPage({
           </KeyPreviewBody>
         </div>
       </SlideOverPanel>
-      {manageSubkeys && subkeyControls.page}
+      {subkeyControls.page}
       {holderTarget && (
         <KeyDetailsPage
           target={holderTarget}

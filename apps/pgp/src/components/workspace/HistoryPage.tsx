@@ -23,7 +23,7 @@ import {
 } from "~/lib/history-search";
 import { t, tn, type MessageKey } from "~/lib/i18n";
 import { formatDateTime, formatRelative } from "~/lib/i18n/format";
-import { shortKeyId } from "~/lib/keys/key-id";
+import { tinyKeyId } from "~/lib/keys/key-id";
 import {
   clearHistory,
   hasUnlimitedStorage,
@@ -86,7 +86,7 @@ function entryTitle(entry: HistoryEntry): string {
   if (entry.op === "encrypt" && entry.recipients.length > 0) {
     return t("actions_history_to", {
       names: entry.recipients
-        .map((r) => r.name || shortKeyId(r.fingerprint).slice(-8))
+        .map((r) => r.name || tinyKeyId(r.fingerprint))
         .join(", "),
     });
   }
@@ -193,11 +193,9 @@ function HistoryEntryPage({
                       r.name
                         ? t("actions_history_recipient_with_id", {
                             name: r.name,
-                            id: shortKeyId(r.fingerprint)
-                              .slice(-8)
-                              .toUpperCase(),
+                            id: tinyKeyId(r.fingerprint).toUpperCase(),
                           })
-                        : shortKeyId(r.fingerprint).slice(-8).toUpperCase(),
+                        : tinyKeyId(r.fingerprint).toUpperCase(),
                     )
                     .join(", "),
                 })}

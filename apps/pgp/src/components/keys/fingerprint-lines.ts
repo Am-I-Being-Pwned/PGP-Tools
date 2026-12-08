@@ -1,6 +1,6 @@
-import { isV6Fingerprint, shortKeyId } from "~/lib/keys/key-id";
-
 /** Fingerprint layout, pure so tests can import it without components. */
+
+import { isV6Fingerprint, shortKeyId } from "~/lib/keys/key-id";
 
 /** By shape, not the `SHA256:` prefix, so an unknown format isn't mangled. */
 export const HEX_FINGERPRINT = /^[0-9a-fA-F]+$/;

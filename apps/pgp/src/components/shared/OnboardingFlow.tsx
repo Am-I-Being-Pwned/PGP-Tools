@@ -6,7 +6,6 @@ import { Button } from "@amibeingpwned/ui";
 import {
   EMPTY_IDENTITY,
   identityUserId,
-  keyEndFor,
   KeyIdentityFields,
   type KeyAlgorithm,
 } from "~/components/keys/KeyIdentityFields";
@@ -24,6 +23,7 @@ import { t } from "~/lib/i18n";
 import {
   DEFAULT_EXPIRY,
   expiryToSeconds,
+  keyEndFor,
   type ExpiryOption,
 } from "~/lib/keys/expiry";
 import * as wasmApi from "~/lib/pgp/wasm";

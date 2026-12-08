@@ -15,10 +15,11 @@ import { MarkedText } from "~/components/shared/MarkedText";
 import { useCopyToClipboard } from "~/hooks";
 import { t, tn } from "~/lib/i18n";
 import { formatDate, formatDateShort, formatRelative } from "~/lib/i18n/format";
+import { DAY_MS } from "~/lib/keys/expiry";
 import { formatAlgorithm } from "~/lib/utils/formatting";
 import { fingerprintLines } from "./fingerprint-lines";
 import type { ComponentKeyRow, KeyFacts, KeyHealth } from "./key-facts";
-import { daysUntilExpiry } from "./subkey-rules";
+import { daysUntilExpiry, EXPIRING_SOON_DAYS } from "./subkey-rules";
 import { useJustChanged } from "./useJustImported";
 
 /**
@@ -26,7 +27,7 @@ import { useJustChanged } from "./useJustImported";
  * details page and the import preview are the same screen and can't drift.
  */
 
-const EXPIRING_SOON_MS = 30 * 24 * 60 * 60 * 1000;
+const EXPIRING_SOON_MS = EXPIRING_SOON_DAYS * DAY_MS;
 
 function statusText(status: ComponentKeyRow["status"]): string {
   switch (status) {

@@ -26,11 +26,11 @@ fn next_second() {
 }
 
 fn v4() -> Cert {
-    build_cert_from_options(r#"{"name":"Ada","email":"ada@old.example"}"#).unwrap().0
+    build_test_cert(r#"{"name":"Ada","email":"ada@old.example"}"#).unwrap().0
 }
 
 fn v6() -> Cert {
-    build_cert_from_options(r#"{"name":"Ada","email":"ada@old.example","type":"pqc"}"#).unwrap().0
+    build_test_cert(r#"{"name":"Ada","email":"ada@old.example","type":"pqc"}"#).unwrap().0
 }
 
 fn apply(cert: &Cert, json: &str) -> Result<Cert, String> {

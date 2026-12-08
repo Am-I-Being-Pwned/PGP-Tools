@@ -1,15 +1,8 @@
 import { useState } from "react";
-import {
-  LockIcon,
-  PencilIcon,
-  PenLineIcon,
-  PlusIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 
 import { Block, BlockLabel, BlockStack } from "@amibeingpwned/ui";
 
-import { FitSegmented } from "~/components/shared/FitSegmented";
 import { SubPage } from "~/components/shared/SubPage";
 import { t } from "~/lib/i18n";
 import type { ComponentKeyRow } from "./key-facts";
@@ -22,8 +15,8 @@ import {
   type PlannedSubkey,
 } from "./subkey-plan";
 import { algorithmChoices, type SubkeyPurpose } from "./subkey-rules";
-import { AlgorithmPicker } from "./SubkeyEditParts";
-import { SubkeyExpiryField } from "./SubkeyExpiryField";
+import { AlgorithmPicker, PurposePicker } from "./SubkeyEditParts";
+import { sameDay, SubkeyExpiryField } from "./SubkeyExpiryField";
 
 /** The row a subkey will have once made: same component as the details
  *  page, minus what doesn't exist yet (fingerprint, creation date). */
@@ -35,6 +28,7 @@ function previewRow(
   const choice = algorithmChoices(v6, p.purpose).find(
     (c) => c.value === p.algorithm,
   );
+  const expiry = effectiveExpiry(p, keyExpiresAt);
   return {
     fingerprint: "",
     algorithm: choice?.name ?? p.algorithm,
@@ -45,16 +39,12 @@ function previewRow(
     canAuthenticate: false,
     status: "active",
     // Unknown (a custom date still to pick): say nothing rather than guess.
-    expiresAt: ((e) => (e === "key" ? keyExpiresAt : (e?.getTime() ?? null)))(
-      effectiveExpiry(p, keyExpiresAt),
-    ),
+    expiresAt: expiry === "key" ? keyExpiresAt : (expiry?.getTime() ?? null),
   };
 }
 
-/**
- * The subkeys a new key will be made with, each editable in place with the
- * same controls as adding a subkey to an existing key.
- */
+/** The subkeys a new key will be made with; each opens on its own page
+ *  with the add-subkey controls. */
 export function PlannedSubkeys({
   plan,
   onChange,
@@ -87,12 +77,6 @@ export function PlannedSubkeys({
       isNew: true,
     });
   };
-  const save = (draft: PlannedSubkey, isNew: boolean) =>
-    onChange(
-      isNew
-        ? [...plan, draft]
-        : plan.map((p) => (p.id === draft.id ? draft : p)),
-    );
 
   return (
     <div className="space-y-1.5">
@@ -157,7 +141,13 @@ export function PlannedSubkeys({
           isNew={editing.isNew}
           v6={v6}
           keyExpiresAt={keyExpiresAt}
-          onSave={(draft) => save(draft, editing.isNew)}
+          onSave={(draft) =>
+            onChange(
+              editing.isNew
+                ? [...plan, draft]
+                : plan.map((p) => (p.id === draft.id ? draft : p)),
+            )
+          }
           onRemove={() =>
             onChange(plan.filter((p) => p.id !== editing.draft.id))
           }
@@ -204,33 +194,16 @@ function PlannedSubkeyPage({
     >
       {(api) => (
         <div className="space-y-4">
-          <div className="space-y-1.5">
-            <BlockLabel>{t("subkeys_purpose_label")}</BlockLabel>
-            <FitSegmented
-              activation="manual"
-              ariaLabel={t("subkeys_purpose_label")}
-              value={draft.purpose}
-              onValueChange={(purpose) =>
-                setDraft({
-                  ...draft,
-                  purpose,
-                  algorithm: algorithmChoices(v6, purpose)[0].value,
-                })
-              }
-              options={[
-                {
-                  value: "encrypt",
-                  label: t("subkeys_purpose_encrypt"),
-                  icon: LockIcon,
-                },
-                {
-                  value: "sign",
-                  label: t("subkeys_purpose_sign"),
-                  icon: PenLineIcon,
-                },
-              ]}
-            />
-          </div>
+          <PurposePicker
+            value={draft.purpose}
+            onChange={(purpose) =>
+              setDraft({
+                ...draft,
+                purpose,
+                algorithm: algorithmChoices(v6, purpose)[0].value,
+              })
+            }
+          />
           <AlgorithmPicker
             choices={algorithmChoices(v6, draft.purpose)}
             value={draft.algorithm}
@@ -260,9 +233,7 @@ function PlannedSubkeyPage({
                 setDraft({
                   ...draft,
                   expiry:
-                    d &&
-                    keyExpiresAt &&
-                    d.toDateString() === new Date(keyExpiresAt).toDateString()
+                    d && keyExpiresAt && sameDay(d, new Date(keyExpiresAt))
                       ? "key"
                       : d,
                 })

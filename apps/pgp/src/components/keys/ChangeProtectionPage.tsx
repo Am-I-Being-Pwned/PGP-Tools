@@ -12,7 +12,7 @@ import { SubPage } from "~/components/shared/SubPage";
 import { useKeyring, useVault } from "~/hooks";
 import { t } from "~/lib/i18n";
 import { runChangeProtection } from "~/lib/keys/change-protection";
-import { replaceKeyMaterial } from "~/lib/storage/keyring";
+import { replaceKeyProtection } from "~/lib/storage/keyring";
 import { toast } from "~/lib/toast";
 import { ProtectionMethodPicker } from "./ProtectionMethodPicker";
 import { useProtectionChoice } from "./useProtectionChoice";
@@ -65,8 +65,8 @@ export function ChangeProtectionPage({
         : { method: "passkey" },
       choice.toInput(),
       {
-        persist: (parts) =>
-          replaceKeyMaterial(blob.keyId, blob.encryptedPrivateKey, parts),
+        persist: (seal) =>
+          replaceKeyProtection(blob.keyId, blob.encryptedPrivateKey, seal),
         adoptHandle: vault.session.isUnlocked(blob.keyId)
           ? vault.session.adoptAfterEdit(blob.keyId)
           : undefined,

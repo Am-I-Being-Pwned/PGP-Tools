@@ -100,10 +100,7 @@ export interface KeySessionStore {
    * edit (Argon2, WebAuthn) drops the new handle instead of reopening the
    * key behind the lock screen. Resolves like `unlock`.
    */
-  adopter: (
-    keyId: string,
-    kind?: StoredKeyKind,
-  ) => (handle: number) => Promise<boolean>;
+  adopter: (keyId: string) => (handle: number) => Promise<boolean>;
   lock: (keyId: string) => void;
   lockAll: () => void;
   getHandle: (keyId: string) => number | null;
@@ -228,11 +225,12 @@ export function createKeySessionStore(
   };
 
   return {
+    // Hides `startedAt`: only `adopter` may backdate an unlock.
     unlock: (keyId, kind, open) => unlock(keyId, kind, open),
-    adopter: (keyId, kind) => {
+    adopter: (keyId) => {
       const startedAt = generation;
       return (handle) =>
-        unlock(keyId, kind ?? "pgp", () => Promise.resolve(handle), startedAt);
+        unlock(keyId, "pgp", () => Promise.resolve(handle), startedAt);
     },
     unlockMany,
     lock,

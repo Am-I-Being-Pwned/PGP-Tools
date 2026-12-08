@@ -15,7 +15,7 @@ use openpgp::types::{AEADAlgorithm, PublicKeyAlgorithm, SymmetricAlgorithm};
 const TEXT: &[u8] = b"hello from a padded GnuPG entry";
 
 fn pq_cert() -> openpgp::Cert {
-    build_cert_from_options(r#"{"name":"PQ User","email":"pq@example.com","type":"pq"}"#)
+    build_test_cert(r#"{"name":"PQ User","email":"pq@example.com","type":"pq"}"#)
         .unwrap()
         .0
 }

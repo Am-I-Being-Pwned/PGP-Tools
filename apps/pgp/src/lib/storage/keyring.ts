@@ -176,20 +176,36 @@ export async function updateAlias(keyId: string, alias: string): Promise<void> {
 export async function replaceKeyProtection(
   keyId: string,
   expectedCiphertext: string,
-  parts: Pick<ProtectedKeyBlob, "protection" | "encryptedPrivateKey" | "iv">,
+  parts: SealParts,
+): Promise<void> {
+  await updateSealed(
+    keyId,
+    expectedCiphertext,
+    "This key changed while it was being re-sealed.",
+    () => undefined,
+    parts,
+  );
+}
+
+/** Compare-and-swap on the sealed key: apply `edit` and the new seal only
+ *  if the entry still holds `expectedCiphertext`; throw if it's missing. */
+async function updateSealed(
+  keyId: string,
+  expectedCiphertext: string,
+  changedMessage: string,
+  edit: (key: ProtectedKeyBlob) => void,
+  seal: SealParts,
 ): Promise<void> {
   await keyringStore.update(
     keyId,
     (key) => {
       if (key.encryptedPrivateKey !== expectedCiphertext) {
-        throw new AppError(
-          "key-changed",
-          "This key changed while it was being re-sealed.",
-        );
+        throw new AppError("key-changed", changedMessage);
       }
-      key.protection = parts.protection;
-      key.encryptedPrivateKey = parts.encryptedPrivateKey;
-      key.iv = parts.iv;
+      edit(key);
+      key.protection = seal.protection;
+      key.encryptedPrivateKey = seal.encryptedPrivateKey;
+      key.iv = seal.iv;
     },
     {
       onMissing: (id) => {
@@ -198,6 +214,12 @@ export async function replaceKeyProtection(
     },
   );
 }
+
+/** A key's at-rest seal: what a protection change replaces. */
+export type SealParts = Pick<
+  ProtectedKeyBlob,
+  "protection" | "encryptedPrivateKey" | "iv"
+>;
 
 /** What an edit replaces: the public cert and the re-sealed secret, and
  *  the user IDs when the edit changed them. */
@@ -217,30 +239,19 @@ export async function replaceKeyMaterial(
   expectedCiphertext: string,
   parts: KeyMaterialParts,
 ): Promise<void> {
-  await keyringStore.update(
+  await updateSealed(
     keyId,
+    expectedCiphertext,
+    "This key changed while it was being edited. Try again.",
     (key) => {
-      if (key.encryptedPrivateKey !== expectedCiphertext) {
-        throw new AppError(
-          "key-changed",
-          "This key changed while it was being edited. Try again.",
-        );
-      }
       key.publicKeyArmored = parts.publicKeyArmored;
       // The engine's list, primary first: names and conflict checks follow.
       if (parts.userIds && parts.userIds.length > 0)
         key.userIds = parts.userIds;
       // Only ever set: no edit un-revokes a key.
       if (parts.revoked) key.revoked = true;
-      key.protection = parts.protection;
-      key.encryptedPrivateKey = parts.encryptedPrivateKey;
-      key.iv = parts.iv;
     },
-    {
-      onMissing: (id) => {
-        throw new AppError("key-not-found", `Key ${id} is not in the keyring`);
-      },
-    },
+    parts,
   );
 }
 

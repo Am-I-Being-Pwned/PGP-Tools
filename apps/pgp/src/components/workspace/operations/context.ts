@@ -1,7 +1,7 @@
 import { resolveSelectedRecipients } from "~/lib/encrypt-recipients";
 import { AppError } from "~/lib/errors/app-error";
 import { t } from "~/lib/i18n";
-import { keyIdMatches, shortKeyId } from "~/lib/keys/key-id";
+import { keyIdMatches, shortKeyId, tinyKeyId } from "~/lib/keys/key-id";
 import { OutputCapReached } from "~/lib/pgp/wasm-public";
 import { contactRecipients } from "~/lib/storage/contact-recipients";
 import type { PublicContactKey } from "~/lib/storage/contacts";
@@ -290,7 +290,7 @@ export function selectedRecipientKeys(c: RunContext) {
 export function recipientNames(c: RunContext): string[] {
   return selectedRecipientKeys(c).map((k) => {
     const uid = k.userIds[0];
-    return uid ? formatKeyDisplayName(uid).name : shortKeyId(k.keyId).slice(-8);
+    return uid ? formatKeyDisplayName(uid).name : tinyKeyId(k.keyId);
   });
 }
 

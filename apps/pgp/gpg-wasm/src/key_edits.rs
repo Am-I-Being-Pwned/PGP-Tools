@@ -16,6 +16,7 @@ use sequoia_openpgp as openpgp;
 
 use crate::protect::format_userid;
 use crate::sanitize::{mixes_scripts, sanitize_untrusted};
+use crate::subkeys::refuse_same_second;
 use crate::{policy, StrErr};
 
 /// Longest user ID accepted, in bytes: past any real name and address, and
@@ -97,10 +98,8 @@ fn binding_template(cert: &Cert, now: SystemTime, primary: bool) -> Result<Signa
         .set_signature_creation_time(now)
         .str_err()?
         .modify_hashed_area(|mut area| {
-            // Keep the preferences, flags and key validity. Drop what's
-            // about this one signature or would change what it means for
-            // a key imported with odd ones: a revoker, non-exportability,
-            // trust and embedded signatures, its own expiry, notations.
+            // Keep preferences, flags and key validity; drop per-signature
+            // subpackets an imported key could carry.
             for tag in [
                 SubpacketTag::PrimaryUserID,
                 SubpacketTag::RevocationKey,
@@ -129,19 +128,14 @@ fn binding_template(cert: &Cert, now: SystemTime, primary: bool) -> Result<Signa
     }
 }
 
-/// Sequoia signs in whole seconds: a second self-signature on the same
-/// user ID in the same second would tie with the first.
-fn refuse_same_second(cert: &Cert, uid: &UserID, now: SystemTime) -> Result<(), String> {
+fn refuse_same_second_on(cert: &Cert, uid: &UserID, now: SystemTime) -> Result<(), String> {
     let vc = cert.with_policy(policy(), now).str_err()?;
     let latest = vc
         .userids()
         .filter(|ua| ua.userid() == uid)
         .filter_map(|ua| ua.binding_signature().signature_creation_time())
         .max();
-    if latest.is_some_and(|t| t >= now) {
-        return Err("This key was just changed. Wait a moment and try again".to_string());
-    }
-    Ok(())
+    refuse_same_second(latest, now)
 }
 
 /// A new main user ID must be strictly newer than the current main one's
@@ -150,7 +144,7 @@ fn refuse_same_second(cert: &Cert, uid: &UserID, now: SystemTime) -> Result<(), 
 fn refuse_tie_with_primary(cert: &Cert, now: SystemTime) -> Result<(), String> {
     let vc = cert.with_policy(policy(), now).str_err()?;
     match vc.primary_userid() {
-        Ok(current) => refuse_same_second(cert, current.userid(), now),
+        Ok(current) => refuse_same_second_on(cert, current.userid(), now),
         Err(_) => Ok(()),
     }
 }
@@ -180,7 +174,7 @@ pub(crate) fn add_userid(
 /// need no re-signing.
 pub(crate) fn set_primary_userid(cert: Cert, signer: &mut KeyPair, text: &str, now: SystemTime) -> Result<Cert, String> {
     let uid = live_userid(&cert, text, now)?;
-    refuse_same_second(&cert, &uid, now)?;
+    refuse_same_second_on(&cert, &uid, now)?;
     refuse_tie_with_primary(&cert, now)?;
     let builder = binding_template(&cert, now, true)?;
     let sig = uid.bind(signer, &cert, builder).str_err()?;

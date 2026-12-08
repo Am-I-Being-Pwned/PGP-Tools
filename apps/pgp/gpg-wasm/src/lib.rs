@@ -147,6 +147,7 @@ mod decrypt;
 mod detached;
 mod encryption;
 mod gnupg_compat;
+mod key_edits;
 mod key_store;
 mod limits;
 mod protect;
@@ -155,7 +156,6 @@ mod sanitize;
 mod sessions;
 mod sign;
 mod subkeys;
-mod key_edits;
 
 pub(crate) use aead::*;
 pub use certs::*;
@@ -189,6 +189,7 @@ mod rng;
 
 #[cfg(test)]
 mod tests;
+
 #[cfg(test)]
 mod key_edits_tests;
 

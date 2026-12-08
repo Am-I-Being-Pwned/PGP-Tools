@@ -1,23 +1,19 @@
 //! Protect flows (generate/import -> sealed blob), Argon2id, and the per-key
 //! AAD / HKDF constants.
 
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
 
 use argon2::{Algorithm, Argon2, Params, Version};
 use openpgp::cert::{CertBuilder, CipherSuite};
 use openpgp::parse::Parse;
 use openpgp::serialize::Serialize as _;
 use openpgp::serialize::SerializeInto as _;
-use openpgp::packet::key::{SecretParts, SubordinateRole};
-use openpgp::packet::signature::SignatureBuilder;
-use openpgp::packet::{Key, Packet};
-use openpgp::types::{HashAlgorithm, KeyFlags, PublicKeyAlgorithmSpecification, SignatureType};
 use sequoia_openpgp as openpgp;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 use zeroize::Zeroizing;
 
-use crate::subkeys::{add_subkey, NewSubkeyAlgorithm, SubkeyPurpose};
+use crate::subkeys::{add_subkey, parse_opened, primary_signer, sequoia_now, NewSubkeyAlgorithm, SubkeyPurpose};
 use crate::{armor_cert, decrypt_cert_secrets, extract_key_info, protected, KeyInfo, StrErr};
 
 /// Protect-flow metadata; the blob itself is appended as a binary tail
@@ -43,10 +39,8 @@ pub struct GenerateKeyOptions {
     pub key_type: Option<String>,
     #[serde(rename = "expiresIn")]
     pub expires_in: Option<u64>,
-    /// The subkeys to create, as the user reviewed them. Absent: the
-    /// built-in layout for `type`.
-    #[serde(default)]
-    pub(crate) subkeys: Option<Vec<PlannedSubkey>>,
+    /// The subkeys to create, as the user reviewed them.
+    pub(crate) subkeys: Vec<PlannedSubkey>,
 }
 
 /// One subkey of a new key.
@@ -86,54 +80,8 @@ pub(crate) fn build_cert_from_options(
     let userid = format_userid(&opts.name, opts.email.as_deref(), opts.comment.as_deref());
 
     let validity = opts.expires_in.filter(|&s| s > 0).map(Duration::from_secs);
-    let (cert, revocation) = if let Some(plan) = &opts.subkeys {
-        build_planned_cert(opts.key_type.as_deref(), userid, validity, plan)?
-    } else {
-        match opts.key_type.as_deref() {
-        // Post-quantum: a v6 key, ML-DSA-65+Ed25519 for certifying and
-        // signing, one ML-KEM-768+X25519 subkey for encryption. GnuPG
-        // can't import v6, so it's opt-in.
-        Some("pqc") => {
-            let mut builder = CertBuilder::new()
-                .set_profile(openpgp::Profile::RFC9580)
-                .str_err()?
-                .set_cipher_suite(CipherSuite::MLDSA65_Ed25519)
-                .add_userid(userid)
-                .add_signing_subkey()
-                .add_subkey(
-                    KeyFlags::empty().set_transport_encryption().set_storage_encryption(),
-                    None,
-                    None,
-                );
-            if let Some(validity) = validity {
-                builder = builder.set_validity_period(validity);
-            }
-            builder.generate().str_err()?
-        }
-        key_type => {
-            let mut builder = CertBuilder::new()
-                .add_userid(userid)
-                .add_signing_subkey()
-                .add_transport_encryption_subkey()
-                .add_storage_encryption_subkey();
-
-            // Default: P-384, the classical curve that holds up best in the
-            // 2026 guidance, for signing and for senders without post-quantum
-            // support (GnuPG, OpenPGP.js), plus an ML-KEM-768+X25519 subkey
-            // that `encrypt` prefers. Both stay v4 for GnuPG. "pq" (the old
-            // ML-KEM-only option) maps here too.
-            let rsa = key_type == Some("rsa");
-            builder = builder
-                .set_cipher_suite(if rsa { CipherSuite::RSA4k } else { CipherSuite::P384 });
-            if let Some(validity) = validity {
-                builder = builder.set_validity_period(validity);
-            }
-            let (cert, revocation) = builder.generate().str_err()?;
-            let cert = if rsa { cert } else { add_post_quantum_subkey(cert, validity)? };
-            (cert, revocation)
-        }
-        }
-    };
+    let (cert, revocation) =
+        build_planned_cert(opts.key_type.as_deref(), userid, validity, &opts.subkeys)?;
 
     let rev_packet: openpgp::Packet = revocation.into();
     let mut rev_buf = Vec::with_capacity(rev_packet.serialized_len() + 256);
@@ -145,10 +93,8 @@ pub(crate) fn build_cert_from_options(
     Ok((cert, String::from_utf8(rev_buf).str_err()?))
 }
 
-/// A primary key that only certifies, plus exactly the subkeys the user
-/// reviewed, each made by the same `add_subkey` the edit page uses (so the
-/// same algorithm rules hold: ML-DSA only in a v6 key, and so on). It must
-/// be able to sign and be encrypted to.
+/// Certify-only primary plus exactly the planned subkeys, each via
+/// `add_subkey` (same rules as the edit page). Must sign and be encrypted to.
 fn build_planned_cert(
     key_type: Option<&str>,
     userid: String,
@@ -177,58 +123,21 @@ fn build_planned_cert(
         builder = builder.set_validity_period(validity);
     }
     let (mut cert, revocation) = builder.generate().str_err()?;
-    let mut signer = cert
-        .primary_key()
-        .key()
-        .clone()
-        .parts_into_secret()
-        .str_err()?
-        .into_keypair()
-        .str_err()?;
-    // Sequoia's clock: `SystemTime::now()` panics on wasm32. Whole seconds,
-    // as Sequoia signs.
-    let now: SystemTime = openpgp::types::Timestamp::now().into();
-    // "As long as the key" is the key's exact end, as CertBuilder gives its
-    // own subkeys (the primary is backdated, so `now + validity` isn't it).
-    let key_end = validity.map(|v| cert.primary_key().key().creation_time() + v);
+    let mut signer = primary_signer(&cert)?;
+    // Subkeys share the primary's creation time, as CertBuilder's own do:
+    // it backdates the key so peers with a slow clock don't see it as from
+    // the future. "As long as the key" is then the key's exact end.
+    let created = cert.primary_key().key().creation_time();
+    let key_end = validity.map(|v| created + v);
+    let now = sequoia_now();
     for p in plan {
         let expires = match p.expires_in.filter(|&s| s > 0) {
             Some(s) => Some(now + Duration::from_secs(s)),
             None => key_end,
         };
-        cert = add_subkey(cert, &mut signer, p.algorithm, p.purpose, expires, now)?;
+        cert = add_subkey(cert, &mut signer, p.algorithm, p.purpose, expires, created)?;
     }
     Ok((cert, revocation))
-}
-
-/// Bind an ML-KEM-768+X25519 transport and storage subkey to a freshly
-/// generated cert, matching CertBuilder's own subkeys: same creation time,
-/// SHA-512 binding, same validity.
-fn add_post_quantum_subkey(
-    cert: openpgp::Cert,
-    validity: Option<Duration>,
-) -> Result<openpgp::Cert, String> {
-    let primary = cert.primary_key().key();
-    let created = primary.creation_time();
-    let mut signer = primary.clone().parts_into_secret().str_err()?.into_keypair().str_err()?;
-    let mut subkey: Key<SecretParts, SubordinateRole> = PublicKeyAlgorithmSpecification::mlkem768_x25519()
-        .generate_key(openpgp::Profile::RFC4880)
-        .str_err()?
-        .role_into_subordinate();
-    subkey.set_creation_time(created).str_err()?;
-    let binding = SignatureBuilder::new(SignatureType::SubkeyBinding)
-        .set_hash_algo(HashAlgorithm::SHA512)
-        .set_signature_creation_time(created)
-        .str_err()?
-        .set_key_flags(KeyFlags::empty().set_transport_encryption().set_storage_encryption())
-        .str_err()?
-        .set_key_validity_period(validity)
-        .str_err()?;
-    let binding = subkey.bind(&mut signer, &cert, binding).str_err()?;
-    let (cert, _) = cert
-        .insert_packets([Packet::from(subkey), binding.into()])
-        .str_err()?;
-    Ok(cert)
 }
 
 /// Serialize a cert with secrets (binary) into a `Zeroizing` buffer.
@@ -431,10 +340,7 @@ pub(crate) const PASSKEY_AAD_PREFIX: &str = "gpg-tools:passkey:";
 pub(crate) const PASSKEY_HKDF_INFO: &[u8] = b"gpg-tools-prf-v1";
 
 // ---- Change protection ----
-// Open a sealed key under its current credential and seal it under a new
-// one in ONE call: the plaintext never reaches JS or `KEY_STORE`. The new
-// credential is a password OR a PRF output (exactly one non-empty), with
-// a fresh stored secret for a PRF.
+// One call: the plaintext never reaches JS or `KEY_STORE`.
 
 /// Re-seal opened plaintext under the new credential ->
 /// `[u32_le json_len][{"keyId"}][blob]`, blob as the matching protect export.
@@ -449,12 +355,7 @@ fn reseal_plaintext(
     iterations: u32,
     parallelism: u32,
 ) -> Result<Vec<u8>, String> {
-    let parsed = openpgp::Cert::from_bytes(&*plaintext).str_err();
-    drop(plaintext);
-    let cert = parsed?;
-    if cert.fingerprint().to_hex() != key_id.to_uppercase() {
-        return Err("The sealed key does not match this keyring entry".to_string());
-    }
+    let cert = parse_opened(plaintext, key_id)?;
     if cert.keys().secret().next().is_none() {
         return Err("Decrypted data is not a private key".to_string());
     }
@@ -566,4 +467,35 @@ pub fn rekey_from_prf(
         iterations,
         parallelism,
     )
+}
+
+/// Test fixtures: options without `subkeys` get the plan the app sends by
+/// default for that type (`defaultPlan` in `subkey-plan.ts`).
+#[cfg(test)]
+pub(crate) fn build_test_cert(options_json: &str) -> Result<(openpgp::Cert, String), String> {
+    build_cert_from_options(&with_test_plan(options_json))
+}
+
+#[cfg(test)]
+pub(crate) fn with_test_plan(options_json: &str) -> String {
+    let mut opts: serde_json::Value = serde_json::from_str(options_json).unwrap();
+    if opts.get("subkeys").is_none() {
+        let plan = match opts.get("type").and_then(|t| t.as_str()) {
+            Some("pqc") => serde_json::json!([
+                {"purpose": "sign", "algorithm": "mldsa65"},
+                {"purpose": "encrypt", "algorithm": "mlkem768"},
+            ]),
+            Some("rsa") => serde_json::json!([
+                {"purpose": "sign", "algorithm": "rsa4096"},
+                {"purpose": "encrypt", "algorithm": "rsa4096"},
+            ]),
+            _ => serde_json::json!([
+                {"purpose": "sign", "algorithm": "p384"},
+                {"purpose": "encrypt", "algorithm": "mlkem768"},
+                {"purpose": "encrypt", "algorithm": "p384"},
+            ]),
+        };
+        opts["subkeys"] = plan;
+    }
+    opts.to_string()
 }

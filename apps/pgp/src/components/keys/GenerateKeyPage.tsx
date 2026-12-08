@@ -14,8 +14,10 @@ import type { CrxSigningKeyBlob } from "~/lib/crx/types";
 import { t } from "~/lib/i18n";
 import { formatDate } from "~/lib/i18n/format";
 import {
+  DAY_MS,
   DEFAULT_EXPIRY,
   expiryToSeconds,
+  keyEndFor,
   type ExpiryOption,
 } from "~/lib/keys/expiry";
 import { generateAndProtect } from "~/lib/protection/protect-flow";
@@ -25,7 +27,6 @@ import {
   EMPTY_IDENTITY,
   FieldBlock,
   identityUserId,
-  keyEndFor,
   KeyIdentityFields,
   type KeyAlgorithm,
 } from "./KeyIdentityFields";
@@ -35,8 +36,6 @@ import { useProtectionChoice } from "./useProtectionChoice";
 
 type Step = "identity" | "expiry" | "protection" | "generating";
 type KeyType = "pgp" | "crx";
-
-const DAY_MS = 86_400_000;
 
 interface GenerateKeyPageProps {
   onClose: () => void;

@@ -1,10 +1,11 @@
-// Pieces of the subkey/key edit page, kept apart so it stays readable.
-
 import {
   ArchiveIcon,
+  LockIcon,
+  PenLineIcon,
   RefreshCwIcon,
   ShieldAlertIcon,
   TriangleAlertIcon,
+  type LucideIcon,
 } from "lucide-react";
 
 import { BlockLabel, BlockStack, cn } from "@amibeingpwned/ui";
@@ -15,7 +16,81 @@ import type { SubkeyEdit } from "~/lib/keys/subkey-edit";
 import type { SubkeyDetail } from "~/lib/pgp/types";
 import { formatAlgorithm } from "~/lib/utils/formatting";
 import { SubkeyRow } from "./KeyPreviewBody";
-import type { AlgorithmChoice, NewAlgorithm } from "./subkey-rules";
+import type {
+  AlgorithmChoice,
+  NewAlgorithm,
+  SubkeyPurpose,
+} from "./subkey-rules";
+
+const CALLOUT_TONE = {
+  danger: { box: "bg-destructive/10", accent: "text-destructive" },
+  warn: { box: "bg-warn/10", accent: "text-warn" },
+  info: { box: "bg-secondary/60", accent: "" },
+} as const;
+
+/** A tinted note on an edit page: icon, optional title, body, extras. */
+export function Callout({
+  tone,
+  icon: Icon = TriangleAlertIcon,
+  title,
+  body,
+  children,
+}: {
+  tone: keyof typeof CALLOUT_TONE;
+  icon?: LucideIcon;
+  title?: string;
+  body: string;
+  children?: React.ReactNode;
+}) {
+  const { box, accent } = CALLOUT_TONE[tone];
+  return (
+    <div className={cn("flex gap-2.5 rounded-xl px-3.5 py-3", box)} role="note">
+      <Icon
+        className={cn(
+          "mt-0.5 h-4 w-4 shrink-0",
+          accent || "text-muted-foreground",
+        )}
+      />
+      <div className="space-y-1">
+        {title && <p className={cn("text-xs font-medium", accent)}>{title}</p>}
+        <p className="text-muted-foreground text-[11px]">{body}</p>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function PurposePicker({
+  value,
+  onChange,
+}: {
+  value: SubkeyPurpose;
+  onChange: (purpose: SubkeyPurpose) => void;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <BlockLabel>{t("subkeys_purpose_label")}</BlockLabel>
+      <FitSegmented
+        activation="manual"
+        ariaLabel={t("subkeys_purpose_label")}
+        value={value}
+        onValueChange={onChange}
+        options={[
+          {
+            value: "encrypt",
+            label: t("subkeys_purpose_encrypt"),
+            icon: LockIcon,
+          },
+          {
+            value: "sign",
+            label: t("subkeys_purpose_sign"),
+            icon: PenLineIcon,
+          },
+        ]}
+      />
+    </div>
+  );
+}
 
 export type RevokeReason = Extract<SubkeyEdit, { op: "revoke" }>["reason"];
 
@@ -173,20 +248,11 @@ export function DeleteSubkeys({
           ))}
         </BlockStack>
       </div>
-      <div
-        className="bg-destructive/10 flex gap-2.5 rounded-xl px-3.5 py-3"
-        role="note"
-      >
-        <TriangleAlertIcon className="text-destructive mt-0.5 h-4 w-4 shrink-0" />
-        <div className="space-y-1">
-          <p className="text-destructive text-xs font-medium">
-            {t("subkeys_delete_warning_title")}
-          </p>
-          <p className="text-muted-foreground text-[11px]">
-            {t("subkeys_delete_warning_body")}
-          </p>
-        </div>
-      </div>
+      <Callout
+        tone="danger"
+        title={t("subkeys_delete_warning_title")}
+        body={t("subkeys_delete_warning_body")}
+      />
       {revocationUnshared && (
         <p className="text-warn px-1 text-[11px]" role="status">
           {t("subkeys_delete_share_first")}

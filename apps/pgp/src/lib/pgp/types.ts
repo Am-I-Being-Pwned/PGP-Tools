@@ -113,13 +113,20 @@ export interface GenerateKeyOptions {
   /** "pqc": a v6 ML-DSA-65 + ML-KEM-768 key that GnuPG can't import. */
   type?: "ecc" | "rsa" | "pqc";
   expiresIn?: number;
-  /** The subkeys to create, as reviewed. Absent: the engine's own layout. */
-  subkeys?: PlannedSubkeyOption[];
+  /** The subkeys to create, as reviewed. */
+  subkeys: PlannedSubkeyOption[];
 }
 
+/** ML-KEM encrypts only; Ed25519 and ML-DSA sign only (ML-DSA in a v6 key
+ *  only); the rest do either. */
+export type NewSubkeyAlgorithm =
+  "mlkem768" | "mldsa65" | "p384" | "rsa4096" | "ed25519";
+export type SubkeyPurpose = "encrypt" | "sign";
+export type RevocationReason = "superseded" | "retired" | "compromised";
+
 export interface PlannedSubkeyOption {
-  purpose: "encrypt" | "sign";
-  algorithm: "mlkem768" | "mldsa65" | "p384" | "rsa4096" | "ed25519";
+  purpose: SubkeyPurpose;
+  algorithm: NewSubkeyAlgorithm;
   /** Seconds from now; absent lasts as long as the key. */
   expiresIn?: number;
 }

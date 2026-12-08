@@ -28,7 +28,7 @@ import {
   type ReviewedContact,
 } from "~/lib/import/review";
 import { isPublicKind, type IncomingKey } from "~/lib/import/types";
-import { shortKeyId } from "~/lib/keys/key-id";
+import { tinyKeyId } from "~/lib/keys/key-id";
 import { importKey } from "~/lib/pgp/key-management";
 import type { KeyInfo } from "~/lib/pgp/types";
 import { importAndProtect } from "~/lib/protection/protect-flow";
@@ -448,8 +448,7 @@ export function ImportAllKeysPage({
           toast.success(tn("settings_import_private_imported", imported), {
             id: "private-keys-imported",
           });
-        const name =
-          key.keyInfo.userIds[0] ?? shortKeyId(key.keyInfo.keyId).slice(-8);
+        const name = key.keyInfo.userIds[0] ?? tinyKeyId(key.keyInfo.keyId);
         setError(
           t("settings_import_failed_named", {
             name,

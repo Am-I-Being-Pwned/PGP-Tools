@@ -1,9 +1,13 @@
-import type { SubkeyDetail } from "~/lib/pgp/types";
-import type { SubkeyEdit } from "~/lib/pgp/wasm-secrets";
+import { DAY_MS } from "~/lib/keys/expiry";
+import type {
+  NewSubkeyAlgorithm,
+  SubkeyDetail,
+  SubkeyPurpose,
+} from "~/lib/pgp/types";
 
-export type NewAlgorithm = Extract<SubkeyEdit, { op: "add" }>["algorithm"];
+export type NewAlgorithm = NewSubkeyAlgorithm;
+export type { SubkeyPurpose };
 
-const DAY_MS = 86_400_000;
 /** Within this, an active subkey's expiry is called out on its row. */
 export const EXPIRING_SOON_DAYS = 30;
 
@@ -15,8 +19,6 @@ interface Row {
   algorithm: string;
   expiresAt?: number | null;
 }
-
-export type SubkeyPurpose = "encrypt" | "sign";
 
 export function isLiveEncryptionSubkey(row: Row): boolean {
   return !row.isPrimary && row.status === "active" && row.canEncrypt;

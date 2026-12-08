@@ -21,7 +21,7 @@ import {
 
 import { FitSegmented } from "~/components/shared/FitSegmented";
 import { t } from "~/lib/i18n";
-import { EXPIRY_SECONDS, type ExpiryOption } from "~/lib/keys/expiry";
+import { keyEndFor, type ExpiryOption } from "~/lib/keys/expiry";
 import { PlannedSubkeys } from "./PlannedSubkeys";
 import { defaultPlan, isDefaultPlan, type PlannedSubkey } from "./subkey-plan";
 
@@ -77,10 +77,10 @@ interface KeyIdentityFieldsProps {
   allowCustomExpiry?: boolean;
   /** The date picked for a "custom" expiry, once there is one. */
   customExpiry?: Date;
-  /** The subkeys it will be made with; omit to hide the list. A new key
-   *  type starts over from that type's defaults. */
-  subkeys?: readonly PlannedSubkey[];
-  onSubkeysChange?: (plan: PlannedSubkey[]) => void;
+  /** The subkeys it will be made with. A new key type starts over from
+   *  that type's defaults. */
+  subkeys: readonly PlannedSubkey[];
+  onSubkeysChange: (plan: PlannedSubkey[]) => void;
 }
 
 const ALGORITHM_HINT = {
@@ -105,7 +105,7 @@ export function KeyIdentityFields({
   const [subkeysReset, setSubkeysReset] = useState(false);
   const pickAlgorithm = (next: KeyAlgorithm) => {
     onAlgorithmChange(next);
-    if (next === algorithm || !subkeys || !onSubkeysChange) return;
+    if (next === algorithm) return;
     setSubkeysReset(!isDefaultPlan(subkeys, algorithm));
     onSubkeysChange(defaultPlan(next));
   };
@@ -229,30 +229,16 @@ export function KeyIdentityFields({
         </div>
       )}
 
-      {subkeys && onSubkeysChange && (
-        <PlannedSubkeys
-          plan={subkeys}
-          onChange={(plan) => {
-            setSubkeysReset(false);
-            onSubkeysChange(plan);
-          }}
-          v6={algorithm === "pqc"}
-          keyExpiresAt={keyEndFor(expiry, customExpiry)}
-          notice={subkeysReset ? t("keygen_subkeys_reset") : undefined}
-        />
-      )}
+      <PlannedSubkeys
+        plan={subkeys}
+        onChange={(plan) => {
+          setSubkeysReset(false);
+          onSubkeysChange(plan);
+        }}
+        v6={algorithm === "pqc"}
+        keyExpiresAt={keyEndFor(expiry, customExpiry)}
+        notice={subkeysReset ? t("keygen_subkeys_reset") : undefined}
+      />
     </>
   );
-}
-
-/** When a key with this expiry choice would end, ms: null never, undefined
- *  not known yet (a custom date is picked on a later step). */
-export function keyEndFor(
-  expiry: ExpiryOption,
-  customDate?: Date,
-  now = Date.now(),
-): number | null | undefined {
-  if (expiry === "custom") return customDate?.getTime();
-  const seconds = EXPIRY_SECONDS[expiry];
-  return seconds === 0 ? null : now + seconds * 1000;
 }

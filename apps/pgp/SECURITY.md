@@ -179,8 +179,9 @@ Changing a key's protection (`protect.rs` `rekey_from_password` /
 blob and the new password or PRF output seals it in one call, which
 inserts nothing. The current credential is required even when the key
 is unlocked, so a session left open can't move a key to an attacker's
-password. `runChangeProtection` stores the result through the same
-compare-and-swap, and an unlocked key is reopened from the new blob.
+password. `runChangeProtection` stores only the new seal
+(`replaceKeyProtection`), through the same compare-and-swap, and an
+unlocked key is reopened from the new blob.
 The session's `adopter` captures the lock generation when an edit
 STARTS, so a lock during the edit (Argon2, WebAuthn) drops the reopened
 handle instead of unlocking the key behind the lock screen (INVARIANT 1
@@ -1053,10 +1054,12 @@ In December 2026 the US government (NSA, CISA, ONCD) and then OpenAI and
 Anthropic announced advances against widely used classical public-key
 cryptography without naming the algorithms, and said NIST's post-quantum
 standards are unaffected. Chrome and Edge stop trusting P-256 CA keys in
-March 2027. So the generator's default (`protect.rs`
-`build_cert_from_options`) no longer uses Ed25519/X25519:
+March 2027. So the default subkeys a new key is offered (`defaultPlan` in
+`subkey-plan.ts`, built by `protect.rs` `build_planned_cert`) no longer
+use Ed25519/X25519:
 
-- **P-384** (ECDSA primary and signing subkey, one ECDH subkey): the
+- **P-384** (ECDSA certify-only primary and signing subkey, one ECDH
+  subkey): the
   classical curve the guidance keeps, and the part every other OpenPGP
   app uses. GnuPG 2.4/2.5 and OpenPGP.js 6 import the key and encrypt
   to P-384.
