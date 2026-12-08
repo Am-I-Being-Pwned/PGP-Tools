@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
-    "build:wasm": "cd gpg-wasm && wasm-pack build --target web --release",
+    "build:wasm": "node scripts/build-wasm.mjs",
     "build": "pnpm i18n:check && wxt build && node scripts/audit-invariants.mjs && node scripts/audit-network.mjs",
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
