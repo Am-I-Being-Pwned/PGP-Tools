@@ -1,9 +1,16 @@
 import { useState } from "react";
-import { LockIcon, PencilIcon, PenLineIcon, PlusIcon } from "lucide-react";
+import {
+  LockIcon,
+  PencilIcon,
+  PenLineIcon,
+  PlusIcon,
+  Trash2Icon,
+} from "lucide-react";
 
-import { Block, BlockLabel, BlockStack, Button } from "@amibeingpwned/ui";
+import { Block, BlockLabel, BlockStack } from "@amibeingpwned/ui";
 
 import { FitSegmented } from "~/components/shared/FitSegmented";
+import { SubPage } from "~/components/shared/SubPage";
 import { t } from "~/lib/i18n";
 import type { ComponentKeyRow } from "./key-facts";
 import { SubkeyRow } from "./KeyPreviewBody";
@@ -65,115 +72,50 @@ export function PlannedSubkeys({
   /** The key's own end: null never, undefined not known yet. */
   keyExpiresAt: number | null | undefined;
 }) {
-  const [open, setOpen] = useState<number | null>(null);
+  // The subkey being edited, as a draft: nothing changes until Done. A
+  // new one isn't in the plan until then either.
+  const [editing, setEditing] = useState<{
+    draft: PlannedSubkey;
+    isNew: boolean;
+  } | null>(null);
   const missing = missingPurpose(plan);
-  const update = (id: number, next: Partial<PlannedSubkey>) =>
-    onChange(plan.map((p) => (p.id === id ? { ...p, ...next } : p)));
 
   const add = () => {
     // Most often what's missing; else another encryption subkey.
     const purpose: SubkeyPurpose = missing ?? "encrypt";
-    const next = plannedSubkey(purpose, algorithmChoices(v6, purpose)[0].value);
-    onChange([...plan, next]);
-    setOpen(next.id);
+    setEditing({
+      draft: plannedSubkey(purpose, algorithmChoices(v6, purpose)[0].value),
+      isNew: true,
+    });
   };
+  const save = (draft: PlannedSubkey, isNew: boolean) =>
+    onChange(
+      isNew
+        ? [...plan, draft]
+        : plan.map((p) => (p.id === draft.id ? draft : p)),
+    );
 
   return (
     <div className="space-y-1.5">
       <BlockLabel>{t("keygen_subkeys_label")}</BlockLabel>
       <BlockStack>
-        {plan.map((p) =>
-          open === p.id ? (
-            <Block key={p.id} className="space-y-3 px-3.5 py-3">
-              <FitSegmented
-                activation="manual"
-                ariaLabel={t("subkeys_purpose_label")}
-                value={p.purpose}
-                onValueChange={(purpose) =>
-                  update(p.id, {
-                    purpose,
-                    algorithm: algorithmChoices(v6, purpose)[0].value,
-                  })
-                }
-                options={[
-                  {
-                    value: "encrypt",
-                    label: t("subkeys_purpose_encrypt"),
-                    icon: LockIcon,
-                  },
-                  {
-                    value: "sign",
-                    label: t("subkeys_purpose_sign"),
-                    icon: PenLineIcon,
-                  },
-                ]}
-              />
-              <AlgorithmPicker
-                choices={algorithmChoices(v6, p.purpose)}
-                value={p.algorithm}
-                onChange={(algorithm) => update(p.id, { algorithm })}
-              />
-              <SubkeyExpiryField
-                value={
-                  p.expiry === "key"
-                    ? keyExpiresAt
-                      ? new Date(keyExpiresAt)
-                      : null
-                    : p.expiry
-                }
-                // The key's own end is "as long as the key", so it
-                // follows if the key's expiry changes.
-                onChange={(d) =>
-                  update(p.id, {
-                    expiry:
-                      d &&
-                      keyExpiresAt &&
-                      d.toDateString() === new Date(keyExpiresAt).toDateString()
-                        ? "key"
-                        : d,
-                  })
-                }
-                keyExpiresAt={keyExpiresAt ?? null}
-              />
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-destructive flex-1"
-                  onClick={() => {
-                    onChange(plan.filter((q) => q.id !== p.id));
-                    setOpen(null);
-                  }}
-                >
-                  {t("keygen_subkey_remove")}
-                </Button>
-                <Button
-                  size="sm"
-                  className="flex-1"
-                  onClick={() => setOpen(null)}
-                >
-                  {t("keygen_subkey_done")}
-                </Button>
-              </div>
-            </Block>
-          ) : (
-            <SubkeyRow
-              key={p.id}
-              row={previewRow(p, v6, keyExpiresAt)}
-              action={
-                <button
-                  type="button"
-                  aria-label={t("keygen_subkey_edit_aria")}
-                  title={t("keygen_subkey_edit_aria")}
-                  onClick={() => setOpen(p.id)}
-                  className="text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-ring/50 -my-1 -mr-1.5 flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                >
-                  <PencilIcon className="h-3.5 w-3.5" />
-                </button>
-              }
-            />
-          ),
-        )}
+        {plan.map((p) => (
+          <SubkeyRow
+            key={p.id}
+            row={previewRow(p, v6, keyExpiresAt)}
+            action={
+              <button
+                type="button"
+                aria-label={t("keygen_subkey_edit_aria")}
+                title={t("keygen_subkey_edit_aria")}
+                onClick={() => setEditing({ draft: p, isNew: false })}
+                className="text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-ring/50 -my-1 -mr-1.5 flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              >
+                <PencilIcon className="h-3.5 w-3.5" />
+              </button>
+            }
+          />
+        ))}
         {plan.length < MAX_PLANNED_SUBKEYS && (
           <Block className="p-0">
             <button
@@ -198,6 +140,129 @@ export function PlannedSubkeys({
           {t("keygen_subkeys_hint")}
         </p>
       )}
+      {editing && (
+        <PlannedSubkeyPage
+          initial={editing.draft}
+          isNew={editing.isNew}
+          v6={v6}
+          keyExpiresAt={keyExpiresAt}
+          onSave={(draft) => save(draft, editing.isNew)}
+          onRemove={() =>
+            onChange(plan.filter((p) => p.id !== editing.draft.id))
+          }
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
+  );
+}
+
+/** One planned subkey, edited on its own page with the same controls as
+ *  adding a subkey to an existing key. */
+function PlannedSubkeyPage({
+  initial,
+  isNew,
+  v6,
+  keyExpiresAt,
+  onSave,
+  onRemove,
+  onClose,
+}: {
+  initial: PlannedSubkey;
+  isNew: boolean;
+  v6: boolean;
+  keyExpiresAt: number | null | undefined;
+  onSave: (draft: PlannedSubkey) => void;
+  onRemove: () => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState(initial);
+  return (
+    <SubPage
+      title={isNew ? t("subkeys_add_title") : t("keygen_subkey_edit_aria")}
+      onClose={onClose}
+      actions={[
+        {
+          type: "primary",
+          text: t("keygen_subkey_done"),
+          onClick: () => onSave(draft),
+          closeOnSuccess: true,
+        },
+        { type: "outline", text: t("common_cancel") },
+      ]}
+    >
+      {(api) => (
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <BlockLabel>{t("subkeys_purpose_label")}</BlockLabel>
+            <FitSegmented
+              activation="manual"
+              ariaLabel={t("subkeys_purpose_label")}
+              value={draft.purpose}
+              onValueChange={(purpose) =>
+                setDraft({
+                  ...draft,
+                  purpose,
+                  algorithm: algorithmChoices(v6, purpose)[0].value,
+                })
+              }
+              options={[
+                {
+                  value: "encrypt",
+                  label: t("subkeys_purpose_encrypt"),
+                  icon: LockIcon,
+                },
+                {
+                  value: "sign",
+                  label: t("subkeys_purpose_sign"),
+                  icon: PenLineIcon,
+                },
+              ]}
+            />
+          </div>
+          <AlgorithmPicker
+            choices={algorithmChoices(v6, draft.purpose)}
+            value={draft.algorithm}
+            onChange={(algorithm) => setDraft({ ...draft, algorithm })}
+          />
+          <SubkeyExpiryField
+            value={
+              draft.expiry === "key"
+                ? keyExpiresAt
+                  ? new Date(keyExpiresAt)
+                  : null
+                : draft.expiry
+            }
+            // The key's own end is "as long as the key", so it follows if
+            // the key's expiry changes.
+            onChange={(d) =>
+              setDraft({
+                ...draft,
+                expiry:
+                  d &&
+                  keyExpiresAt &&
+                  d.toDateString() === new Date(keyExpiresAt).toDateString()
+                    ? "key"
+                    : d,
+              })
+            }
+            keyExpiresAt={keyExpiresAt ?? null}
+          />
+          {!isNew && (
+            <button
+              type="button"
+              onClick={() => {
+                onRemove();
+                api.close();
+              }}
+              className="text-destructive hover:bg-destructive/10 focus-visible:ring-ring/50 flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <Trash2Icon className="h-3.5 w-3.5" />
+              {t("keygen_subkey_remove")}
+            </button>
+          )}
+        </div>
+      )}
+    </SubPage>
   );
 }

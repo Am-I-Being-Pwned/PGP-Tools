@@ -398,11 +398,20 @@ test("choose the subkeys when creating the key", async ({ panel }) => {
   await expect(edit).toHaveCount(3);
   await expect(panel.getByText(/ML-KEM-768 \+ X25519/)).toBeVisible();
 
-  // Drop both P-384 subkeys: no signer left, so it can't be created.
-  await edit.nth(2).click();
-  await panel.getByRole("button", { name: "Remove" }).click();
+  // Drop both P-384 subkeys: no signer left, so it can't be created. Each
+  // opens on its own page.
+  const editPage = panel.getByRole("region", { name: "Edit subkey" });
+  // Cancel keeps it as it was: the page edits a draft.
   await edit.nth(0).click();
-  await panel.getByRole("button", { name: "Remove" }).click();
+  await editPage.getByRole("radio", { name: /RSA 4096/ }).click();
+  await editPage.getByRole("button", { name: "Cancel" }).click();
+  await expect(editPage).toBeHidden();
+  await expect(panel.getByText(/RSA 4096/)).toHaveCount(0);
+  for (const i of [2, 0]) {
+    await edit.nth(i).click();
+    await editPage.getByRole("button", { name: "Remove" }).click();
+    await expect(editPage).toBeHidden();
+  }
   await expect(
     panel.getByText("Add a signing subkey, or this key can't sign."),
   ).toBeVisible();
@@ -412,9 +421,11 @@ test("choose the subkeys when creating the key", async ({ panel }) => {
   // Adding one starts as the missing kind, with the same choices as on an
   // existing key.
   await panel.getByRole("button", { name: "Add subkey" }).click();
-  await expect(panel.getByRole("radio", { name: "Signing" })).toBeChecked();
-  await panel.getByRole("radio", { name: /Ed25519/ }).click();
-  await panel.getByRole("button", { name: "Done" }).click();
+  const addPage = panel.getByRole("region", { name: "Add subkey" });
+  await expect(addPage.getByRole("radio", { name: "Signing" })).toBeChecked();
+  await addPage.getByRole("radio", { name: /Ed25519/ }).click();
+  await addPage.getByRole("button", { name: "Done" }).click();
+  await expect(addPage).toBeHidden();
   await expect(create).toBeEnabled();
   await create.click();
   await panel
