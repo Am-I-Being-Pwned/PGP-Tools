@@ -251,6 +251,9 @@
   "import_change_reissued": {
     "message": "La clé a été réémise"
   },
+  "import_own_older_copy": {
+    "message": "Ceci est une copie plus ancienne de votre clé : il lui manque des changements faits depuis (nouvelles sous-clés ou révocations). L'importer les annulerait, et les messages envoyés aux nouvelles sous-clés ne pourraient plus être lus. Supprimez d'abord votre clé si vous voulez vraiment récupérer cette copie."
+  },
   "import_change_keys_added_one": {
     "message": "$count$ clé ajoutée"
   },

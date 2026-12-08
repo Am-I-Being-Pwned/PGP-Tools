@@ -251,6 +251,9 @@
   "import_change_reissued": {
     "message": "鍵が再発行されました"
   },
+  "import_own_older_copy": {
+    "message": "これは鍵の古いコピーです。その後の変更（新しいサブキーや失効）が含まれていません。インポートするとそれらの変更が取り消され、新しいサブキー宛てのメッセージが読めなくなります。どうしてもこのコピーに戻したい場合は、先に鍵を削除してください。"
+  },
   "import_change_keys_added_one": {
     "message": "$count$ 個の鍵が追加されました"
   },

@@ -284,6 +284,7 @@ export interface MessageArgs {
   "import_lookup_placeholder": undefined;
   "import_no_key": undefined;
   "import_optional": undefined;
+  "import_own_older_copy": undefined;
   "import_panel_aria_with_id": { keyid: string | number };
   "import_passphrase_label": undefined;
   "import_passphrase_placeholder": undefined;
@@ -1009,6 +1010,7 @@ export interface MessageArgs {
   "workspace_error_select_decryption_key": undefined;
   "workspace_error_sign_file_too_large": { name: string | number; limit: string | number };
   "workspace_error_signature_invalid": undefined;
+  "workspace_error_signing_key_revoked": undefined;
   "workspace_error_unlock_failed": undefined;
   "workspace_error_verify_failed": undefined;
   "workspace_error_verify_file_too_large": { name: string | number; limit: string | number };

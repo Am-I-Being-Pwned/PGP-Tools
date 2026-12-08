@@ -410,6 +410,9 @@
   "workspace_error_no_signing_key_ssh": {
     "message": "没有可用的签名密钥。SSH 密钥不能签名，请先添加一个 OpenPGP 密钥。"
   },
+  "workspace_error_signing_key_revoked": {
+    "message": "你的密钥已吊销，无法签名。请在“密钥”中创建新密钥。"
+  },
   "workspace_error_no_signing_key": {
     "message": "没有可用的签名密钥。请先添加一个密钥。"
   },

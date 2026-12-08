@@ -251,6 +251,9 @@
   "import_change_reissued": {
     "message": "Der Schlüssel wurde neu ausgestellt"
   },
+  "import_own_older_copy": {
+    "message": "Dies ist eine ältere Kopie Ihres Schlüssels: Ihr fehlen spätere Änderungen (neue Unterschlüssel oder Widerrufe). Der Import würde sie rückgängig machen, und an die neueren Unterschlüssel gesendete Nachrichten wären nicht mehr lesbar. Löschen Sie zuerst Ihren Schlüssel, wenn Sie diese Kopie wirklich zurückhaben möchten."
+  },
   "import_change_keys_added_one": {
     "message": "$count$ Schlüssel hinzugefügt"
   },

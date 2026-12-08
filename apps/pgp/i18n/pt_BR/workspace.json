@@ -410,6 +410,9 @@
   "workspace_error_no_signing_key_ssh": {
     "message": "Nenhuma chave de assinatura disponível. Chaves SSH não podem assinar - adicione uma chave OpenPGP primeiro."
   },
+  "workspace_error_signing_key_revoked": {
+    "message": "Sua chave está revogada e não pode assinar. Crie uma nova em Chaves."
+  },
   "workspace_error_no_signing_key": {
     "message": "Nenhuma chave de assinatura disponível. Adicione uma chave primeiro."
   },

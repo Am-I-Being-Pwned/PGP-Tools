@@ -185,9 +185,10 @@ unlocked key is reopened from the new blob.
 The session's `adopter` captures the lock generation when an edit
 STARTS, so a lock during the edit (Argon2, WebAuthn) drops the reopened
 handle instead of unlocking the key behind the lock screen (INVARIANT 1
-in `useKeySession.ts`). If the reopen itself fails after the edit is
-saved, the adopter locks the key: its pre-edit handle never stays live,
-and the edit still counts as done. The master re-seal (`replaceKeyProtection`) is
+in `useKeySession.ts`). If the new handle doesn't go live (the reopen
+fails, or any lock moved the generation on), the adopter drops the key's
+pre-edit handle too, so the old cert never stays unlocked; the edit is
+saved either way and still counts as done. The master re-seal (`replaceKeyProtection`) is
 compare-and-swapped too: a re-seal opened before an edit would otherwise
 bring the pre-edit secret cert back under the edited public half.
 

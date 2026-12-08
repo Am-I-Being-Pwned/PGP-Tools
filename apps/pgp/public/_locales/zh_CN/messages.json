@@ -1336,6 +1336,9 @@
   "import_optional": {
     "message": "可选"
   },
+  "import_own_older_copy": {
+    "message": "这是你的密钥的旧副本：缺少之后的更改（新的子密钥或吊销）。导入它会撤销这些更改，发往新子密钥的消息将无法再读取。如果你确实要恢复这个副本，请先删除你的密钥。"
+  },
   "import_panel_aria_with_id": {
     "message": "导入 $keyid$",
     "placeholders": {
@@ -5022,6 +5025,9 @@
   },
   "workspace_error_signature_invalid": {
     "message": "签名验证失败，此消息可能已被篡改"
+  },
+  "workspace_error_signing_key_revoked": {
+    "message": "你的密钥已吊销，无法签名。请在“密钥”中创建新密钥。"
   },
   "workspace_error_unlock_failed": {
     "message": "解锁失败。请重试。"

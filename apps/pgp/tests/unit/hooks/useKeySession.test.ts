@@ -140,6 +140,42 @@ describe("createKeySessionStore: an unlock cannot survive a lock", () => {
     expect(store.getHandle("KEY1")).toBeNull();
   });
 
+  it("a failed reopen leaves other keys' unlocks in flight alone", async () => {
+    const { store } = makeStore();
+    await store.unlock("KEY1", "pgp", () => Promise.resolve(1));
+    const adopt = store.adopter("KEY1");
+    const other = deferredOpen();
+    const otherUnlock = store.unlock("KEY2", "pgp", other.open);
+    await adopt(() => Promise.reject(new Error("out of memory")));
+    other.resolve(7);
+    await expect(otherUnlock).resolves.toBe(true);
+    expect(store.getHandle("KEY2")).toBe(7);
+  });
+
+  it("keeps the new handle when only the last-used write fails", async () => {
+    const { store, deps } = makeStore();
+    await store.unlock("KEY1", "pgp", () => Promise.resolve(1));
+    const adopt = store.adopter("KEY1");
+    deps.updateLastUsed.mockRejectedValueOnce(new Error("quota"));
+    await expect(adopt(() => Promise.resolve(2))).resolves.toBe(true);
+    expect(store.getHandle("KEY1")).toBe(2);
+  });
+
+  it("another key's lock mid-edit drops this key's stale handle too", async () => {
+    const { store, deps } = makeStore();
+    await store.unlock("KEY1", "pgp", () => Promise.resolve(1));
+    await store.unlock("KEY2", "pgp", () => Promise.resolve(5));
+    const adopt = store.adopter("KEY1");
+    // KEY2 locked while KEY1's edit runs: the generation moves on...
+    store.lock("KEY2");
+    vi.clearAllMocks();
+    await expect(adopt(() => Promise.resolve(2))).resolves.toBe(false);
+    // ...so the new handle is dropped, and the pre-edit one with it.
+    expect(deps.dropHandle).toHaveBeenCalledWith({ handle: 2, kind: "pgp" });
+    expect(deps.dropHandle).toHaveBeenCalledWith({ handle: 1, kind: "pgp" });
+    expect(store.getHandle("KEY1")).toBeNull();
+  });
+
   it("does not invalidate an unlock that started AFTER the lock", async () => {
     const { store, deps } = makeStore();
 

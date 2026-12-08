@@ -1336,6 +1336,9 @@
   "import_optional": {
     "message": "opcional"
   },
+  "import_own_older_copy": {
+    "message": "Esta es una copia antigua de tu clave: le faltan cambios posteriores (subclaves nuevas o revocaciones). Importarla los desharía, y los mensajes enviados a las subclaves nuevas dejarían de poder leerse. Si de verdad quieres recuperar esta copia, elimina primero tu clave."
+  },
   "import_panel_aria_with_id": {
     "message": "Importar $keyid$",
     "placeholders": {
@@ -5022,6 +5025,9 @@
   },
   "workspace_error_signature_invalid": {
     "message": "La verificación de la firma ha FALLADO - puede que este mensaje haya sido manipulado"
+  },
+  "workspace_error_signing_key_revoked": {
+    "message": "Tu clave está revocada y no puede firmar. Crea una nueva en Claves."
   },
   "workspace_error_unlock_failed": {
     "message": "Error al desbloquear. Inténtelo de nuevo."

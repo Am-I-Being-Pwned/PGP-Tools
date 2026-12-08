@@ -335,6 +335,10 @@
     "message": "The key has been re-issued",
     "description": "The only line in the 'what changed' list when the certificate differs but nothing displayable changed."
   },
+  "import_own_older_copy": {
+    "message": "This is an older copy of your key: it lacks changes made since (new subkeys or revocations). Importing it would undo them, and lose any messages sent to the newer subkeys. Delete your key first if you really want this copy back.",
+    "description": "Why importing a private copy of one of your own keys is refused: the stored key has subkeys, or revocations, the incoming copy lacks."
+  },
   "import_change_keys_added_one": {
     "message": "$count$ key added",
     "description": "One line in the 'what changed' list when a re-fetched GitHub contact gained keys."

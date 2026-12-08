@@ -186,6 +186,77 @@ describe("classifyCert: a contact we already hold", () => {
   });
 });
 
+describe("classifyCert: an older private copy of your own key", () => {
+  const SUB = "B".repeat(40);
+  const NEW_SUB = "C".repeat(40);
+  const own = (armored = "ARMOR-A") => [storedKey({ armored })];
+  /** Stored armor parses to `stored`; the incoming copy to `incoming`. */
+  function detailsFor(stored: KeyDetails, incoming: KeyDetails) {
+    vi.mocked(parseKeyDetails).mockImplementation((armored) =>
+      Promise.resolve(armored === "ARMOR-A" ? stored : incoming),
+    );
+  }
+  const withStatus = (d: KeyDetails, fpr: string, status: "revoked") => ({
+    ...d,
+    keys: d.keys.map((k) => (k.fingerprint === fpr ? { ...k, status } : k)),
+  });
+
+  it("is refused when it lacks a subkey added here", async () => {
+    detailsFor(details([FP, SUB, NEW_SUB]), details([FP, SUB]));
+    const result = await classifyCert(
+      info({ isPrivate: true }),
+      "ARMOR-OLD",
+      own(),
+    );
+    expect(result.status).toBe("rejected");
+    expect(result.rejection).toMatch(/older copy of your key/);
+  });
+
+  it("is refused when it would un-revoke a subkey", async () => {
+    detailsFor(
+      withStatus(details([FP, SUB]), SUB, "revoked"),
+      details([FP, SUB]),
+    );
+    const result = await classifyCert(
+      info({ isPrivate: true }),
+      "ARMOR-OLD",
+      own(),
+    );
+    expect(result.status).toBe("rejected");
+  });
+
+  it("is refused when it would un-revoke the key", async () => {
+    vi.mocked(parseKeys).mockResolvedValue([
+      { keyInfo: revokedInfo(), armored: "ARMOR-A" },
+    ]);
+    detailsFor(details([FP, SUB]), details([FP, SUB]));
+    const result = await classifyCert(
+      info({ isPrivate: true }),
+      "ARMOR-OLD",
+      own(),
+    );
+    expect(result.status).toBe("rejected");
+  });
+
+  it("is offered as an update when it has everything and more", async () => {
+    detailsFor(details([FP, SUB]), details([FP, SUB, NEW_SUB]));
+    const result = await classifyCert(
+      info({ isPrivate: true }),
+      "ARMOR-NEWER",
+      own(),
+    );
+    expect(result.status).toBe("update");
+    expect(result.changes).toContain("1 new subkey");
+  });
+
+  it("leaves a contact's older public copy to the merge", async () => {
+    parsesAs(info(), info());
+    detailsFor(details([FP, SUB, NEW_SUB]), details([FP, SUB]));
+    const result = await classifyCert(info(), "ARMOR-OLD", own());
+    expect(result.status).not.toBe("rejected");
+  });
+});
+
 describe("prepareImport: a bare revocation certificate", () => {
   it("revokes the stored contact it names", async () => {
     vi.mocked(revocationIssuers).mockResolvedValue([FP.slice(-16)]);

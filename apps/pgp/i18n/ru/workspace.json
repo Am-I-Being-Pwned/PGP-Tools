@@ -446,6 +446,9 @@
   "workspace_error_no_signing_key_ssh": {
     "message": "Нет ключа для подписи. SSH-ключи не могут подписывать - сначала добавьте ключ OpenPGP."
   },
+  "workspace_error_signing_key_revoked": {
+    "message": "Ваш ключ отозван и не может подписывать. Создайте новый в разделе «Ключи»."
+  },
   "workspace_error_no_signing_key": {
     "message": "Нет ключа для подписи. Сначала добавьте ключ."
   },

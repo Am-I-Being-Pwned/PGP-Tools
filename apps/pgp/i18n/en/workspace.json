@@ -547,6 +547,10 @@
     "message": "No signing key available. SSH keys can't sign - add an OpenPGP key first.",
     "description": "Error in sign mode when the user only holds SSH keys."
   },
+  "workspace_error_signing_key_revoked": {
+    "message": "Your key is revoked, so it can't sign. Make a new one in Keys.",
+    "description": "Error when signing is attempted and every OpenPGP key of yours is revoked."
+  },
   "workspace_error_no_signing_key": {
     "message": "No signing key available. Add a key first.",
     "description": "Error in sign mode when the user holds no keys at all."

@@ -410,6 +410,9 @@
   "workspace_error_no_signing_key_ssh": {
     "message": "Nessuna chiave di firma disponibile. Le chiavi SSH non possono firmare - aggiungi prima una chiave OpenPGP."
   },
+  "workspace_error_signing_key_revoked": {
+    "message": "La tua chiave è revocata e non può firmare. Creane una nuova in Chiavi."
+  },
   "workspace_error_no_signing_key": {
     "message": "Nessuna chiave di firma disponibile. Aggiungi prima una chiave."
   },

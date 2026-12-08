@@ -178,7 +178,9 @@ export function WorkspaceView({
           recipients: selectedRecipientKeys.map(toSelectedRecipient),
           encryptToSelf,
           ownKeys: myKeys,
-          signingKeyId: alsoSign ? ws.selectedKeyId : null,
+          // The operation's own signer (`pgpSignerId`), never a revoked key.
+          signingKeyId:
+            alsoSign && !signBlockedReason ? (signer?.keyId ?? null) : null,
           defaultKeyId,
         }).selfExcluded
       : false;
@@ -454,7 +456,8 @@ export function WorkspaceView({
                     {t("common_sign")}
                     <Switch
                       size="sm"
-                      checked={alsoSign}
+                      // Off while it can't happen: the message goes unsigned.
+                      checked={alsoSign && signBlockedReason === undefined}
                       onCheckedChange={setAlsoSign}
                       disabled={signBlockedReason !== undefined}
                     />

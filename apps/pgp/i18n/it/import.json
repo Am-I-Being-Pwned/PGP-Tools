@@ -251,6 +251,9 @@
   "import_change_reissued": {
     "message": "La chiave è stata riemessa"
   },
+  "import_own_older_copy": {
+    "message": "Questa è una copia più vecchia della tua chiave: le mancano modifiche successive (nuove sottochiavi o revoche). Importarla le annullerebbe, e i messaggi inviati alle sottochiavi più recenti non sarebbero più leggibili. Elimina prima la tua chiave se vuoi davvero riavere questa copia."
+  },
   "import_change_keys_added_one": {
     "message": "$count$ chiave aggiunta"
   },

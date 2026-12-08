@@ -410,6 +410,9 @@
   "workspace_error_no_signing_key_ssh": {
     "message": "使用できる署名鍵がありません。SSH 鍵では署名できません。先に OpenPGP 鍵を追加してください。"
   },
+  "workspace_error_signing_key_revoked": {
+    "message": "鍵が失効しているため署名できません。「鍵」で新しい鍵を作成してください。"
+  },
   "workspace_error_no_signing_key": {
     "message": "使用できる署名鍵がありません。先に鍵を追加してください。"
   },

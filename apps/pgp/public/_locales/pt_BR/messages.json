@@ -1336,6 +1336,9 @@
   "import_optional": {
     "message": "opcional"
   },
+  "import_own_older_copy": {
+    "message": "Esta é uma cópia mais antiga da sua chave: faltam alterações feitas depois (novas subchaves ou revogações). Importá-la desfaria essas alterações, e mensagens enviadas às subchaves mais novas não poderiam mais ser lidas. Exclua sua chave primeiro se quiser mesmo esta cópia de volta."
+  },
   "import_panel_aria_with_id": {
     "message": "Importar $keyid$",
     "placeholders": {
@@ -5022,6 +5025,9 @@
   },
   "workspace_error_signature_invalid": {
     "message": "A verificação da assinatura FALHOU - esta mensagem pode ter sido adulterada"
+  },
+  "workspace_error_signing_key_revoked": {
+    "message": "Sua chave está revogada e não pode assinar. Crie uma nova em Chaves."
   },
   "workspace_error_unlock_failed": {
     "message": "Falha ao desbloquear. Tente de novo."

@@ -1655,6 +1655,10 @@
     "message": "optional",
     "description": "Lower-case suffix after a field label meaning the field may be left blank (\"Label optional\", \"Group as one contact optional\")."
   },
+  "import_own_older_copy": {
+    "message": "This is an older copy of your key: it lacks changes made since (new subkeys or revocations). Importing it would undo them, and lose any messages sent to the newer subkeys. Delete your key first if you really want this copy back.",
+    "description": "Why importing a private copy of one of your own keys is refused: the stored key has subkeys, or revocations, the incoming copy lacks."
+  },
   "import_panel_aria_with_id": {
     "message": "Import $keyid$",
     "description": "aria-label of the standalone preview panel (dev harness). $keyid$ is a key fingerprint, not translated.",
@@ -6025,6 +6029,10 @@
   "workspace_error_signature_invalid": {
     "message": "Signature verification FAILED - this message may have been tampered with",
     "description": "Error in verify mode when the signature does not match the message. Keep the emphasis on FAILED."
+  },
+  "workspace_error_signing_key_revoked": {
+    "message": "Your key is revoked, so it can't sign. Make a new one in Keys.",
+    "description": "Error when signing is attempted and every OpenPGP key of yours is revoked."
   },
   "workspace_error_unlock_failed": {
     "message": "Unlock failed. Try again.",

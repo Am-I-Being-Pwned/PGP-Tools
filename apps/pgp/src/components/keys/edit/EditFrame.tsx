@@ -109,7 +109,8 @@ export function EditFrame({
   /** True while the edit can't be made as set up. */
   blocked?: (key: LoadedKey) => boolean;
   edit: (key: LoadedKey) => SubkeyEdit;
-  children: (key: LoadedKey) => React.ReactNode;
+  /** `busy` while the edit is being made: nothing may switch pages then. */
+  children: (key: LoadedKey, busy: boolean) => React.ReactNode;
 }) {
   const { key, parseFailed, close, onDone, switched } = useKeyEdit();
   const { session } = useVault();
@@ -187,7 +188,7 @@ export function EditFrame({
           )
         ) : (
           <div className="space-y-4">
-            {children(loaded)}
+            {children(loaded, api.busy)}
             {isPassword ? (
               <div className="space-y-1.5">
                 <BlockLabel>{t("subkeys_password_label")}</BlockLabel>

@@ -251,6 +251,9 @@
   "import_change_reissued": {
     "message": "A chave foi emitida de novo"
   },
+  "import_own_older_copy": {
+    "message": "Esta é uma cópia mais antiga da sua chave: faltam alterações feitas depois (novas subchaves ou revogações). Importá-la desfaria essas alterações, e mensagens enviadas às subchaves mais novas não poderiam mais ser lidas. Exclua sua chave primeiro se quiser mesmo esta cópia de volta."
+  },
   "import_change_keys_added_one": {
     "message": "$count$ chave adicionada"
   },

@@ -1336,6 +1336,9 @@
   "import_optional": {
     "message": "optional"
   },
+  "import_own_older_copy": {
+    "message": "Dies ist eine ältere Kopie Ihres Schlüssels: Ihr fehlen spätere Änderungen (neue Unterschlüssel oder Widerrufe). Der Import würde sie rückgängig machen, und an die neueren Unterschlüssel gesendete Nachrichten wären nicht mehr lesbar. Löschen Sie zuerst Ihren Schlüssel, wenn Sie diese Kopie wirklich zurückhaben möchten."
+  },
   "import_panel_aria_with_id": {
     "message": "$keyid$ importieren",
     "placeholders": {
@@ -5022,6 +5025,9 @@
   },
   "workspace_error_signature_invalid": {
     "message": "Signaturprüfung FEHLGESCHLAGEN - diese Nachricht wurde möglicherweise manipuliert"
+  },
+  "workspace_error_signing_key_revoked": {
+    "message": "Ihr Schlüssel ist widerrufen und kann nicht signieren. Erstellen Sie unter „Schlüssel“ einen neuen."
   },
   "workspace_error_unlock_failed": {
     "message": "Entsperren fehlgeschlagen. Versuchen Sie es erneut."

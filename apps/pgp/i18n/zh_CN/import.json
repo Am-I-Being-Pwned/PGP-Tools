@@ -251,6 +251,9 @@
   "import_change_reissued": {
     "message": "该密钥已重新签发"
   },
+  "import_own_older_copy": {
+    "message": "这是你的密钥的旧副本：缺少之后的更改（新的子密钥或吊销）。导入它会撤销这些更改，发往新子密钥的消息将无法再读取。如果你确实要恢复这个副本，请先删除你的密钥。"
+  },
   "import_change_keys_added_one": {
     "message": "新增 $count$ 个密钥"
   },

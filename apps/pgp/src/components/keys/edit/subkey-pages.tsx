@@ -223,7 +223,7 @@ export function RevokeSubkeyPage({ fingerprint }: { fingerprint: string }) {
       fingerprint={fingerprint}
       edit={() => ({ op: "revoke", fingerprint, reason })}
     >
-      {(key) => {
+      {(key, busy) => {
         const target = subkeyOf(key, fingerprint);
         const purpose = purposeOf(target) ?? "encrypt";
         const live = liveOfPurpose(key, purpose);
@@ -246,7 +246,8 @@ export function RevokeSubkeyPage({ fingerprint }: { fingerprint: string }) {
               >
                 <button
                   type="button"
-                  className="text-foreground text-xs font-medium underline underline-offset-2"
+                  disabled={busy}
+                  className="text-foreground text-xs font-medium underline underline-offset-2 disabled:opacity-50"
                   onClick={() => switchTo({ kind: "replace", fingerprint })}
                 >
                   {t("subkeys_replace_instead")}

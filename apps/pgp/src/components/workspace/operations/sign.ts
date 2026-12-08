@@ -11,6 +11,7 @@ import {
 import * as pgpOps from "~/lib/pgp/operations";
 import type { VerifyResult } from "~/lib/pgp/types";
 import { isWebAuthnCancel } from "~/lib/protection/webauthn-prf";
+import { isPgpRecord } from "~/lib/storage/key-kind";
 import type { FileResult } from "~/lib/utils/download";
 import { displayFileName } from "~/lib/utils/file-name";
 import { outputFileName } from "../output-name";
@@ -45,9 +46,11 @@ export async function sign(c: RunContext): Promise<Outcome> {
   const keyId = pgpSignerId(c);
   if (!keyId) {
     return fail(
-      c.myKeys.length > 0
-        ? t("workspace_error_no_signing_key_ssh")
-        : t("workspace_error_no_signing_key"),
+      c.myKeys.some((k) => isPgpRecord(k) && k.revoked)
+        ? t("workspace_error_signing_key_revoked")
+        : c.myKeys.length > 0
+          ? t("workspace_error_no_signing_key_ssh")
+          : t("workspace_error_no_signing_key"),
     );
   }
   const hold = c.files.length === 0 ? hiddenCharsHold(c) : null;

@@ -410,6 +410,9 @@
   "workspace_error_no_signing_key_ssh": {
     "message": "Aucune clé de signature disponible. Les clés SSH ne peuvent pas signer - ajoutez d'abord une clé OpenPGP."
   },
+  "workspace_error_signing_key_revoked": {
+    "message": "Votre clé est révoquée et ne peut plus signer. Créez-en une nouvelle dans Clés."
+  },
   "workspace_error_no_signing_key": {
     "message": "Aucune clé de signature disponible. Ajoutez d'abord une clé."
   },
